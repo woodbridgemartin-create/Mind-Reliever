@@ -1,0 +1,102 @@
+import { assessmentQuestions, areaGuidance, type WellbeingArea } from "@/data/assessment";
+import { lessons } from "@/data/programme";
+
+export type ActivityKind = "lesson" | "exercise" | "breathing" | "check-in" | "assessment" | "relaxation";
+
+export type Activity = {
+  id: string;
+  kind: ActivityKind;
+  title: string;
+  completedAt: string;
+  minutes?: number;
+};
+
+export function calculateAssessment(answers: Record<string, number>) {
+  if (assessmentQuestions.some((question) => answers[question.id] === undefined)) {
+    throw new Error("Every question must be answered before calculating a score.");
+  }
+
+  const areas = {} as Record<WellbeingArea, number>;
+  const areaTotals = new Map<WellbeingArea, number[]>();
+
+  for (const question of assessmentQuestions) {
+    const answer = answers[question.id];
+    if (answer === undefined || answer < 0 || answer > 4 || !Number.isInteger(answer)) {
+      throw new Error(`Invalid response for ${question.id}.`);
+    }
+    const score = (question.positive ? 4 - answer : answer) * 25;
+    const values = areaTotals.get(question.area) ?? [];
+    values.push(score);
+    areaTotals.set(question.area, values);
+  }
+
+  for (const [area, values] of areaTotals) {
+    areas[area] = Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
+  }
+
+  const score = Math.round(Object.values(areas).reduce((sum, value) => sum + value, 0) / Object.values(areas).length);
+  return { score, areas };
+}
+
+export function scoreSummary(score: number) {
+  if (score >= 80) return { title: "A strong foundation", text: "Your responses suggest many supportive habits are working well. Keep making room for the practices that help." };
+  if (score >= 60) return { title: "A steady foundation", text: "You have useful resources to build on, with a few areas that may benefit from extra attention." };
+  if (score >= 40) return { title: "Some areas feel stretched", text: "Your responses suggest everyday pressures may be taking more energy. Small, regular practices could help." };
+  return { title: "Extra support may help", text: "Things may feel particularly demanding right now. Begin gently, and consider speaking with a qualified professional if distress persists." };
+}
+
+export function recommendedAreas(areas: Record<WellbeingArea, number>) {
+  return (Object.entries(areas) as [WellbeingArea, number][])
+    .sort((a, b) => a[1] - b[1])
+    .slice(0, 3)
+    .map(([area, score]) => ({ area, score, ...areaGuidance[area] }));
+}
+
+export function isDayUnlocked(day: number, completedDays: number[]) {
+  return day === 1 || completedDays.includes(day - 1);
+}
+
+export function nextLesson(completedDays: number[]) {
+  return lessons.find((lesson) => !completedDays.includes(lesson.day) && isDayUnlocked(lesson.day, completedDays)) ?? lessons[lessons.length - 1];
+}
+
+export function localDateKey(date: Date | string) {
+  const value = typeof date === "string" ? new Date(date) : date;
+  const year = value.getFullYear();
+  const month = String(value.getMonth() + 1).padStart(2, "0");
+  const day = String(value.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+export function activityStreak(activities: Activity[], now = new Date()) {
+  const activeDays = new Set(activities.map((activity) => localDateKey(activity.completedAt)));
+  let cursor = new Date(now);
+  if (!activeDays.has(localDateKey(cursor))) cursor.setDate(cursor.getDate() - 1);
+  let streak = 0;
+  while (activeDays.has(localDateKey(cursor))) {
+    streak += 1;
+    cursor.setDate(cursor.getDate() - 1);
+  }
+  return streak;
+}
+
+export function weeklyActivity(activities: Activity[], now = new Date()) {
+  return Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(now);
+    date.setHours(12, 0, 0, 0);
+    date.setDate(now.getDate() - (6 - index));
+    const key = localDateKey(date);
+    const items = activities.filter((activity) => localDateKey(activity.completedAt) === key);
+    return {
+      key,
+      label: new Intl.DateTimeFormat("en", { weekday: "narrow" }).format(date),
+      fullLabel: new Intl.DateTimeFormat("en", { weekday: "long", day: "numeric", month: "short" }).format(date),
+      count: items.length,
+      minutes: items.reduce((sum, item) => sum + (item.minutes ?? 0), 0),
+    };
+  });
+}
+
+export function formatActivityDate(value: string) {
+  return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value));
+}

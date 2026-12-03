@@ -10,33 +10,111 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AssessmentRouteImport } from './routes/assessment'
+import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as ProgrammeIndexRouteImport } from './routes/programme.index'
+import { Route as ProgrammeDayRouteImport } from './routes/programme.$day'
+import { Route as ToolsIndexRouteImport } from './routes/tools.index'
+import { Route as ToolsBreathingRouteImport } from './routes/tools.breathing'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AssessmentRoute = AssessmentRouteImport.update({
+  id: '/assessment',
+  path: '/assessment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgrammeIndexRoute = ProgrammeIndexRouteImport.update({
+  id: '/programme/',
+  path: '/programme/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgrammeDayRoute = ProgrammeDayRouteImport.update({
+  id: '/programme/$day',
+  path: '/programme/$day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsIndexRoute = ToolsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsBreathingRoute = ToolsBreathingRouteImport.update({
+  id: '/breathing',
+  path: '/breathing',
+  getParentRoute: () => ToolsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/assessment': typeof AssessmentRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/programme/$day': typeof ProgrammeDayRoute
+  '/tools/breathing': typeof ToolsBreathingRoute
+  '/programme/': typeof ProgrammeIndexRoute
+  '/tools/': typeof ToolsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/assessment': typeof AssessmentRoute
+  '/programme/$day': typeof ProgrammeDayRoute
+  '/tools/breathing': typeof ToolsBreathingRoute
+  '/programme': typeof ProgrammeIndexRoute
+  '/tools': typeof ToolsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/assessment': typeof AssessmentRoute
+  '/tools': typeof ToolsRouteWithChildren
+  '/programme/$day': typeof ProgrammeDayRoute
+  '/tools/breathing': typeof ToolsBreathingRoute
+  '/programme/': typeof ProgrammeIndexRoute
+  '/tools/': typeof ToolsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/assessment'
+    | '/tools'
+    | '/programme/$day'
+    | '/tools/breathing'
+    | '/programme/'
+    | '/tools/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/assessment'
+    | '/programme/$day'
+    | '/tools/breathing'
+    | '/programme'
+    | '/tools'
+  id:
+    | '__root__'
+    | '/'
+    | '/assessment'
+    | '/tools'
+    | '/programme/$day'
+    | '/tools/breathing'
+    | '/programme/'
+    | '/tools/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AssessmentRoute: typeof AssessmentRoute
+  ToolsRoute: typeof ToolsRouteWithChildren
+  ProgrammeDayRoute: typeof ProgrammeDayRoute
+  ProgrammeIndexRoute: typeof ProgrammeIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +126,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/assessment': {
+      id: '/assessment'
+      path: '/assessment'
+      fullPath: '/assessment'
+      preLoaderRoute: typeof AssessmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programme/': {
+      id: '/programme/'
+      path: '/programme'
+      fullPath: '/programme/'
+      preLoaderRoute: typeof ProgrammeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programme/$day': {
+      id: '/programme/$day'
+      path: '/programme/$day'
+      fullPath: '/programme/$day'
+      preLoaderRoute: typeof ProgrammeDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools/': {
+      id: '/tools/'
+      path: '/'
+      fullPath: '/tools/'
+      preLoaderRoute: typeof ToolsIndexRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/breathing': {
+      id: '/tools/breathing'
+      path: '/breathing'
+      fullPath: '/tools/breathing'
+      preLoaderRoute: typeof ToolsBreathingRouteImport
+      parentRoute: typeof ToolsRoute
+    }
   }
 }
 
+interface ToolsRouteChildren {
+  ToolsBreathingRoute: typeof ToolsBreathingRoute
+  ToolsIndexRoute: typeof ToolsIndexRoute
+}
+
+const ToolsRouteChildren: ToolsRouteChildren = {
+  ToolsBreathingRoute: ToolsBreathingRoute,
+  ToolsIndexRoute: ToolsIndexRoute,
+}
+
+const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AssessmentRoute: AssessmentRoute,
+  ToolsRoute: ToolsRouteWithChildren,
+  ProgrammeDayRoute: ProgrammeDayRoute,
+  ProgrammeIndexRoute: ProgrammeIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
