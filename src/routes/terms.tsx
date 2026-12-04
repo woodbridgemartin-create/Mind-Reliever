@@ -28,11 +28,11 @@ function TermsPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <Link
-        to="/profile"
-        className="mb-5 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-muted-foreground"
+        to="/"
+        className="mb-5 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="size-4" />
-        Profile and settings
+        Back to home
       </Link>
 
       <PageHeader
@@ -312,11 +312,11 @@ function TermsPage() {
 
       <div className="mt-8 text-center">
         <Link
-          to="/profile"
-          className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-primary"
+          to="/"
+          className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-primary transition-colors hover:opacity-80"
         >
           <ArrowLeft className="size-4" />
-          Return to Profile and Settings
+          Return to Mind Reliever home
         </Link>
       </div>
     </div>
