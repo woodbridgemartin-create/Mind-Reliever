@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { useWellbeing } from "@/state/wellbeing";
 
 const navigation = [
-  { to: "/", label: "Home", icon: Home, exact: true },
+  { to: "/app", label: "Home", icon: Home, exact: true },
   { to: "/programme", label: "Programme", icon: BookOpen, exact: false },
   { to: "/tools", label: "Tools", icon: Flower2, exact: false },
   { to: "/progress", label: "Progress", icon: BarChart3, exact: false },
@@ -25,7 +25,7 @@ const navigation = [
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link
-      to="/"
+      to="/app"
       className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap"
       aria-label="Mind Reliever home"
     >
@@ -179,3 +179,4 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
