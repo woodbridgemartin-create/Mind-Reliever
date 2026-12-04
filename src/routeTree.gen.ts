@@ -11,9 +11,13 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AssessmentRouteImport } from './routes/assessment'
+import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as ProgressRouteImport } from './routes/progress'
+import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as ProgrammeIndexRouteImport } from './routes/programme.index'
 import { Route as ProgrammeDayRouteImport } from './routes/programme.$day'
+import { Route as ProgrammeCompleteRouteImport } from './routes/programme.complete'
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
 import { Route as ToolsAudioRouteImport } from './routes/tools.audio'
 import { Route as ToolsBreathingRouteImport } from './routes/tools.breathing'
@@ -30,6 +34,21 @@ const AssessmentRoute = AssessmentRouteImport.update({
   path: '/assessment',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgressRoute = ProgressRouteImport.update({
+  id: '/progress',
+  path: '/progress',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SubscriptionRoute = SubscriptionRouteImport.update({
+  id: '/subscription',
+  path: '/subscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ToolsRoute = ToolsRouteImport.update({
   id: '/tools',
   path: '/tools',
@@ -43,6 +62,11 @@ const ProgrammeIndexRoute = ProgrammeIndexRouteImport.update({
 const ProgrammeDayRoute = ProgrammeDayRouteImport.update({
   id: '/programme/$day',
   path: '/programme/$day',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProgrammeCompleteRoute = ProgrammeCompleteRouteImport.update({
+  id: '/programme/complete',
+  path: '/programme/complete',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ToolsIndexRoute = ToolsIndexRouteImport.update({
@@ -74,8 +98,12 @@ const ToolsRelaxationRoute = ToolsRelaxationRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRoute
+  '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
+  '/subscription': typeof SubscriptionRoute
   '/tools': typeof ToolsRouteWithChildren
   '/programme/$day': typeof ProgrammeDayRoute
+  '/programme/complete': typeof ProgrammeCompleteRoute
   '/tools/audio': typeof ToolsAudioRoute
   '/tools/breathing': typeof ToolsBreathingRoute
   '/tools/exercises': typeof ToolsExercisesRoute
@@ -86,7 +114,11 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRoute
+  '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
+  '/subscription': typeof SubscriptionRoute
   '/programme/$day': typeof ProgrammeDayRoute
+  '/programme/complete': typeof ProgrammeCompleteRoute
   '/tools/audio': typeof ToolsAudioRoute
   '/tools/breathing': typeof ToolsBreathingRoute
   '/tools/exercises': typeof ToolsExercisesRoute
@@ -98,8 +130,12 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRoute
+  '/profile': typeof ProfileRoute
+  '/progress': typeof ProgressRoute
+  '/subscription': typeof SubscriptionRoute
   '/tools': typeof ToolsRouteWithChildren
   '/programme/$day': typeof ProgrammeDayRoute
+  '/programme/complete': typeof ProgrammeCompleteRoute
   '/tools/audio': typeof ToolsAudioRoute
   '/tools/breathing': typeof ToolsBreathingRoute
   '/tools/exercises': typeof ToolsExercisesRoute
@@ -112,8 +148,12 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/assessment'
+    | '/profile'
+    | '/progress'
+    | '/subscription'
     | '/tools'
     | '/programme/$day'
+    | '/programme/complete'
     | '/tools/audio'
     | '/tools/breathing'
     | '/tools/exercises'
@@ -124,7 +164,11 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/assessment'
+    | '/profile'
+    | '/progress'
+    | '/subscription'
     | '/programme/$day'
+    | '/programme/complete'
     | '/tools/audio'
     | '/tools/breathing'
     | '/tools/exercises'
@@ -135,8 +179,12 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/assessment'
+    | '/profile'
+    | '/progress'
+    | '/subscription'
     | '/tools'
     | '/programme/$day'
+    | '/programme/complete'
     | '/tools/audio'
     | '/tools/breathing'
     | '/tools/exercises'
@@ -148,8 +196,12 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AssessmentRoute: typeof AssessmentRoute
+  ProfileRoute: typeof ProfileRoute
+  ProgressRoute: typeof ProgressRoute
+  SubscriptionRoute: typeof SubscriptionRoute
   ToolsRoute: typeof ToolsRouteWithChildren
   ProgrammeDayRoute: typeof ProgrammeDayRoute
+  ProgrammeCompleteRoute: typeof ProgrammeCompleteRoute
   ProgrammeIndexRoute: typeof ProgrammeIndexRoute
 }
 
@@ -167,6 +219,27 @@ declare module '@tanstack/react-router' {
       path: '/assessment'
       fullPath: '/assessment'
       preLoaderRoute: typeof AssessmentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/progress': {
+      id: '/progress'
+      path: '/progress'
+      fullPath: '/progress'
+      preLoaderRoute: typeof ProgressRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/subscription': {
+      id: '/subscription'
+      path: '/subscription'
+      fullPath: '/subscription'
+      preLoaderRoute: typeof SubscriptionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tools': {
@@ -188,6 +261,13 @@ declare module '@tanstack/react-router' {
       path: '/programme/$day'
       fullPath: '/programme/$day'
       preLoaderRoute: typeof ProgrammeDayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/programme/complete': {
+      id: '/programme/complete'
+      path: '/programme/complete'
+      fullPath: '/programme/complete'
+      preLoaderRoute: typeof ProgrammeCompleteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tools/': {
@@ -249,8 +329,12 @@ const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AssessmentRoute: AssessmentRoute,
+  ProfileRoute: ProfileRoute,
+  ProgressRoute: ProgressRoute,
+  SubscriptionRoute: SubscriptionRoute,
   ToolsRoute: ToolsRouteWithChildren,
   ProgrammeDayRoute: ProgrammeDayRoute,
+  ProgrammeCompleteRoute: ProgrammeCompleteRoute,
   ProgrammeIndexRoute: ProgrammeIndexRoute,
 }
 export const routeTree = rootRouteImport
