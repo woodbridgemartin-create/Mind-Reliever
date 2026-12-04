@@ -1,3 +1,5 @@
+
+}
 import { assessmentQuestions, areaGuidance, type WellbeingArea } from "@/data/assessment";
 import { lessons } from "@/data/programme";
 
@@ -67,9 +69,19 @@ export function restartedProgramme(
   now = new Date(),
 ) {
   const timestamp = now.toISOString();
+
   const archived = completedDays.length > 0
-    ? [{ id: currentAttemptId, startedAt: startedAt || timestamp, completedAt: timestamp }, ...history]
+    ? [
+        {
+          id: currentAttemptId,
+          startedAt: startedAt || timestamp,
+          completedAt: timestamp,
+          completedDays: [...completedDays].sort((a, b) => a - b),
+        },
+        ...history,
+      ]
     : history;
+
   return {
     programmeHistory: archived,
     completedDays: [] as number[],
@@ -126,3 +138,4 @@ export function weeklyActivity(activities: Activity[], now = new Date()) {
 export function formatActivityDate(value: string) {
   return new Intl.DateTimeFormat("en", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" }).format(new Date(value));
 }
+
