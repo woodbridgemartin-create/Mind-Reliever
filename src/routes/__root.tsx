@@ -17,7 +17,13 @@ import { AppShell } from "@/components/app-shell";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WellbeingProvider } from "@/state/wellbeing";
 
-const publicRoutes = ["/", "/privacy", "/terms", "/disclaimer"];
+const publicRoutes = [
+  "/",
+  "/privacy",
+  "/terms",
+  "/disclaimer",
+  "/contact",
+];
 
 function NotFoundComponent() {
   return (
@@ -99,7 +105,7 @@ export const Route = createRootRouteWithContext<{
           "A private, guided wellbeing space for understanding everyday anxiety and stress.",
       },
       { name: "author", content: "Mind Reliever" },
-      { name: "theme-color", content: "#080f1b" },
+      { name: "theme-color", content: "#fbfcfb" },
       {
         property: "og:title",
         content: "Mind Reliever · Space to feel steadier",
