@@ -17,6 +17,8 @@ import { AppShell } from "@/components/app-shell";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WellbeingProvider } from "@/state/wellbeing";
 
+const publicRoutes = ["/", "/privacy", "/terms", "/disclaimer"];
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
@@ -97,7 +99,7 @@ export const Route = createRootRouteWithContext<{
           "A private, guided wellbeing space for understanding everyday anxiety and stress.",
       },
       { name: "author", content: "Mind Reliever" },
-      { name: "theme-color", content: "#345d4b" },
+      { name: "theme-color", content: "#080f1b" },
       {
         property: "og:title",
         content: "Mind Reliever · Space to feel steadier",
@@ -154,10 +156,12 @@ function RootComponent() {
     select: (state) => state.location.pathname,
   });
 
+  const isPublicRoute = publicRoutes.includes(pathname);
+
   return (
     <QueryClientProvider client={queryClient}>
       <WellbeingProvider>
-        {pathname === "/" ? (
+        {isPublicRoute ? (
           <Outlet />
         ) : (
           <AppShell>
@@ -169,3 +173,4 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
+
