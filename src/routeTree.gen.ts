@@ -15,7 +15,10 @@ import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as ProgrammeIndexRouteImport } from './routes/programme.index'
 import { Route as ProgrammeDayRouteImport } from './routes/programme.$day'
 import { Route as ToolsIndexRouteImport } from './routes/tools.index'
+import { Route as ToolsAudioRouteImport } from './routes/tools.audio'
 import { Route as ToolsBreathingRouteImport } from './routes/tools.breathing'
+import { Route as ToolsExercisesRouteImport } from './routes/tools.exercises'
+import { Route as ToolsRelaxationRouteImport } from './routes/tools.relaxation'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -47,9 +50,24 @@ const ToolsIndexRoute = ToolsIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsAudioRoute = ToolsAudioRouteImport.update({
+  id: '/audio',
+  path: '/audio',
+  getParentRoute: () => ToolsRoute,
+} as any)
 const ToolsBreathingRoute = ToolsBreathingRouteImport.update({
   id: '/breathing',
   path: '/breathing',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsExercisesRoute = ToolsExercisesRouteImport.update({
+  id: '/exercises',
+  path: '/exercises',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsRelaxationRoute = ToolsRelaxationRouteImport.update({
+  id: '/relaxation',
+  path: '/relaxation',
   getParentRoute: () => ToolsRoute,
 } as any)
 
@@ -58,7 +76,10 @@ export interface FileRoutesByFullPath {
   '/assessment': typeof AssessmentRoute
   '/tools': typeof ToolsRouteWithChildren
   '/programme/$day': typeof ProgrammeDayRoute
+  '/tools/audio': typeof ToolsAudioRoute
   '/tools/breathing': typeof ToolsBreathingRoute
+  '/tools/exercises': typeof ToolsExercisesRoute
+  '/tools/relaxation': typeof ToolsRelaxationRoute
   '/programme/': typeof ProgrammeIndexRoute
   '/tools/': typeof ToolsIndexRoute
 }
@@ -66,7 +87,10 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/assessment': typeof AssessmentRoute
   '/programme/$day': typeof ProgrammeDayRoute
+  '/tools/audio': typeof ToolsAudioRoute
   '/tools/breathing': typeof ToolsBreathingRoute
+  '/tools/exercises': typeof ToolsExercisesRoute
+  '/tools/relaxation': typeof ToolsRelaxationRoute
   '/programme': typeof ProgrammeIndexRoute
   '/tools': typeof ToolsIndexRoute
 }
@@ -76,7 +100,10 @@ export interface FileRoutesById {
   '/assessment': typeof AssessmentRoute
   '/tools': typeof ToolsRouteWithChildren
   '/programme/$day': typeof ProgrammeDayRoute
+  '/tools/audio': typeof ToolsAudioRoute
   '/tools/breathing': typeof ToolsBreathingRoute
+  '/tools/exercises': typeof ToolsExercisesRoute
+  '/tools/relaxation': typeof ToolsRelaxationRoute
   '/programme/': typeof ProgrammeIndexRoute
   '/tools/': typeof ToolsIndexRoute
 }
@@ -87,7 +114,10 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/tools'
     | '/programme/$day'
+    | '/tools/audio'
     | '/tools/breathing'
+    | '/tools/exercises'
+    | '/tools/relaxation'
     | '/programme/'
     | '/tools/'
   fileRoutesByTo: FileRoutesByTo
@@ -95,7 +125,10 @@ export interface FileRouteTypes {
     | '/'
     | '/assessment'
     | '/programme/$day'
+    | '/tools/audio'
     | '/tools/breathing'
+    | '/tools/exercises'
+    | '/tools/relaxation'
     | '/programme'
     | '/tools'
   id:
@@ -104,7 +137,10 @@ export interface FileRouteTypes {
     | '/assessment'
     | '/tools'
     | '/programme/$day'
+    | '/tools/audio'
     | '/tools/breathing'
+    | '/tools/exercises'
+    | '/tools/relaxation'
     | '/programme/'
     | '/tools/'
   fileRoutesById: FileRoutesById
@@ -161,6 +197,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsIndexRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/audio': {
+      id: '/tools/audio'
+      path: '/audio'
+      fullPath: '/tools/audio'
+      preLoaderRoute: typeof ToolsAudioRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/tools/breathing': {
       id: '/tools/breathing'
       path: '/breathing'
@@ -168,16 +211,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsBreathingRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/exercises': {
+      id: '/tools/exercises'
+      path: '/exercises'
+      fullPath: '/tools/exercises'
+      preLoaderRoute: typeof ToolsExercisesRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/relaxation': {
+      id: '/tools/relaxation'
+      path: '/relaxation'
+      fullPath: '/tools/relaxation'
+      preLoaderRoute: typeof ToolsRelaxationRouteImport
+      parentRoute: typeof ToolsRoute
+    }
   }
 }
 
 interface ToolsRouteChildren {
+  ToolsAudioRoute: typeof ToolsAudioRoute
   ToolsBreathingRoute: typeof ToolsBreathingRoute
+  ToolsExercisesRoute: typeof ToolsExercisesRoute
+  ToolsRelaxationRoute: typeof ToolsRelaxationRoute
   ToolsIndexRoute: typeof ToolsIndexRoute
 }
 
 const ToolsRouteChildren: ToolsRouteChildren = {
+  ToolsAudioRoute: ToolsAudioRoute,
   ToolsBreathingRoute: ToolsBreathingRoute,
+  ToolsExercisesRoute: ToolsExercisesRoute,
+  ToolsRelaxationRoute: ToolsRelaxationRoute,
   ToolsIndexRoute: ToolsIndexRoute,
 }
 
