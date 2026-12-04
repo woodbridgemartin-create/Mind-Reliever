@@ -28,11 +28,11 @@ function PrivacyPage() {
   return (
     <div className="mx-auto max-w-4xl">
       <Link
-        to="/profile"
-        className="mb-5 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-muted-foreground"
+        to="/"
+        className="mb-5 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-muted-foreground transition-colors hover:text-primary"
       >
         <ArrowLeft className="size-4" />
-        Profile and settings
+        Back to home
       </Link>
 
       <PageHeader
@@ -163,9 +163,7 @@ function PrivacyPage() {
         <Card className="p-6">
           <h2 className="font-display text-2xl">6. Sharing information</h2>
           <div className="mt-4 space-y-3 text-sm leading-7 text-muted-foreground">
-            <p>
-              We do not sell your personal information.
-            </p>
+            <p>We do not sell your personal information.</p>
             <p>
               Service providers may process technical information where
               necessary to host, deliver, secure or maintain the app. These
@@ -273,18 +271,12 @@ function PrivacyPage() {
         <Card className="p-6">
           <h2 className="font-display text-2xl">12. Contact us</h2>
           <div className="mt-4 space-y-3 text-sm leading-7 text-muted-foreground">
-            <p>
-              For privacy questions or requests, contact:
-            </p>
+            <p>For privacy questions or requests, contact:</p>
             <p className="font-semibold text-foreground">
               Leadsopedia Limited trading as Mind Reliever
             </p>
-            <p>
-              Suite 9, 2 Bicycle Mews, London SW4 6FE
-            </p>
-            <p>
-              Email: support@mindreliever.com
-            </p>
+            <p>Suite 9, 2 Bicycle Mews, London SW4 6FE</p>
+            <p>Email: support@mindreliever.com</p>
             <p>
               Please do not include detailed health or wellbeing information
               in an email unless it is necessary for your enquiry.
@@ -295,13 +287,15 @@ function PrivacyPage() {
 
       <div className="mt-8 text-center">
         <Link
-          to="/profile"
-          className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-primary"
+          to="/"
+          className="inline-flex min-h-11 items-center gap-2 text-xs font-bold text-primary transition-colors hover:opacity-80"
         >
           <ArrowLeft className="size-4" />
-          Return to Profile and Settings
+          Return to Mind Reliever home
         </Link>
       </div>
     </div>
   );
+}
+
 }
