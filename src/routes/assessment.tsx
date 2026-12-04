@@ -11,9 +11,9 @@ import { useWellbeing, type AssessmentResult } from "@/state/wellbeing";
 export const Route = createFileRoute("/assessment")({
   head: () => ({
     meta: [
-      { title: "Wellbeing assessment · Anxiethe" },
+      { title: "Wellbeing assessment · Mind Reliever" },
       { name: "description", content: "Reflect on 18 everyday wellbeing questions and receive a private, non-medical summary and suggested starting points." },
-      { property: "og:title", content: "Wellbeing assessment · Anxiethe" },
+      { property: "og:title", content: "Wellbeing assessment · Mind Reliever" },
       { property: "og:description", content: "A private 18-question reflection with personalised programme guidance." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -149,7 +149,7 @@ function AssessmentResults({ result, onRetake }: { result: AssessmentResult; onR
 
       <section className="mt-9"><h2 className="font-display text-3xl">Suggested starting points</h2><div className="mt-5 grid gap-4 md:grid-cols-3">{recommendations.map((recommendation) => <Card key={recommendation.area} className="flex flex-col p-5"><Badge className="w-fit bg-sand text-sand-foreground">{recommendation.area}</Badge><h3 className="mt-4 font-display text-2xl">{recommendation.exercise}</h3><p className="mt-2 flex-1 text-xs leading-5 text-muted-foreground">{recommendation.description}</p><Link to="/tools/exercises" className="mt-5 inline-flex items-center gap-2 text-xs font-bold text-primary">Find this exercise<ArrowRight className="size-4" /></Link><Link to="/programme/$day" params={{ day: String(recommendation.lesson) }} className="mt-3 text-[11px] font-semibold text-muted-foreground">Related: programme day {recommendation.lesson}</Link></Card>)}</div></section>
 
-      <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-border bg-sand/45 p-5 text-xs leading-5 text-sand-foreground sm:flex-row sm:items-center sm:justify-between"><p className="max-w-2xl">If difficult feelings are persistent, getting worse, or affecting daily life, consider speaking with a qualified health professional. Anxiethe does not replace personalised care.</p><Button variant="outline" className="shrink-0" onClick={onRetake}><RotateCcw />Start again</Button></div>
+      <div className="mt-8 flex flex-col gap-3 rounded-2xl border border-border bg-sand/45 p-5 text-xs leading-5 text-sand-foreground sm:flex-row sm:items-center sm:justify-between"><p className="max-w-2xl">If difficult feelings are persistent, getting worse, or affecting daily life, consider speaking with a qualified health professional. Mind Reliever does not replace personalised care.</p><Button variant="outline" className="shrink-0" onClick={onRetake}><RotateCcw />Start again</Button></div>
       <Button asChild size="lg" className="mt-7 w-full"><Link to="/">Return to my wellbeing space<ArrowRight /></Link></Button>
     </div>
   );

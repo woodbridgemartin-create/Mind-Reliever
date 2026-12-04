@@ -52,6 +52,32 @@ export function recommendedAreas(areas: Record<WellbeingArea, number>) {
     .map(([area, score]) => ({ area, score, ...areaGuidance[area] }));
 }
 
+export type ProgrammeAttempt = {
+  id: string;
+  startedAt: string;
+  completedAt: string;
+  completedDays: number[];
+};
+
+export function restartedProgramme(
+  currentAttemptId: string,
+  completedDays: number[],
+  startedAt: string,
+  history: ProgrammeAttempt[],
+  now = new Date(),
+) {
+  const timestamp = now.toISOString();
+  const archived = completedDays.length > 0
+    ? [{ id: currentAttemptId, startedAt: startedAt || timestamp, completedAt: timestamp }, ...history]
+    : history;
+  return {
+    programmeHistory: archived,
+    completedDays: [] as number[],
+    currentAttemptId: `attempt-${now.getTime()}`,
+    programmeStartedAt: timestamp,
+  };
+}
+
 export function isDayUnlocked(day: number, completedDays: number[]) {
   return day === 1 || completedDays.includes(day - 1);
 }

@@ -8,9 +8,9 @@ import { useWellbeing } from "@/state/wellbeing";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Today · Anxiethe" },
+      { title: "Today · Mind Reliever" },
       { name: "description", content: "Your personal wellbeing space with today’s check-in, guided programme, and calming tools." },
-      { property: "og:title", content: "Today · Anxiethe" },
+      { property: "og:title", content: "Today · Mind Reliever" },
       { property: "og:description", content: "A calm place to check in, continue your programme, and find a practical wellbeing tool." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -134,7 +134,7 @@ function HomePage() {
 
       <div className="flex items-start gap-3 rounded-xl px-2 py-2 text-[11px] leading-5 text-muted-foreground">
         <Play className="mt-0.5 size-3.5 shrink-0 text-primary" />
-        <p>Anxiethe supports everyday wellbeing and does not diagnose, cure, or treat anxiety disorders. If distress persists or affects daily life, consider speaking with a qualified professional.</p>
+        <p>Mind Reliever supports everyday wellbeing and does not diagnose, cure, or treat anxiety disorders. If distress persists or affects daily life, consider speaking with a qualified professional.</p>
       </div>
     </div>
   );

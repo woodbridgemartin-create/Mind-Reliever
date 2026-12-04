@@ -1,4 +1,4 @@
-# Anxiethe build
+# Mind Reliever build
 
 - [ ] Create the premium visual system and responsive five-section app shell
 - [ ] Add private local persistence, assessment scoring, and test the scoring rules

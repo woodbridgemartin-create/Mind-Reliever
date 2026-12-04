@@ -6,9 +6,9 @@ import { useWellbeing } from "@/state/wellbeing";
 export const Route = createFileRoute("/tools/")({
   head: () => ({
     meta: [
-      { title: "Wellbeing tools · Anxiethe" },
+      { title: "Wellbeing tools · Mind Reliever" },
       { name: "description", content: "Guided breathing, relaxation, grounding, and a searchable library of practical wellbeing exercises." },
-      { property: "og:title", content: "Wellbeing tools · Anxiethe" },
+      { property: "og:title", content: "Wellbeing tools · Mind Reliever" },
       { property: "og:description", content: "Practical support for a difficult moment or a small daily pause." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

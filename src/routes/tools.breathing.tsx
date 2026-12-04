@@ -6,9 +6,9 @@ import { PageHeader } from "@/components/ui";
 export const Route = createFileRoute("/tools/breathing")({
   head: () => ({
     meta: [
-      { title: "Breathing studio · Anxiethe" },
+      { title: "Breathing studio · Mind Reliever" },
       { name: "description", content: "Five guided breathing patterns with accurate visual timing, pause, resume, and flexible session lengths." },
-      { property: "og:title", content: "Breathing studio · Anxiethe" },
+      { property: "og:title", content: "Breathing studio · Mind Reliever" },
       { property: "og:description", content: "A gentle visual breathing space with five guided patterns." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

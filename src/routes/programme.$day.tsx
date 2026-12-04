@@ -15,8 +15,8 @@ export const Route = createFileRoute("/programme/$day")({
   },
   head: ({ loaderData }) => {
     const lesson = loaderData ? getLesson(loaderData.day) : undefined;
-    const title = lesson ? `Day ${lesson.day}: ${lesson.title} · Anxiethe` : "Guided lesson · Anxiethe";
-    const description = lesson?.subtitle ?? "A guided Anxiethe wellbeing lesson.";
+    const title = lesson ? `Day ${lesson.day}: ${lesson.title} · Mind Reliever` : "Guided lesson · Mind Reliever";
+    const description = lesson?.subtitle ?? "A guided Mind Reliever wellbeing lesson.";
     return { meta: [{ title }, { name: "description", content: description }, { property: "og:title", content: title }, { property: "og:description", content: description }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" }] };
   },
   component: LessonPage,
@@ -50,7 +50,7 @@ function LessonPage() {
   function handleComplete() {
     completeDay(day, reflection.trim());
     toast.success(isComplete ? "Your reflection has been updated." : `Day ${day} complete. Day ${Math.min(day + 1, 15)} is now ready.`);
-    void navigate({ to: "/programme" });
+    void navigate({ to: day === 15 ? "/programme/complete" : "/programme" });
   }
 
   return (
@@ -88,7 +88,7 @@ function LessonPage() {
       <section className="mt-8">
         <div className="flex items-center gap-3"><PenLine className="size-5 text-primary" /><h2 className="font-display text-2xl">Your private reflection</h2></div>
         <label htmlFor="lesson-reflection" className="mt-4 block text-sm font-semibold leading-6">{lesson.reflection}</label>
-        <textarea id="lesson-reflection" value={reflection} onChange={(event) => setReflection(event.target.value)} className="input-calm mt-3 min-h-36 resize-y bg-card text-sm leading-6" placeholder="Write as much or as little as feels useful…" maxLength={5000} />
+        <textarea id="lesson-reflection" value={reflection} onChange={(event) => setReflection(event.target.value)} className="input-calm mt-3 min-h-36 resize-y bg-card text-sm leading-6" onBlur={() => saveReflection(day, reflection.trim())} placeholder="Write as much or as little as feels useful…" maxLength={5000} />
         <div className="mt-2 flex items-center justify-between gap-3"><p className="text-[10px] text-muted-foreground">Saved only on this device</p><Button variant="ghost" size="sm" onClick={() => { saveReflection(day, reflection.trim()); toast.success("Reflection saved."); }}>Save reflection</Button></div>
       </section>
 

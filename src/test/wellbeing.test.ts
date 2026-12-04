@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assessmentQuestions } from "@/data/assessment";
-import { activityStreak, calculateAssessment, isDayUnlocked, localDateKey } from "@/lib/wellbeing";
+import { activityStreak, calculateAssessment, isDayUnlocked, localDateKey, restartedProgramme } from "@/lib/wellbeing";
 
 function answersFor(value: number) {
   return Object.fromEntries(assessmentQuestions.map((question) => [question.id, question.positive ? 4 - value : value]));
@@ -34,6 +34,19 @@ describe("programme access", () => {
     expect(isDayUnlocked(2, [1])).toBe(true);
     expect(isDayUnlocked(3, [1])).toBe(false);
     expect(isDayUnlocked(3, [1, 2])).toBe(true);
+  });
+});
+
+describe("programme restart", () => {
+  it("archives the completed attempt and preserves its history", () => {
+    const now = new Date("2026-12-04T07:00:00.000Z");
+    const previous = [{ id: "attempt-0", startedAt: "2026-11-01T08:00:00.000Z", completedAt: "2026-11-15T08:00:00.000Z", completedDays: Array.from({ length: 15 }, (_, i) => i + 1) }];
+    const result = restartedProgramme("attempt-1", Array.from({ length: 15 }, (_, i) => i + 1), "2026-12-01T08:00:00.000Z", previous, now);
+    expect(result.completedDays).toEqual([]);
+    expect(result.programmeHistory).toHaveLength(2);
+    expect(result.programmeHistory[1]).toEqual(previous[0]);
+    expect(result.programmeHistory[0]?.completedDays).toHaveLength(15);
+    expect(result.currentAttemptId).not.toBe("attempt-1");
   });
 });
 

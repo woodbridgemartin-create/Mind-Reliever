@@ -10,9 +10,9 @@ import { useWellbeing } from "@/state/wellbeing";
 export const Route = createFileRoute("/tools/exercises")({
   head: () => ({
     meta: [
-      { title: "Exercise library · Anxiethe" },
+      { title: "Exercise library · Mind Reliever" },
       { name: "description", content: "Search and filter 18 practical exercises for breathing, relaxation, overthinking, confidence, sleep, grounding, and daily wellbeing." },
-      { property: "og:title", content: "Exercise library · Anxiethe" },
+      { property: "og:title", content: "Exercise library · Mind Reliever" },
       { property: "og:description", content: "Eighteen practical wellbeing exercises, searchable by purpose and available time." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

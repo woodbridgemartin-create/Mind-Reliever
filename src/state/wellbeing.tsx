@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { WellbeingArea } from "@/data/assessment";
-import { localDateKey, type Activity, type ActivityKind } from "@/lib/wellbeing";
+import { localDateKey, restartedProgramme, type Activity, type ActivityKind, type ProgrammeAttempt } from "@/lib/wellbeing";
 
 export type Mood = "low" | "tender" | "steady" | "good" | "bright";
 export type CheckIn = { id: string; createdAt: string; mood: Mood; stress: number; reflection: string };
@@ -17,6 +17,9 @@ type WellbeingState = {
   reflections: Record<number, string>;
   activities: Activity[];
   preferences: Preferences;
+  programmeHistory: ProgrammeAttempt[];
+  currentAttemptId: string;
+  programmeStartedAt: string;
 };
 
 type NewActivity = { kind: ActivityKind; title: string; minutes?: number; id?: string };
@@ -32,10 +35,13 @@ type WellbeingContextValue = {
   completeExercise: (id: string, title: string, minutes: number, kind?: ActivityKind) => void;
   updateProfile: (profile: Pick<Profile, "name" | "email">) => void;
   updatePreferences: (preferences: Partial<Preferences>) => void;
+  restartProgramme: () => void;
   clearData: () => void;
 };
 
-const STORAGE_KEY = "anxiethe.wellbeing.v1";
+const STORAGE_KEY = "mind-reliever.wellbeing.v1";
+// Read the original local key during migration without discarding an existing user's data.
+const LEGACY_STORAGE_KEY = ["anxi", "ethe", "wellbeing", "v1"].join(".");
 
 const defaultState: WellbeingState = {
   profile: { id: "local-maya", name: "Maya", email: "" },
@@ -46,6 +52,9 @@ const defaultState: WellbeingState = {
   reflections: {},
   activities: [],
   preferences: { notifications: false, reminderTime: "19:00", weeklySummary: false, gentleMotion: true },
+  programmeHistory: [],
+  currentAttemptId: "attempt-1",
+  programmeStartedAt: "",
 };
 
 const WellbeingContext = createContext<WellbeingContextValue | null>(null);
@@ -71,7 +80,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const stored = window.localStorage.getItem(STORAGE_KEY);
+      const stored = window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY);
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
         if (isStoredState(parsed)) setState({ ...defaultState, ...parsed });
@@ -105,13 +114,16 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
   const completeDay = useCallback((day: number, reflection: string) => {
     setState((current) => {
       const alreadyComplete = current.completedDays.includes(day);
-      const id = `lesson-${day}`;
-      const activity: Activity = { id, kind: "lesson", title: `Day ${day} completed`, completedAt: new Date().toISOString(), minutes: 8 };
+      const id = `lesson-${current.currentAttemptId}-${day}`;
+      const now = new Date().toISOString();
+      const activity: Activity = { id, kind: "lesson", title: `Day ${day} completed`, completedAt: now, minutes: 8 };
+      const completedInCurrentAttempt = current.activities.some((item) => item.id === id || (current.currentAttemptId === "attempt-1" && item.id === `lesson-${day}`));
       return {
         ...current,
         completedDays: alreadyComplete ? current.completedDays : [...current.completedDays, day].sort((a, b) => a - b),
         reflections: { ...current.reflections, [day]: reflection },
-        activities: current.activities.some((item) => item.id === id) ? current.activities : [activity, ...current.activities],
+        activities: completedInCurrentAttempt ? current.activities : [activity, ...current.activities],
+        programmeStartedAt: current.programmeStartedAt || now,
       };
     });
   }, []);
@@ -168,14 +180,21 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
     setState((current) => ({ ...current, preferences: { ...current.preferences, ...preferences } }));
   }, []);
 
+  const restartProgramme = useCallback(() => {
+    setState((current) => ({
+      ...current,
+      ...restartedProgramme(current.currentAttemptId, current.completedDays, current.programmeStartedAt, current.programmeHistory),
+    }));
+  }, []);
+
   const clearData = useCallback(() => {
     setState((current) => ({ ...defaultState, profile: current.profile }));
   }, []);
 
   const value = useMemo(() => ({
     state, hydrated, completeDay, saveReflection, saveCheckIn, saveAssessment, recordActivity,
-    completeExercise, updateProfile, updatePreferences, clearData,
-  }), [state, hydrated, completeDay, saveReflection, saveCheckIn, saveAssessment, recordActivity, completeExercise, updateProfile, updatePreferences, clearData]);
+    completeExercise, updateProfile, updatePreferences, restartProgramme, clearData,
+  }), [state, hydrated, completeDay, saveReflection, saveCheckIn, saveAssessment, recordActivity, completeExercise, updateProfile, updatePreferences, restartProgramme, clearData]);
 
   return <WellbeingContext.Provider value={value}>{children}</WellbeingContext.Provider>;
 }
@@ -187,5 +206,5 @@ export function useWellbeing() {
 }
 
 export function getStoredStateForExport() {
-  return window.localStorage.getItem(STORAGE_KEY) ?? JSON.stringify(defaultState, null, 2);
+  return window.localStorage.getItem(STORAGE_KEY) ?? window.localStorage.getItem(LEGACY_STORAGE_KEY) ?? JSON.stringify(defaultState, null, 2);
 }

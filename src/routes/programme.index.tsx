@@ -9,9 +9,9 @@ import { useWellbeing } from "@/state/wellbeing";
 export const Route = createFileRoute("/programme/")({
   head: () => ({
     meta: [
-      { title: "Your 15-day programme · Anxiethe" },
+      { title: "Your 15-day programme · Mind Reliever" },
       { name: "description", content: "A progressive 15-day guided programme for understanding everyday anxiety and building practical wellbeing skills." },
-      { property: "og:title", content: "Your 15-day programme · Anxiethe" },
+      { property: "og:title", content: "Your 15-day programme · Mind Reliever" },
       { property: "og:description", content: "Fifteen original guided lessons with practical exercises and private reflections." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

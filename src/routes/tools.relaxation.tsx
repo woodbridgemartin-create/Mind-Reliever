@@ -8,9 +8,9 @@ import { exercises, type Exercise } from "@/data/exercises";
 export const Route = createFileRoute("/tools/relaxation")({
   head: () => ({
     meta: [
-      { title: "Relaxation studio · Anxiethe" },
+      { title: "Relaxation studio · Mind Reliever" },
       { name: "description", content: "Guided grounding, mindfulness, progressive relaxation, body scans, and short mental resets." },
-      { property: "og:title", content: "Relaxation studio · Anxiethe" },
+      { property: "og:title", content: "Relaxation studio · Mind Reliever" },
       { property: "og:description", content: "Gentle guided practices for grounding, mindfulness, and physical release." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

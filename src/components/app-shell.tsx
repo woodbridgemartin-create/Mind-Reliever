@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, BookOpen, Flower2, Heart, Home, Leaf, UserRound } from "lucide-react";
+import { BarChart3, BookOpen, Flower2, Heart, Home, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { activityStreak } from "@/lib/wellbeing";
 import { cn } from "@/lib/utils";

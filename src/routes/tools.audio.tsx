@@ -6,9 +6,9 @@ import { relaxationAudio } from "@/data/exercises";
 export const Route = createFileRoute("/tools/audio")({
   head: () => ({
     meta: [
-      { title: "Relaxation audio · Anxiethe" },
+      { title: "Relaxation audio · Mind Reliever" },
       { name: "description", content: "Clearly labelled sample audio cards for future guided relaxation and soundscapes." },
-      { property: "og:title", content: "Relaxation audio · Anxiethe" },
+      { property: "og:title", content: "Relaxation audio · Mind Reliever" },
       { property: "og:description", content: "An honest preview of relaxation audio planned for Mind Reliever." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
