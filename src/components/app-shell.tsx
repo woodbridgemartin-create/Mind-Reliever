@@ -1,6 +1,14 @@
 
 import { Link, useRouterState } from "@tanstack/react-router";
-import { BarChart3, BookOpen, Flower2, Heart, Home, Leaf, UserRound } from "lucide-react";
+import {
+  BarChart3,
+  BookOpen,
+  Flower2,
+  Heart,
+  Home,
+  Leaf,
+  UserRound,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { activityStreak } from "@/lib/wellbeing";
 import { cn } from "@/lib/utils";
@@ -18,14 +26,15 @@ export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link
       to="/"
-      className="inline-flex items-center gap-2.5"
+      className="inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap"
       aria-label="Mind Reliever home"
     >
-      <span className="flex size-10 items-center justify-center rounded-[0.9rem] bg-primary text-primary-foreground shadow-soft">
+      <span className="flex size-10 shrink-0 items-center justify-center rounded-[0.9rem] bg-primary text-primary-foreground shadow-soft">
         <Leaf className="size-5" strokeWidth={1.8} />
       </span>
+
       {!compact && (
-        <span className="font-display text-[1.85rem] font-medium tracking-[-0.035em]">
+        <span className="whitespace-nowrap font-display text-[1.65rem] font-medium leading-none tracking-[-0.035em]">
           Mind Reliever
         </span>
       )}
@@ -35,9 +44,11 @@ export function Brand({ compact = false }: { compact?: boolean }) {
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { state } = useWellbeing();
+
   const pathname = useRouterState({
     select: (value) => value.location.pathname,
   });
+
   const streak = activityStreak(state.activities);
 
   return (
@@ -72,9 +83,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         <div className="mt-auto">
           <div className="mb-5 rounded-2xl bg-secondary/70 p-5">
             <Heart className="mb-4 size-5 text-primary" strokeWidth={1.7} />
+
             <p className="font-display text-xl leading-6 text-secondary-foreground">
               “Nothing needs to be solved all at once.”
             </p>
+
             <p className="mt-3 text-[11px] font-semibold text-muted-foreground">
               A thought for today
             </p>
@@ -84,8 +97,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="flex size-9 items-center justify-center rounded-full bg-sand font-display text-base text-sand-foreground">
               {state.profile.name.charAt(0).toUpperCase()}
             </div>
+
             <div className="min-w-0">
-              <p className="truncate text-xs font-bold">{state.profile.name}</p>
+              <p className="truncate text-xs font-bold">
+                {state.profile.name}
+              </p>
               <p className="text-[10px] text-muted-foreground">
                 Private local profile
               </p>
@@ -96,6 +112,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       <header className="sticky top-0 z-30 flex h-[4.75rem] items-center justify-between border-b border-border/60 bg-background/90 px-5 backdrop-blur-xl lg:hidden">
         <Brand />
+
         <Link
           to="/progress"
           className="flex min-h-10 items-center gap-2 rounded-full bg-secondary px-3.5 text-xs font-bold text-secondary-foreground"
@@ -110,7 +127,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="main-content"
         className="mx-auto w-full max-w-[90rem] px-4 pb-32 pt-6 sm:px-7 sm:pt-9 lg:pb-14 lg:pl-[18.5rem] lg:pr-10 lg:pt-10 xl:pl-[19rem]"
       >
-        <div className="mx-auto w-full max-w-6xl">{children}</div>
+        <div className="mx-auto w-full max-w-6xl">
+          {children}
+        </div>
       </main>
 
       <nav
@@ -145,6 +164,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     strokeWidth={active ? 2.2 : 1.7}
                   />
                 </span>
+
                 {label}
               </Link>
             );
