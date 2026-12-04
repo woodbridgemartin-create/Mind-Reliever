@@ -93,8 +93,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             </p>
           </div>
 
-          <div className="flex items-center gap-3 px-2">
-            <div className="flex size-9 items-center justify-center rounded-full bg-sand font-display text-base text-sand-foreground">
+          <Link
+            to="/profile"
+            aria-label="Open profile and settings"
+            aria-current={pathname === "/profile" ? "page" : undefined}
+            className="flex items-center gap-3 rounded-xl px-2 py-3 transition-colors hover:bg-secondary/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          >
+            <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-sand font-display text-base text-sand-foreground">
               {state.profile.name.charAt(0).toUpperCase()}
             </div>
 
@@ -106,7 +111,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Private local profile
               </p>
             </div>
-          </div>
+          </Link>
         </div>
       </aside>
 
