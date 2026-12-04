@@ -770,13 +770,13 @@ function PublicHomepage() {
               A few things you might want to know about Mind Reliever and
               how the experience is designed.
             </p>
-            <a
-              href="mailto:support@mindreliever.com"
+            <Link
+              to="/contact"
               className="mt-7 inline-flex items-center gap-2 text-xs font-bold text-teal-700 hover:text-teal-900"
             >
-              Contact our support team
+              Contact us
               <ArrowUpRight className="size-4" />
-            </a>
+            </Link>
           </div>
 
           <div className="divide-y divide-slate-200 border-y border-slate-200">
@@ -839,13 +839,9 @@ function PublicHomepage() {
               A digital space to pause, reflect and explore everyday
               wellbeing, one small step at a time.
             </p>
-            <a
-              href="mailto:support@mindreliever.com"
-              className="mt-4 inline-flex items-center gap-2 text-xs font-semibold text-teal-700 hover:text-teal-900"
-            >
+            <p className="mt-4 text-xs font-semibold text-teal-700">
               support@mindreliever.com
-              <ArrowUpRight className="size-3.5" />
-            </a>
+            </p>
           </div>
 
           <div>
@@ -869,7 +865,7 @@ function PublicHomepage() {
               <Link to="/privacy" className="transition-colors hover:text-teal-700">Privacy policy</Link>
               <Link to="/terms" className="transition-colors hover:text-teal-700">Terms of use</Link>
               <Link to="/disclaimer" className="transition-colors hover:text-teal-700">Disclaimer</Link>
-              <a href="mailto:support@mindreliever.com" className="transition-colors hover:text-teal-700">Contact and support</a>
+              <Link to="/contact" className="transition-colors hover:text-teal-700">Contact</Link>
             </div>
           </div>
         </div>
