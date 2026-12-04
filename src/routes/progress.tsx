@@ -26,7 +26,7 @@ function ProgressPage() {
   const week = weeklyActivity(state.activities);
   const maxActivity = Math.max(1, ...week.map((day) => day.count));
   const currentPercent = Math.round((state.completedDays.length / 15) * 100);
-  const previousLessons = state.programmeHistory.reduce((sum, attempt) => sum + attempt.completedDays.length, .Repairs0);
+ const previousLessons = state.programmeHistory.reduce((sum, attempt) => sum + attempt.completedDays.length, 0);
   const totalLessons = previousLessons + state.completedDays.length;
   const exerciseSessions = state.activities.filter((item) => ["exercise", "breathing", "relaxation"].includes(item.kind)).length;
 
