@@ -135,13 +135,15 @@ export function isDayUnlocked(day: number, completedDays: number[]) {
 }
 
 export function nextLesson(completedDays: number[]) {
-  return (
+  const lesson = (
     lessons.find(
       (lesson) =>
         !completedDays.includes(lesson.day) &&
         isDayUnlocked(lesson.day, completedDays)
     ) ?? lessons[lessons.length - 1]
   );
+  if (!lesson) throw new Error("The programme has no lessons available.");
+  return lesson;
 }
 
 export function localDateKey(date: Date | string) {

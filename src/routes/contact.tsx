@@ -3,6 +3,16 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Mail, MessageCircle } from "lucide-react";
 
 export const Route = createFileRoute("/contact")({
+  head: () => ({
+    meta: [
+      { title: "Contact the team · Mind Reliever" },
+      { name: "description", content: "Contact the Mind Reliever team with wellbeing app questions, support enquiries and feedback." },
+      { property: "og:title", content: "Contact the team · Mind Reliever" },
+      { property: "og:description", content: "Get in touch with the Mind Reliever support team." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   component: ContactPage,
 });
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { assessmentQuestions } from "@/data/assessment";
-import { activityStreak, calculateAssessment, isDayUnlocked, localDateKey, restartedProgramme } from "@/lib/wellbeing";
+import { activityStreak, calculateAssessment, isDayUnlocked, localDateKey, nextLesson, restartedProgramme } from "@/lib/wellbeing";
 
 function answersFor(value: number) {
   return Object.fromEntries(assessmentQuestions.map((question) => [question.id, question.positive ? 4 - value : value]));
@@ -25,6 +25,11 @@ describe("wellbeing assessment", () => {
 });
 
 describe("programme access", () => {
+  it("provides day one for a new programme and day fifteen for a completed programme", () => {
+    expect(nextLesson([]).day).toBe(1);
+    expect(nextLesson(Array.from({ length: 15 }, (_, index) => index + 1)).day).toBe(15);
+  });
+
   it("unlocks only day one before any lesson is complete", () => {
     expect(isDayUnlocked(1, [])).toBe(true);
     expect(isDayUnlocked(2, [])).toBe(false);
