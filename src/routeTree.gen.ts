@@ -18,6 +18,7 @@ import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as SubscriptionRouteImport } from './routes/subscription'
+import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
 import { Route as ProgrammeIndexRouteImport } from './routes/programme.index'
@@ -72,6 +73,11 @@ const ProgressRoute = ProgressRouteImport.update({
 const SubscriptionRoute = SubscriptionRouteImport.update({
   id: '/subscription',
   path: '/subscription',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SupportRoute = SupportRouteImport.update({
+  id: '/support',
+  path: '/support',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TermsRoute = TermsRouteImport.update({
@@ -135,6 +141,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/subscription': typeof SubscriptionRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
   '/programme/$day': typeof ProgrammeDayRoute
@@ -156,6 +163,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/subscription': typeof SubscriptionRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/programme/$day': typeof ProgrammeDayRoute
   '/programme/complete': typeof ProgrammeCompleteRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/progress': typeof ProgressRoute
   '/subscription': typeof SubscriptionRoute
+  '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
   '/programme/$day': typeof ProgrammeDayRoute
@@ -200,6 +209,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/progress'
     | '/subscription'
+    | '/support'
     | '/terms'
     | '/tools'
     | '/programme/$day'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/progress'
     | '/subscription'
+    | '/support'
     | '/terms'
     | '/programme/$day'
     | '/programme/complete'
@@ -241,6 +252,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/progress'
     | '/subscription'
+    | '/support'
     | '/terms'
     | '/tools'
     | '/programme/$day'
@@ -263,6 +275,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   ProgressRoute: typeof ProgressRoute
   SubscriptionRoute: typeof SubscriptionRoute
+  SupportRoute: typeof SupportRoute
   TermsRoute: typeof TermsRoute
   ToolsRoute: typeof ToolsRouteWithChildren
   ProgrammeDayRoute: typeof ProgrammeDayRoute
@@ -333,6 +346,13 @@ declare module '@tanstack/react-router' {
       path: '/subscription'
       fullPath: '/subscription'
       preLoaderRoute: typeof SubscriptionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/support': {
+      id: '/support'
+      path: '/support'
+      fullPath: '/support'
+      preLoaderRoute: typeof SupportRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/terms': {
@@ -436,6 +456,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   ProgressRoute: ProgressRoute,
   SubscriptionRoute: SubscriptionRoute,
+  SupportRoute: SupportRoute,
   TermsRoute: TermsRoute,
   ToolsRoute: ToolsRouteWithChildren,
   ProgrammeDayRoute: ProgrammeDayRoute,

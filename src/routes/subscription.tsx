@@ -1,37 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Check, Info, Sparkles } from "lucide-react";
-import { Badge, Card, PageHeader } from "@/components/ui";
-import { cn } from "@/lib/utils";
-
+import { ArrowLeft, Check, LockKeyhole } from "lucide-react";
+import { Badge, Button, Card, PageHeader } from "@/components/ui";
+import { membershipOptions, trialDays } from "@/lib/membership";
 export const Route = createFileRoute("/subscription")({
-  head: () => ({
-    meta: [
-      { title: "Plans and pricing · Mind Reliever" },
-      { name: "description", content: "Free and premium Mind Reliever pricing preview, with clear renewal and annual trial disclosures." },
-      { property: "og:title", content: "Plans and pricing · Mind Reliever" },
-      { property: "og:description", content: "Clear Mind Reliever pricing with no pretend checkout or connected payments." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => ({ meta: [{ title: "Membership · Mind Reliever" }, { name: "description", content: "One Mind Reliever membership with quarterly and annual billing, provider-configured prices and clear three-day trial terms." }, { property: "og:title", content: "Membership · Mind Reliever" }, { property: "og:description", content: "Quarterly or annual membership with clear trial and renewal information." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: SubscriptionPage,
 });
-
-const plans = [
-  { name: "Free", price: "£0", renewal: "No payment or renewal", features: ["Daily check-ins and reflections", "Guided wellbeing assessment", "Core breathing and exercise tools", "Local progress history"] },
-  { name: "Premium Monthly", price: "£6.99", renewal: "Per month · renews monthly", features: ["Full 15-day programme", "Full exercise and breathing library", "Relaxation content", "Enhanced progress and personalisation"] },
-  { name: "Premium Quarterly", price: "£17.99", renewal: "Every three months · renews quarterly", features: ["Everything in Premium", "Three-month billing", "Full programme and library", "Enhanced progress and personalisation"] },
-  { name: "Premium Annual", price: "£49.99", renewal: "Per year · renews annually", features: ["Everything in Premium", "Best-value annual billing", "Three-day free trial, subject to provider eligibility", "Full programme and library"], best: true },
-];
-
 function SubscriptionPage() {
-  return (
-    <div className="mx-auto max-w-5xl">
-      <Link to="/profile" className="mb-5 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-muted-foreground"><ArrowLeft className="size-4" />Profile and settings</Link>
-      <PageHeader eyebrow="Plans and pricing" title="Choose support that fits." description="This is a pricing preview only. Payments and subscriptions are not connected, so no plan can be purchased yet." />
-      <div className="mb-6 flex items-start gap-3 rounded-xl bg-sand/55 p-4 text-xs leading-5 text-sand-foreground"><Info className="mt-0.5 size-4 shrink-0" /><p><span className="font-bold">Your current plan is Free.</span> Premium buttons are intentionally unavailable. This app will not simulate checkout, a subscription, or a successful payment.</p></div>
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">{plans.map((plan) => <Card key={plan.name} className={cn("relative flex flex-col p-6", plan.best && "border-primary/35 bg-secondary/45")}><div className="min-h-7">{plan.best && <Badge><Sparkles className="size-3.5" />Best value</Badge>}</div><h2 className="mt-4 font-display text-2xl">{plan.name}</h2><p className="mt-5 font-display text-4xl text-primary">{plan.price}</p><p className="mt-2 min-h-10 text-[11px] leading-5 text-muted-foreground">{plan.renewal}</p><ul className="mt-5 flex-1 space-y-3">{plan.features.map((feature) => <li key={feature} className="flex gap-2 text-xs leading-5"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" />{feature}</li>)}</ul><button disabled className="mt-6 min-h-11 cursor-not-allowed rounded-full bg-secondary px-4 text-xs font-bold text-muted-foreground opacity-70">{plan.name === "Free" ? "Current plan" : "Not available yet"}</button></Card>)}</div>
-      <Card className="mt-6 p-6"><h2 className="font-display text-2xl">Annual trial and renewal disclosure</h2><div className="mt-4 grid gap-4 text-xs leading-6 text-muted-foreground sm:grid-cols-3"><p><span className="block font-bold text-foreground">Three-day trial</span>The annual plan is intended to include a three-day free trial, subject to the eventual payment provider's eligibility and configuration.</p><p><span className="block font-bold text-foreground">Then £49.99 annually</span>Unless cancelled before the trial ends, the intended renewal is £49.99 every year. Other premium plans renew at the frequency shown.</p><p><span className="block font-bold text-foreground">Cancellation</span>Once billing exists, cancellation will stop the next renewal and retain access until the paid period ends. Exact controls depend on the payment provider.</p></div></Card>
-    </div>
-  );
+  return <div className="mx-auto max-w-4xl"><Link to="/profile" className="mb-5 inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="size-4" />Profile and settings</Link><PageHeader eyebrow="Your membership" title="One membership. Two ways to renew." description="Choose quarterly or annual billing when subscriptions become available." /><div className="mb-7 border-y border-border py-5"><Badge><LockKeyhole className="size-3.5" />Payments not connected</Badge><p className="mt-3 text-sm leading-6 text-muted-foreground">No verified membership or trial is active. No charge can be made here; prices will be displayed directly from the configured payment provider.</p></div><div className="grid gap-5 sm:grid-cols-2">{membershipOptions.map((plan) => <Card key={plan.id} className="flex flex-col p-7"><p className="text-xs font-semibold text-primary">Mind Reliever membership</p><h2 className="mt-3 text-2xl font-bold">{plan.name}</h2><p className="mt-6 text-xl font-semibold">Price not configured</p><p className="mt-2 text-sm text-muted-foreground">{plan.renewal}</p><ul className="my-6 space-y-3 text-sm">{["The same membership on either billing option", `${trialDays}-day trial for eligible new subscribers`, "Your saved wellbeing history is retained"].map((item) => <li key={item} className="flex gap-2"><Check className="size-4 shrink-0 text-primary" />{item}</li>)}</ul><Button disabled variant="secondary" className="mt-auto w-full">Purchasing unavailable</Button></Card>)}</div><section className="mt-9"><h2 className="text-xl font-bold">Trial, renewal and cancellation</h2><div className="mt-4 grid gap-6 text-sm leading-7 text-muted-foreground sm:grid-cols-3"><p><strong className="block text-foreground">Three-day trial</strong>Eligible new subscribers receive three days of the agreed membership access. The provider must confirm your start and end dates; no trial begins simply by visiting this page.</p><p><strong className="block text-foreground">Clear renewal terms</strong>Quarterly subscriptions renew every three months; annual subscriptions renew every twelve months. The real price and trial-to-payment terms must be shown before purchase.</p><p><strong className="block text-foreground">Manage your membership</strong>Cancellation and billing management will use your verified provider. Membership expiry will not delete saved wellbeing information or block account and billing support.</p></div></section><section className="mt-8 border-t border-border pt-6"><h2 className="text-base font-bold">Android payment options</h2><p className="mt-2 text-sm leading-7 text-muted-foreground">Google Play purchases are not configured. Stripe will remain unavailable in the Android app until the applicable Google Play billing programme and all eligibility, enrolment and reporting requirements are satisfied.</p><Button asChild variant="outline" className="mt-4"><Link to="/support">Membership and billing help</Link></Button></section></div>;
 }
