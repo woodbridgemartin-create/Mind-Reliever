@@ -62,14 +62,8 @@ export function ExerciseDialog({
 
     stopSpeaking();
 
-    const spokenName =
-      exercise.id === "audio-evening" ||
-      exercise.name.toLowerCase().includes("wind-down")
-        ? "Evening relaxation"
-        : exercise.name;
-
     const text = [
-      spokenName,
+      exercise.name,
       exercise.description,
       ...exercise.instructions,
     ].join(". ");
