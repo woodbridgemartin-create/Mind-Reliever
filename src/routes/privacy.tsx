@@ -1,6 +1,7 @@
 
 
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import { ArrowLeft, ShieldCheck, Leaf } from "lucide-react";
 
 export const Route = createFileRoute("/privacy")({
@@ -29,7 +30,7 @@ function PolicySection({
   children,
 }: {
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <section className="rounded-2xl border border-[#E5E9DF] bg-white/85 p-6 shadow-[0_8px_30px_rgba(35,65,48,0.035)] sm:p-8">
@@ -491,12 +492,12 @@ function PrivacyPage() {
             Your privacy is important. If you have a question about your
             information, please get in touch.
           </p>
-          <a
-            href="mailto:support@mindreliever.com"
+          <Link
+            to="/contact"
             className="mt-4 inline-flex min-h-11 items-center justify-center rounded-full bg-[#315B42] px-6 text-xs font-semibold text-white transition-colors hover:bg-[#244B38]"
           >
             Contact us
-          </a>
+          </Link>
         </div>
 
         <div className="mt-8 text-center">
@@ -509,10 +510,12 @@ function PrivacyPage() {
           </Link>
         </div>
 
-        <p className="mt-10 text-center text-[10px] leading-6 text-[#929B91]">
-          © 2026 Mind Reliever. All rights reserved. | Mind Reliever is a
-          trading name of Leadsopedia Limited. | Company No. 13145058.
-        </p>
+        <footer className="mx-auto mt-10 max-w-3xl border-t border-[#E1E6DC] pt-6 text-center">
+          <p className="text-[10px] leading-6 text-[#929B91]">
+            © 2026 Mind Reliever. All rights reserved. | Mind Reliever is a
+            trading name of Leadsopedia Limited. | Company No. 13145058.
+          </p>
+        </footer>
       </div>
     </main>
   );
