@@ -1,3 +1,4 @@
+
 export type ExerciseCategory = "Breathing" | "Relaxation" | "Overthinking" | "Confidence" | "Sleep" | "Grounding" | "Daily wellbeing";
 
 export type Exercise = {
@@ -15,7 +16,7 @@ export const exerciseCategories: ("All" | ExerciseCategory)[] = ["All", "Breathi
 export const exercises: Exercise[] = [
   { id: "worry-download", name: "Worry download", category: "Overthinking", description: "Move looping concerns out of your head and onto one page.", duration: 6, instructions: ["Write every worry without organising or solving it.", "Underline anything you can influence this week.", "Choose one next action; leave the rest on the page for now."] },
   { id: "pressure-check", name: "Pressure check", category: "Daily wellbeing", description: "Identify your current demands and one way to lighten them.", duration: 4, instructions: ["Rate your sense of pressure from one to ten.", "Name the demand contributing most to that rating.", "Choose one adjustment: postpone, simplify, delegate, or ask for help."] },
-  { id: "evening-wind-down", name: "Evening wind-down", category: "Sleep", description: "A simple sequence to mark the end of the day.", duration: 10, instructions: ["Dim unnecessary lights and put work tasks away.", "Write down tomorrow’s first priority.", "Choose a quiet activity and let go of monitoring the clock."] },
+  { id: "evening-wind-down", name: "Evening Relaxation", category: "Sleep", description: "A simple sequence to mark the end of the day.", duration: 10, instructions: ["Dim unnecessary lights and put work tasks away.", "Write down tomorrow’s first priority.", "Choose a quiet activity and let go of monitoring the clock."] },
   { id: "muscle-release", name: "Muscle release", category: "Relaxation", description: "Notice common tension points and invite them to soften.", duration: 7, instructions: ["Support your body and breathe normally.", "Gently tense your shoulders for two seconds, then release.", "Repeat with your hands and jaw, noticing the difference after each release."] },
   { id: "next-brave-step", name: "Next brave step", category: "Confidence", description: "Turn avoidance into one small, specific action.", duration: 5, instructions: ["Name the situation you are avoiding.", "Choose a version of the first step that takes under ten minutes.", "Decide exactly when you will begin and what support you need."] },
   { id: "single-task-reset", name: "Single-task reset", category: "Overthinking", description: "Give your attention one clear place to return to.", duration: 5, instructions: ["Write down the one task you are choosing.", "Set a five-minute timer and remove one obvious distraction.", "When your mind wanders, note it briefly and return without criticism."] },
