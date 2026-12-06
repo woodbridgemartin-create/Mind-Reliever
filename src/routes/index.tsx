@@ -391,9 +391,10 @@ function HomePage() {
 
         <div className="relative mx-auto grid min-h-[690px] max-w-[1440px] items-center gap-16 px-5 py-20 sm:px-8 lg:min-h-[740px] lg:grid-cols-[1.05fr_0.95fr] lg:px-14 lg:py-24">
           <div className="relative z-10 max-w-[650px]">
-            <div className="mb-9 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[2.5px] text-[#d4dfcb]">
-              <span className="h-px w-9 bg-[#b8c9a9]" />
-              A little space for yourself
+            <div className="mb-9 flex w-full max-w-[390px] items-center gap-4 text-[10px] font-semibold uppercase tracking-[2.5px] text-[#d4dfcb]">
+              <span className="h-px flex-1 bg-[#b8c9a9]" />
+              <span className="shrink-0">A little space for yourself</span>
+              <span className="h-px flex-1 bg-[#b8c9a9]" />
             </div>
 
             <h1 className="max-w-[680px] text-[54px] font-medium leading-[0.99] tracking-[-3.5px] sm:text-[72px] lg:text-[88px]">
@@ -751,7 +752,7 @@ function HomePage() {
               everyday wellbeing at your own pace.
             </p>
 
-            <div className="mt-10 grid w-full gap-10 sm:grid-cols-3">
+            <div className="mt-8 grid w-full max-w-[520px] grid-cols-2 gap-6">
               <div>
                 <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
                   Explore
@@ -796,24 +797,6 @@ function HomePage() {
                     Contact Us
                   </Link>
                 </div>
-              </div>
-
-              <div>
-                <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
-                  Contact
-                </h3>
-                <div className="mt-5 flex flex-col items-center gap-4 text-[12px] text-white/60">
-                  <a
-                    href="mailto:support@mindreliever.com"
-                    className="transition hover:text-white"
-                  >
-                    support@mindreliever.com
-                  </a>
-                </div>
-                <p className="mx-auto mt-5 max-w-[300px] text-[11px] leading-6 text-white/40">
-                  Leadsopedia Limited · Suite 9, Bicycle Mews, London SW4 6FE,
-                  United Kingdom
-                </p>
               </div>
             </div>
           </div>
