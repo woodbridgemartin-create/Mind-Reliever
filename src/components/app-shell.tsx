@@ -1,3 +1,4 @@
+
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -29,7 +30,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
       className="group inline-flex shrink-0 items-center gap-3"
       aria-label="Mind Reliever home"
     >
-      <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/10 ring-1 ring-white/15">
+      <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-white/10 bg-gradient-to-br from-violet-400/20 to-cyan-300/10 shadow-inner shadow-white/10">
         <svg
           viewBox="0 0 48 48"
           className="size-8"
@@ -70,7 +71,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
           <span className="text-[17px] font-extrabold tracking-[-0.7px] text-white">
             Mind Reliever
           </span>
-          <span className="mt-1.5 text-[9px] font-semibold uppercase tracking-[2px] text-indigo-200/65">
+          <span className="mt-1.5 text-[9px] font-semibold uppercase tracking-[2px] text-indigo-200/60">
             Space to feel steadier
           </span>
         </span>
@@ -93,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     exact ? pathname === to : pathname.startsWith(to);
 
   return (
-    <div className="internal-theme min-h-screen bg-[#F7F7FC] text-[#20243B]">
+    <div className="min-h-screen bg-[#F5F6FC] text-[#20243B]">
       <a
         href="#main-content"
         className="fixed left-4 top-3 z-[70] -translate-y-24 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#252B50] shadow-xl transition-transform focus:translate-y-0"
@@ -102,12 +103,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col bg-[#11172F] px-5 py-7 text-white lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col border-r border-white/[0.06] bg-[#11152E] px-5 py-7 text-white lg:flex">
         <Brand />
 
         <div className="mt-12">
           <p className="px-3 text-[10px] font-bold uppercase tracking-[2px] text-indigo-200/45">
-            Your space
+            Your personal space
           </p>
 
           <nav className="mt-4 space-y-1.5" aria-label="Main navigation">
@@ -121,25 +122,31 @@ export function AppShell({ children }: { children: ReactNode }) {
                   activeOptions={{ exact }}
                   activeProps={{ "aria-current": "page" }}
                   className={cn(
-                    "group relative flex min-h-[49px] items-center gap-3 rounded-xl px-3.5 text-[13px] font-semibold transition-all duration-200",
+                    "group relative flex min-h-[49px] items-center gap-3 overflow-hidden rounded-xl px-3.5 text-[13px] font-semibold transition-all duration-200",
                     selected
-                      ? "bg-white/10 text-white shadow-inner shadow-white/[0.03]"
-                      : "text-indigo-100/60 hover:bg-white/[0.06] hover:text-white",
+                      ? "border border-white/[0.08] bg-gradient-to-r from-violet-400/20 to-indigo-400/10 text-white shadow-inner shadow-white/[0.03]"
+                      : "border border-transparent text-indigo-100/60 hover:bg-white/[0.06] hover:text-white",
                   )}
                 >
                   {selected && (
                     <span className="absolute bottom-3 left-0 top-3 w-[3px] rounded-r-full bg-gradient-to-b from-violet-300 to-cyan-300" />
                   )}
+
                   <Icon
                     className={cn(
                       "size-[19px] shrink-0 transition-colors",
                       selected
-                        ? "text-violet-200"
-                        : "text-indigo-200/55 group-hover:text-indigo-100",
+                        ? "text-cyan-200"
+                        : "text-indigo-200/55 group-hover:text-violet-200",
                     )}
                     strokeWidth={1.9}
                   />
+
                   {label}
+
+                  {selected && (
+                    <span className="ml-auto size-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_rgba(103,232,249,0.8)]" />
+                  )}
                 </Link>
               );
             })}
@@ -157,21 +164,26 @@ export function AppShell({ children }: { children: ReactNode }) {
             </Link>
           )}
 
-          <div className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-400/15 via-violet-400/10 to-cyan-400/10 p-4">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-white/10 text-violet-200">
+          <div className="relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-violet-400/15 via-indigo-400/10 to-cyan-400/10 p-4">
+            <div className="pointer-events-none absolute -right-8 -top-8 size-28 rounded-full border border-white/[0.07]" />
+            <div className="pointer-events-none absolute -right-4 -top-4 size-20 rounded-full border border-white/[0.06]" />
+
+            <div className="relative flex size-8 items-center justify-center rounded-lg border border-white/10 bg-white/10 text-violet-200">
               <Sparkles className="size-4" />
             </div>
-            <p className="mt-3 text-[13px] font-semibold leading-5 text-white">
+
+            <p className="relative mt-3 text-[13px] font-semibold leading-5 text-white">
               Take things one step at a time.
             </p>
-            <p className="mt-1.5 text-[11px] leading-5 text-indigo-100/55">
+
+            <p className="relative mt-1.5 text-[11px] leading-5 text-indigo-100/55">
               Small moments of progress matter.
             </p>
           </div>
 
           <Link
             to="/support"
-            className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3.5 text-[12px] font-semibold text-indigo-100/65 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+            className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3.5 text-[12px] font-semibold text-indigo-100/65 transition-all hover:border-violet-300/30 hover:bg-white/[0.06] hover:text-white"
           >
             <LifeBuoy className="size-[17px]" />
             Help & support
@@ -180,11 +192,12 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <Link
             to="/profile"
-            className="flex min-w-0 items-center gap-3 border-t border-white/10 pt-5"
+            className="flex min-w-0 items-center gap-3 border-t border-white/10 pt-5 transition-opacity hover:opacity-80"
           >
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-indigo-400 text-sm font-extrabold text-[#171A38]">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-violet-300 to-indigo-400 text-sm font-extrabold text-[#171A38] shadow-lg shadow-violet-950/20">
               {name.charAt(0).toUpperCase()}
             </span>
+
             <span className="min-w-0 flex-1">
               <span className="block truncate text-[12px] font-bold text-white">
                 {name}
@@ -193,18 +206,20 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Profile and settings
               </span>
             </span>
+
             <ArrowUpRight className="size-3.5 shrink-0 text-indigo-100/35" />
           </Link>
         </div>
       </aside>
 
       {/* Mobile header */}
-      <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-white/10 bg-[#11172F] px-4 text-white shadow-sm lg:hidden">
+      <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-white/[0.08] bg-[#11152E] px-4 text-white shadow-lg shadow-[#11152E]/10 lg:hidden">
         <Brand />
+
         <Link
           to="/support"
           aria-label="Help and support"
-          className="flex size-10 items-center justify-center rounded-xl bg-white/[0.07] text-indigo-100/75 transition-colors hover:bg-white/10"
+          className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/[0.06] text-indigo-100/75 transition-colors hover:bg-white/10 hover:text-white"
         >
           <LifeBuoy className="size-[19px]" />
         </Link>
@@ -215,7 +230,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         id="main-content"
         className="min-w-0 px-4 pb-28 pt-7 sm:px-7 lg:ml-[264px] lg:px-10 lg:pb-12 lg:pt-10 xl:px-12"
       >
-        <div className="mx-auto max-w-[1320px]">
+        <div className="mx-auto w-full max-w-[1320px]">
           {children}
         </div>
       </main>
@@ -223,7 +238,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation */}
       <nav
         aria-label="Main navigation"
-        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-[#E9E8F2] bg-white/95 px-1.5 pt-2 shadow-[0_-8px_30px_rgba(28,30,65,0.06)] backdrop-blur-xl lg:hidden"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#11152E]/95 px-1.5 pt-2 shadow-[0_-10px_35px_rgba(17,21,46,0.2)] backdrop-blur-xl lg:hidden"
       >
         <div className="mx-auto grid max-w-lg grid-cols-5">
           {navigation.map(({ to, label, mobileLabel, icon: Icon, exact }) => {
@@ -237,20 +252,30 @@ export function AppShell({ children }: { children: ReactNode }) {
                 activeOptions={{ exact }}
                 activeProps={{ "aria-current": "page" }}
                 className={cn(
-                  "flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors",
+                  "relative flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors",
                   selected
-                    ? "text-[#5145A5]"
-                    : "text-[#9293A8] hover:text-[#5145A5]",
+                    ? "text-cyan-200"
+                    : "text-indigo-100/45 hover:text-indigo-100",
                 )}
               >
+                {selected && (
+                  <span className="absolute left-1/2 top-0 h-[2px] w-8 -translate-x-1/2 rounded-full bg-gradient-to-r from-violet-300 to-cyan-300" />
+                )}
+
                 <span
                   className={cn(
                     "flex size-8 items-center justify-center rounded-xl transition-colors",
-                    selected ? "bg-[#EEEBFF]" : "bg-transparent",
+                    selected
+                      ? "bg-gradient-to-br from-violet-400/20 to-cyan-300/10"
+                      : "bg-transparent",
                   )}
                 >
-                  <Icon className="size-[19px]" strokeWidth={selected ? 2.3 : 1.8} />
+                  <Icon
+                    className="size-[19px]"
+                    strokeWidth={selected ? 2.3 : 1.8}
+                  />
                 </span>
+
                 <span>{mobileLabel}</span>
               </Link>
             );
@@ -260,3 +285,4 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
