@@ -59,8 +59,16 @@ export function ExerciseDialog({
 
     window.speechSynthesis.cancel();
 
+    // Use a different spoken introduction for this exercise.
+    // The displayed exercise title remains unchanged.
+    const spokenName =
+      exercise.id === "audio-evening" ||
+      exercise.name.toLowerCase().includes("wind-down")
+        ? "Evening relaxation"
+        : exercise.name;
+
     const text = [
-      exercise.name,
+      spokenName,
       exercise.description,
       ...exercise.instructions,
     ].join(". ");
