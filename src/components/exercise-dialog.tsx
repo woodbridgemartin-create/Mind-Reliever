@@ -1,6 +1,5 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { KokoroTTS } from "kokoro-js";
 import {
   Check,
   CheckCircle2,
@@ -17,30 +16,7 @@ import type { Exercise } from "@/data/exercises";
 import type { ActivityKind } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
-type SpeechState = "idle" | "loading" | "playing" | "paused";
-
-let kokoroPromise: Promise<KokoroTTS> | null = null;
-
-async function getKokoro(): Promise<KokoroTTS> {
-  if (!kokoroPromise) {
-    kokoroPromise = import("kokoro-js")
-      .then(({ KokoroTTS }) =>
-        KokoroTTS.from_pretrained(
-          "onnx-community/Kokoro-82M-v1.0-ONNX",
-          {
-            dtype: "q8",
-            device: "wasm",
-          },
-        ),
-      )
-      .catch((error) => {
-        kokoroPromise = null;
-        throw error;
-      });
-  }
-
-  return kokoroPromise;
-}
+type SpeechState = "idle" | "playing" | "paused";
 
 export function ExerciseDialog({
   exercise,
@@ -55,141 +31,84 @@ export function ExerciseDialog({
 }) {
   const { state, completeExercise } = useWellbeing();
   const [speechState, setSpeechState] = useState<SpeechState>("idle");
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const audioUrlRef = useRef<string | null>(null);
-  const requestIdRef = useRef(0);
-
-  const cleanupAudio = useCallback(() => {
-    const player = audioRef.current;
-
-    if (player) {
-      player.pause();
-      player.removeAttribute("src");
-      player.load();
-      audioRef.current = null;
-    }
-
-    if (audioUrlRef.current) {
-      URL.revokeObjectURL(audioUrlRef.current);
-      audioUrlRef.current = null;
-    }
+  const stopSpeaking = useCallback(() => {
+    window.speechSynthesis.cancel();
+    utteranceRef.current = null;
+    setSpeechState("idle");
   }, []);
 
-  function stopSpeaking() {
-    requestIdRef.current += 1;
-    cleanupAudio();
-    setSpeechState("idle");
-  }
-
   useEffect(() => {
-    requestIdRef.current += 1;
-    cleanupAudio();
-    setSpeechState("idle");
+    stopSpeaking();
 
     return () => {
-      requestIdRef.current += 1;
-      cleanupAudio();
+      window.speechSynthesis.cancel();
+      utteranceRef.current = null;
     };
-  }, [open, exercise?.id, cleanupAudio]);
+  }, [open, exercise?.id, stopSpeaking]);
 
   if (!exercise) return null;
 
   const completed = state.completedExercises.includes(exercise.id);
 
-  async function startSpeaking() {
-    if (!exercise || speechState === "loading") return;
+  function startSpeaking() {
+    if (!exercise) return;
+
+    if (!("speechSynthesis" in window)) {
+      toast.error("Spoken audio is not supported by this browser.");
+      return;
+    }
 
     stopSpeaking();
 
-    const requestId = requestIdRef.current;
-    setSpeechState("loading");
+    const spokenName =
+      exercise.id === "audio-evening" ||
+      exercise.name.toLowerCase().includes("wind-down")
+        ? "Evening relaxation"
+        : exercise.name;
 
     const text = [
-      exercise.name,
+      spokenName,
       exercise.description,
       ...exercise.instructions,
     ].join(". ");
 
-    try {
-      console.info("Mind Reliever: Loading Kokoro voice model.");
+    const utterance = new SpeechSynthesisUtterance(text);
 
-      const kokoro = await getKokoro();
+    utterance.rate = 0.72;
+    utterance.pitch = 0.85;
+    utterance.volume = 0.8;
 
-      if (requestId !== requestIdRef.current) return;
+    utterance.onstart = () => {
+      setSpeechState("playing");
+    };
 
-      console.info("Mind Reliever: Generating exercise narration.");
+    utterance.onend = () => {
+      utteranceRef.current = null;
+      setSpeechState("idle");
+    };
 
-      const generated = await kokoro.generate(text, {
-        voice: "af_heart",
-        speed: 0.9,
-      });
+    utterance.onerror = (event) => {
+      utteranceRef.current = null;
+      setSpeechState("idle");
 
-      if (requestId !== requestIdRef.current) return;
-
-      const blob = generated.toBlob();
-      const url = URL.createObjectURL(blob);
-      const player = new Audio(url);
-
-      audioUrlRef.current = url;
-      audioRef.current = player;
-
-      player.onended = () => {
-        if (requestId === requestIdRef.current) {
-          cleanupAudio();
-          setSpeechState("idle");
-        }
-      };
-
-      player.onerror = () => {
-        if (requestId === requestIdRef.current) {
-          cleanupAudio();
-          setSpeechState("idle");
-          toast.error("The generated audio could not be played.");
-        }
-      };
-
-      await player.play();
-
-      if (requestId === requestIdRef.current) {
-        setSpeechState("playing");
-        console.info("Mind Reliever: Audio playback started.");
+      if (event.error !== "canceled" && event.error !== "interrupted") {
+        toast.error("Unable to play the spoken instructions.");
       }
-    } catch (error) {
-      console.error("Mind Reliever Kokoro audio error:", error);
+    };
 
-      const errorMessage =
-        error instanceof Error
-          ? error.stack || error.message
-          : String(error);
-
-      if (requestId === requestIdRef.current) {
-        cleanupAudio();
-        setSpeechState("idle");
-
-        toast.error(`Voice audio failed: ${errorMessage}`, {
-          duration: 30000,
-        });
-      }
-    }
+    utteranceRef.current = utterance;
+    window.speechSynthesis.speak(utterance);
   }
 
-  async function togglePause() {
-    const player = audioRef.current;
-
-    if (!player) return;
-
+  function togglePause() {
     if (speechState === "playing") {
-      player.pause();
+      window.speechSynthesis.pause();
       setSpeechState("paused");
     } else if (speechState === "paused") {
-      try {
-        await player.play();
-        setSpeechState("playing");
-      } catch (error) {
-        console.error("Mind Reliever audio resume error:", error);
-        toast.error("Unable to resume the voice audio. Please try again.");
-      }
+      window.speechSynthesis.resume();
+      setSpeechState("playing");
     }
   }
 
@@ -246,8 +165,7 @@ export function ExerciseDialog({
         </div>
 
         <p className="mt-1 text-xs text-muted-foreground">
-          Listen to the instructions in a natural voice. The first use may
-          take longer while the voice model downloads and loads.
+          Listen to the instructions read aloud by your device.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -255,12 +173,6 @@ export function ExerciseDialog({
             <Button onClick={startSpeaking} size="sm">
               <Play className="size-4" />
               Listen
-            </Button>
-          )}
-
-          {speechState === "loading" && (
-            <Button size="sm" disabled>
-              Preparing voice...
             </Button>
           )}
 
