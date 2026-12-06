@@ -816,30 +816,20 @@ function HomePage() {
             </div>
           </div>
 
+          {/* Single centralised legal and company footer line */}
           <div className="border-t border-white/10 pt-7">
-            <div className="flex flex-col gap-3 text-[10px] leading-6 text-white/40">
-              <p className="flex flex-wrap items-center gap-x-2">
-                <span>
-                  © {new Date().getFullYear()} Mind Reliever. All rights
-                  reserved.
-                </span>
-                <span className="hidden sm:inline">|</span>
-                <span>
-                  Mind Reliever is a trading name of Leadsopedia Limited.
-                </span>
-                <span className="hidden sm:inline">|</span>
-                <span>Company No. 13145058.</span>
-              </p>
-
-              <p className="max-w-3xl">
-                Mind Reliever is intended for general wellbeing and
-                self-reflection. It is not a medical service or a substitute
-                for professional support.
-              </p>
-            </div>
+            <p className="text-[10px] leading-6 text-white/40">
+              © {new Date().getFullYear()} Mind Reliever. All rights reserved.{" "}
+              | Mind Reliever is a trading name of Leadsopedia Limited.{" "}
+              | Company No. 13145058.{" "}
+              | Mind Reliever is intended for general wellbeing and
+              self-reflection. It is not a medical service or a substitute for
+              professional support.
+            </p>
           </div>
         </div>
       </footer>
     </main>
   );
 }
+
