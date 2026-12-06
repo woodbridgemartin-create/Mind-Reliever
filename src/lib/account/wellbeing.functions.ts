@@ -15,13 +15,7 @@ export const readWellbeingData = createServerFn({ method: 'POST' })
       .maybeSingle();
 
     if (error) {
-      console.error('[Wellbeing] Cloud read failed:', {
-        code: error.code,
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
-      });
-
+      console.error('[Wellbeing] Cloud read failed:', error);
       throw new Error('Your wellbeing data could not be loaded. Please retry.');
     }
 
@@ -34,11 +28,7 @@ export const readWellbeingData = createServerFn({ method: 'POST' })
   });
 
 export const saveWellbeingData = createServerFn({ method: 'POST' })
-  .validator(
-    z.object({
-      data: wellbeingDataSchema,
-    }),
-  )
+  .validator(wellbeingDataSchema)
   .middleware([requireSupabaseAuth])
   .handler(async ({ context, data }) => {
     const { data: saved, error } = await context.supabase
@@ -46,7 +36,7 @@ export const saveWellbeingData = createServerFn({ method: 'POST' })
       .upsert(
         {
           user_id: context.userId,
-          data: data.data,
+          data,
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'user_id' },
@@ -55,13 +45,7 @@ export const saveWellbeingData = createServerFn({ method: 'POST' })
       .single();
 
     if (error) {
-      console.error('[Wellbeing] Cloud save failed:', {
-        code: error.code,
-        message: error.message,
-        details: error.details,
-        hint: error.hint,
-      });
-
+      console.error('[Wellbeing] Cloud save failed:', error);
       throw new Error('Your wellbeing data could not be saved. Please retry.');
     }
 
@@ -70,3 +54,4 @@ export const saveWellbeingData = createServerFn({ method: 'POST' })
       updatedAt: saved.updated_at,
     };
   });
+
