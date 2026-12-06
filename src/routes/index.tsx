@@ -1,5 +1,4 @@
 
-
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -356,13 +355,16 @@ function HomePage() {
           </Link>
 
           <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#68766a] md:flex">
-            <a href="#download" className="transition hover:text-[#203e31]">
+            <a href="#app" className="transition hover:text-[#203e31]">
               The app
             </a>
-            <a href="#download" className="transition hover:text-[#203e31]">
+            <a
+              href="#how-it-works"
+              className="transition hover:text-[#203e31]"
+            >
               How it works
             </a>
-            <a href="#download" className="transition hover:text-[#203e31]">
+            <a href="#faqs" className="transition hover:text-[#203e31]">
               Questions
             </a>
           </nav>
@@ -752,16 +754,19 @@ function HomePage() {
                 Explore
               </h3>
               <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
-                <a href="#download" className="transition hover:text-white">
+                <a href="#app" className="transition hover:text-white">
                   The app
                 </a>
-                <a href="#download" className="transition hover:text-white">
+                <a
+                  href="#how-it-works"
+                  className="transition hover:text-white"
+                >
                   How it works
                 </a>
                 <a href="#download" className="transition hover:text-white">
                   Download
                 </a>
-                <a href="#download" className="transition hover:text-white">
+                <a href="#faqs" className="transition hover:text-white">
                   Questions
                 </a>
               </div>
@@ -772,23 +777,17 @@ function HomePage() {
                 Information
               </h3>
               <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
-                <Link
-                  to="/privacy"
-                  className="transition hover:text-white"
-                >
+                <Link to="/privacy" className="transition hover:text-white">
                   Privacy Policy
                 </Link>
-                <Link
-                  to="/terms"
-                  className="transition hover:text-white"
-                >
+                <Link to="/terms" className="transition hover:text-white">
                   Terms of Use
                 </Link>
-                <Link
-                  to="/disclaimer"
-                  className="transition hover:text-white"
-                >
+                <Link to="/disclaimer" className="transition hover:text-white">
                   Disclaimer
+                </Link>
+                <Link to="/contact" className="transition hover:text-white">
+                  Contact Us
                 </Link>
               </div>
             </div>
@@ -798,12 +797,6 @@ function HomePage() {
                 Contact
               </h3>
               <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
-                <Link
-                  to="/contact"
-                  className="transition hover:text-white"
-                >
-                  Contact Us
-                </Link>
                 <a
                   href="mailto:support@mindreliever.com"
                   className="transition hover:text-white"
@@ -812,6 +805,8 @@ function HomePage() {
                 </a>
               </div>
               <p className="mt-5 text-[11px] leading-6 text-white/40">
+                Leadsopedia Limited
+                <br />
                 Suite 9, Bicycle Mews
                 <br />
                 London SW4 6FE
@@ -821,19 +816,27 @@ function HomePage() {
             </div>
           </div>
 
-          <div className="flex flex-col justify-between gap-5 pt-8 text-[10px] leading-6 text-white/40 sm:flex-row">
-            <p>
-              © {new Date().getFullYear()} Mind Reliever. All rights reserved.
-              <br />
-              Mind Reliever is a trading name of Leadsopedia Limited.
-              <br />
-              Company No. 13145058.
-            </p>
-            <p className="max-w-[440px] sm:text-right">
-              Mind Reliever is intended for general wellbeing and
-              self-reflection. It is not a medical service or a substitute for
-              professional support.
-            </p>
+          <div className="border-t border-white/10 pt-7">
+            <div className="flex flex-col gap-3 text-[10px] leading-6 text-white/40">
+              <p className="flex flex-wrap items-center gap-x-2">
+                <span>
+                  © {new Date().getFullYear()} Mind Reliever. All rights
+                  reserved.
+                </span>
+                <span className="hidden sm:inline">|</span>
+                <span>
+                  Mind Reliever is a trading name of Leadsopedia Limited.
+                </span>
+                <span className="hidden sm:inline">|</span>
+                <span>Company No. 13145058.</span>
+              </p>
+
+              <p className="max-w-3xl">
+                Mind Reliever is intended for general wellbeing and
+                self-reflection. It is not a medical service or a substitute
+                for professional support.
+              </p>
+            </div>
           </div>
         </div>
       </footer>
