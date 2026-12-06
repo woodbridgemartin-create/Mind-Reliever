@@ -159,16 +159,17 @@ export function ExerciseDialog({
       console.error("Mind Reliever Kokoro audio error:", error);
 
       const errorMessage =
-        error instanceof Error ? error.message : String(error);
+        error instanceof Error
+          ? error.stack || error.message
+          : String(error);
 
       if (requestId === requestIdRef.current) {
         cleanupAudio();
         setSpeechState("idle");
 
-        toast.error(
-          `Voice audio failed: ${errorMessage.slice(0, 180)}`,
-          { duration: 10000 },
-        );
+        toast.error(`Voice audio failed: ${errorMessage}`, {
+          duration: 30000,
+        });
       }
     }
   }
