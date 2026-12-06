@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -19,71 +19,153 @@ export const Route = createFileRoute("/tools/audio")({
       { title: "Relaxation audio · Mind Reliever" },
       {
         name: "description",
-        content: "Listen to guided relaxation practices with Mind Reliever.",
+        content: "Listen to calming ambient sounds with Mind Reliever.",
       },
     ],
   }),
   component: AudioPage,
 });
 
-const guidance: Record<string, string> = {
-  "audio-evening":
-    "Welcome to your evening settling practice. Find a comfortable position and allow yourself to relax and prepare for sleep. Gently release the tension in your shoulders. Take a slow breath in, and slowly breathe out. Let the events of the day begin to fade into the background. You do not need to solve anything right now. Allow yourself this quiet moment to rest. Continue breathing gently, and when you are ready, let your body settle into the evening.",
+type SoundType = "sleep" | "body" | "rain";
 
-  "audio-body":
-    "Welcome to your restful body scan. Find a comfortable position and gently close your eyes if that feels comfortable. Bring your attention to your feet. Notice how they feel, without needing to change anything. Slowly move your attention up through your legs, your hips, your stomach and your chest. Allow your shoulders to soften. Notice your arms, your hands, your neck and your face. If you notice tension, simply acknowledge it and let yourself relax. Take one slow breath, and enjoy this moment of stillness.",
-};
+function createNoiseBuffer(
+  context: AudioContext,
+  type: "white" | "brown",
+) {
+  const length = context.sampleRate * 5;
+  const buffer = context.createBuffer(
+    1,
+    length,
+    context.sampleRate,
+  );
+
+  const data = buffer.getChannelData(0);
+  let lastOut = 0;
+
+  for (let i = 0; i < length; i++) {
+    const white = Math.random() * 2 - 1;
+
+    if (type === "brown") {
+      lastOut = (lastOut + 0.02 * white) / 1.02;
+      data[i] = lastOut * 3.5;
+    } else {
+      data[i] = white;
+    }
+  }
+
+  return buffer;
+}
 
 function AudioPage() {
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [paused, setPaused] = useState(false);
+  const [audioSupported, setAudioSupported] = useState(true);
+
+  const contextRef = useRef<AudioContext | null>(null);
 
   useEffect(() => {
-    return () => window.speechSynthesis?.cancel();
+    setAudioSupported(
+      typeof window !== "undefined" &&
+      typeof window.AudioContext !== "undefined",
+    );
+
+    return () => {
+      const context = contextRef.current;
+
+      if (context && context.state !== "closed") {
+        void context.close();
+      }
+
+      contextRef.current = null;
+    };
   }, []);
 
   function stopAudio() {
-    window.speechSynthesis?.cancel();
+    const context = contextRef.current;
+
+    if (context && context.state !== "closed") {
+      void context.close();
+    }
+
+    contextRef.current = null;
     setPlayingId(null);
     setPaused(false);
   }
 
-  function playAudio(id: string) {
-    const text = guidance[id];
+  async function playAudio(id: string) {
+    stopAudio();
 
-    if (!text || !("speechSynthesis" in window)) return;
+    if (!audioSupported) return;
 
-    window.speechSynthesis.cancel();
+    const context = new AudioContext();
+    contextRef.current = context;
 
-    const utterance = new SpeechSynthesisUtterance(text);
+    try {
+      await context.resume();
 
-    // Slower, gentler speech settings
-    utterance.rate = 0.72;
-    utterance.pitch = 0.85;
-    utterance.volume = 0.8;
+      const source = context.createBufferSource();
+      const gain = context.createGain();
+      const filter = context.createBiquadFilter();
 
-    utterance.onend = () => {
+      const soundType: SoundType =
+        id === "audio-rain"
+          ? "rain"
+          : id === "audio-body"
+            ? "body"
+            : "sleep";
+
+      if (soundType === "rain") {
+        source.buffer = createNoiseBuffer(context, "white");
+
+        filter.type = "bandpass";
+        filter.frequency.value = 1400;
+        filter.Q.value = 0.45;
+
+        gain.gain.value = 0.13;
+      } else if (soundType === "body") {
+        source.buffer = createNoiseBuffer(context, "brown");
+
+        filter.type = "lowpass";
+        filter.frequency.value = 850;
+
+        gain.gain.value = 0.17;
+      } else {
+        source.buffer = createNoiseBuffer(context, "brown");
+
+        filter.type = "lowpass";
+        filter.frequency.value = 320;
+
+        gain.gain.value = 0.2;
+      }
+
+      source.loop = true;
+
+      source.connect(filter);
+      filter.connect(gain);
+      gain.connect(context.destination);
+
+      source.start();
+
+      setPlayingId(id);
+      setPaused(false);
+    } catch {
+      await context.close();
+      contextRef.current = null;
       setPlayingId(null);
       setPaused(false);
-    };
-
-    utterance.onerror = () => {
-      setPlayingId(null);
-      setPaused(false);
-    };
-
-    setPlayingId(id);
-    setPaused(false);
-
-    window.speechSynthesis.speak(utterance);
+    }
   }
 
-  function togglePause() {
+  async function togglePause() {
+    const context = contextRef.current;
+
+    if (!context) return;
+
     if (paused) {
-      window.speechSynthesis.resume();
+      await context.resume();
       setPaused(false);
     } else {
-      window.speechSynthesis.pause();
+      await context.suspend();
       setPaused(true);
     }
   }
@@ -101,21 +183,27 @@ function AudioPage() {
       <PageHeader
         eyebrow="Relaxation audio"
         title="Take a moment to unwind."
-        description="Choose a guided listening practice and give yourself a little space to slow down."
+        description="Choose a calming sound and give yourself a little space to relax."
       />
 
       <div className="mb-6 flex items-start gap-3 rounded-xl bg-sand/55 p-4 text-xs leading-5 text-sand-foreground">
         <Volume2 className="mt-0.5 size-4 shrink-0" />
         <p>
-          <span className="font-bold">Listening guidance:</span> Audio is
-          spoken using your device's built-in voice. Available voices may
-          vary between devices.
+          <span className="font-bold">About these sounds:</span>{" "}
+          These ambient sounds are generated by your browser.
+          No recordings or downloads are required.
         </p>
       </div>
 
+      {!audioSupported && (
+        <p className="mb-5 rounded-xl bg-secondary p-4 text-sm text-muted-foreground">
+          Your browser does not support the audio features needed
+          for these sounds. Try a modern browser.
+        </p>
+      )}
+
       <div className="grid gap-4 md:grid-cols-3">
         {relaxationAudio.map((audio) => {
-          const available = Boolean(guidance[audio.id]);
           const isPlaying = playingId === audio.id;
 
           return (
@@ -128,7 +216,7 @@ function AudioPage() {
               </div>
 
               <Badge className="mt-5 w-fit bg-muted text-muted-foreground">
-                {available ? "Guided listening" : "Coming soon"}
+                Ambient sound
               </Badge>
 
               <h2 className="mt-4 font-display text-2xl">
@@ -147,60 +235,54 @@ function AudioPage() {
                 <AudioLines className="size-4" />
               </div>
 
-              {available ? (
-                <div className="mt-4 flex gap-2">
-                  {isPlaying ? (
-                    <>
-                      <Button
-                        className="flex-1"
-                        size="sm"
-                        variant="secondary"
-                        onClick={togglePause}
-                      >
-                        {paused ? (
-                          <Play className="size-4" />
-                        ) : (
-                          <Pause className="size-4" />
-                        )}
-                        {paused ? "Resume" : "Pause"}
-                      </Button>
-
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={stopAudio}
-                      >
-                        <Square className="size-3.5" />
-                        Stop
-                      </Button>
-                    </>
-                  ) : (
+              <div className="mt-4 flex gap-2">
+                {isPlaying ? (
+                  <>
                     <Button
-                      className="w-full"
+                      className="flex-1"
                       size="sm"
-                      onClick={() => playAudio(audio.id)}
+                      variant="secondary"
+                      onClick={togglePause}
                     >
-                      <Play className="size-4" />
-                      Listen
+                      {paused ? (
+                        <Play className="size-4" />
+                      ) : (
+                        <Pause className="size-4" />
+                      )}
+                      {paused ? "Resume" : "Pause"}
                     </Button>
-                  )}
-                </div>
-              ) : (
-                <p className="mt-4 text-xs text-muted-foreground">
-                  Genuine ambient rain audio will be added later.
-                </p>
-              )}
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={stopAudio}
+                    >
+                      <Square className="size-3.5" />
+                      Stop
+                    </Button>
+                  </>
+                ) : (
+                  <Button
+                    className="w-full"
+                    size="sm"
+                    disabled={!audioSupported}
+                    onClick={() => playAudio(audio.id)}
+                  >
+                    <Play className="size-4" />
+                    Listen
+                  </Button>
+                )}
+              </div>
             </Card>
           );
         })}
       </div>
 
       <p className="mt-6 text-center text-[10px] leading-5 text-muted-foreground">
-        You can pause or stop a practice at any time. These are spoken
-        introductions rather than full-length recordings.
+        You can pause or stop a sound at any time. These sounds
+        continue playing until you stop them.
       </p>
     </div>
   );
 }
-
 
