@@ -734,7 +734,10 @@ function HomePage() {
       <footer className="bg-[#17251f] px-5 py-14 text-center text-white sm:px-8 lg:px-14">
         <div className="mx-auto max-w-[1200px]">
           <div className="flex flex-col items-center border-b border-white/10 pb-12">
-            <Link to="/" className="inline-flex items-center justify-center gap-3">
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center gap-3"
+            >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#dce6d2]">
                 <Leaf size={20} />
               </span>
@@ -783,7 +786,10 @@ function HomePage() {
                   <Link to="/terms" className="transition hover:text-white">
                     Terms of Use
                   </Link>
-                  <Link to="/disclaimer" className="transition hover:text-white">
+                  <Link
+                    to="/disclaimer"
+                    className="transition hover:text-white"
+                  >
                     Disclaimer
                   </Link>
                   <Link to="/contact" className="transition hover:text-white">
@@ -812,8 +818,9 @@ function HomePage() {
             </div>
           </div>
 
-          <div className="mx-auto max-w-[1050px] border-t border-white/10 pt-7">
-            <p className="text-center text-[10px] leading-6 text-white/40">
+          {/* Copyright and disclaimer */}
+          <div className="w-full border-t border-white/10 pt-7">
+            <p className="text-center text-[10px] leading-6 text-white/40 lg:whitespace-nowrap">
               © {new Date().getFullYear()} Mind Reliever. All rights reserved.{" "}
               | Mind Reliever is a trading name of Leadsopedia Limited.{" "}
               | Company No. 13145058.{" "}
