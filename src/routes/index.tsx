@@ -114,7 +114,7 @@ const faqs = [
   {
     question: "How much does Mind Reliever cost?",
     answer:
-      "The three-day trial and subscription plans are being finalised. Available options and prices will be clearly displayed before you choose to subscribe.",
+      "Mind Reliever will offer a three-day free trial, followed by a choice of subscription plans. Full pricing and plan details will be displayed clearly before you decide to subscribe.",
   },
   {
     question: "Is Mind Reliever a replacement for professional support?",
@@ -731,94 +731,89 @@ function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#17251f] px-5 py-14 text-white sm:px-8 lg:px-14">
-        <div className="mx-auto max-w-[1440px]">
-          <div className="grid gap-12 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
-            <div>
-              <Link to="/" className="flex items-center gap-3">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#dce6d2]">
-                  <Leaf size={20} />
-                </span>
-                <span className="text-[22px] font-semibold tracking-[-1px]">
-                  mindreliever
-                </span>
-              </Link>
-              <p className="mt-5 max-w-[290px] text-[12px] leading-7 text-white/45">
-                A little space for yourself. Explore practical tools and
-                everyday wellbeing at your own pace.
-              </p>
-            </div>
+      <footer className="bg-[#17251f] px-5 py-14 text-center text-white sm:px-8 lg:px-14">
+        <div className="mx-auto max-w-[1200px]">
+          <div className="flex flex-col items-center border-b border-white/10 pb-12">
+            <Link to="/" className="inline-flex items-center justify-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#dce6d2]">
+                <Leaf size={20} />
+              </span>
+              <span className="text-[22px] font-semibold tracking-[-1px]">
+                mindreliever
+              </span>
+            </Link>
 
-            <div>
-              <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
-                Explore
-              </h3>
-              <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
-                <a href="#app" className="transition hover:text-white">
-                  The app
-                </a>
-                <a
-                  href="#how-it-works"
-                  className="transition hover:text-white"
-                >
-                  How it works
-                </a>
-                <a href="#download" className="transition hover:text-white">
-                  Download
-                </a>
-                <a href="#faqs" className="transition hover:text-white">
-                  Questions
-                </a>
-              </div>
-            </div>
+            <p className="mx-auto mt-5 max-w-[420px] text-[12px] leading-7 text-white/45">
+              A little space for yourself. Explore practical tools and
+              everyday wellbeing at your own pace.
+            </p>
 
-            <div>
-              <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
-                Information
-              </h3>
-              <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
-                <Link to="/privacy" className="transition hover:text-white">
-                  Privacy Policy
-                </Link>
-                <Link to="/terms" className="transition hover:text-white">
-                  Terms of Use
-                </Link>
-                <Link to="/disclaimer" className="transition hover:text-white">
-                  Disclaimer
-                </Link>
-                <Link to="/contact" className="transition hover:text-white">
-                  Contact Us
-                </Link>
+            <div className="mt-10 grid w-full gap-10 sm:grid-cols-3">
+              <div>
+                <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
+                  Explore
+                </h3>
+                <div className="mt-5 flex flex-col items-center gap-4 text-[12px] text-white/60">
+                  <a href="#app" className="transition hover:text-white">
+                    The app
+                  </a>
+                  <a
+                    href="#how-it-works"
+                    className="transition hover:text-white"
+                  >
+                    How it works
+                  </a>
+                  <a href="#download" className="transition hover:text-white">
+                    Download
+                  </a>
+                  <a href="#faqs" className="transition hover:text-white">
+                    Questions
+                  </a>
+                </div>
               </div>
-            </div>
 
-            <div>
-              <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
-                Contact
-              </h3>
-              <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
-                <a
-                  href="mailto:support@mindreliever.com"
-                  className="transition hover:text-white"
-                >
-                  support@mindreliever.com
-                </a>
+              <div>
+                <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
+                  Information
+                </h3>
+                <div className="mt-5 flex flex-col items-center gap-4 text-[12px] text-white/60">
+                  <Link to="/privacy" className="transition hover:text-white">
+                    Privacy Policy
+                  </Link>
+                  <Link to="/terms" className="transition hover:text-white">
+                    Terms of Use
+                  </Link>
+                  <Link to="/disclaimer" className="transition hover:text-white">
+                    Disclaimer
+                  </Link>
+                  <Link to="/contact" className="transition hover:text-white">
+                    Contact Us
+                  </Link>
+                </div>
               </div>
-              <p className="mt-5 text-[11px] leading-6 text-white/40">
-                Leadsopedia Limited
-                <br />
-                Suite 9, Bicycle Mews
-                <br />
-                London SW4 6FE
-                <br />
-                United Kingdom
-              </p>
+
+              <div>
+                <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
+                  Contact
+                </h3>
+                <div className="mt-5 flex flex-col items-center gap-4 text-[12px] text-white/60">
+                  <a
+                    href="mailto:support@mindreliever.com"
+                    className="transition hover:text-white"
+                  >
+                    support@mindreliever.com
+                  </a>
+                </div>
+                <p className="mx-auto mt-5 max-w-[300px] text-[11px] leading-6 text-white/40">
+                  Leadsopedia Limited · Suite 9, Bicycle Mews, London SW4 6FE,
+                  United Kingdom
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Single centralised legal and company footer line */}
-          <div className="border-t border-white/10 pt-7">
-            <p className="text-[10px] leading-6 text-white/40">
+          <div className="mx-auto max-w-[1050px] border-t border-white/10 pt-7">
+            <p className="text-center text-[10px] leading-6 text-white/40">
               © {new Date().getFullYear()} Mind Reliever. All rights reserved.{" "}
               | Mind Reliever is a trading name of Leadsopedia Limited.{" "}
               | Company No. 13145058.{" "}
