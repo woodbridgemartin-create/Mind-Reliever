@@ -23,3 +23,8 @@
 - [ ] Add Day 15 completion choices, ongoing routine, and history-preserving programme restarts
 - [ ] Verify all four breathing durations and all five patterns
 - [ ] Test every route, direct refresh, mobile/desktop layout, and saved-data consistency
+
+## Confirmed account profiles and assessment direction
+- [ ] Add private account profiles, sign-in and saved account names/preferences
+- [ ] Correct future scores: higher means wellbeing; label historical results without recalculating
+- [ ] Verify account persistence and scoring, and report remaining upgrade work

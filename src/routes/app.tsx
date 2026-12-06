@@ -22,6 +22,7 @@ import {
   activityStreak,
   formatActivityDate,
   nextLesson,
+  isLegacyAssessment,
 } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
@@ -34,6 +35,10 @@ export const Route = createFileRoute("/app")({
         content:
           "Your personal wellbeing dashboard with guided programmes, daily reflections and wellbeing tools.",
       },
+      { property: "og:title", content: "Today · Mind Reliever" },
+      { property: "og:description", content: "Your personal wellbeing dashboard, programme and daily reflections." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: HomePage,
@@ -47,7 +52,7 @@ function HomePage() {
   const lesson = nextLesson(state.completedDays);
   const latestAssessment = state.assessments[0];
 
-  const recommendations = latestAssessment
+  const recommendations = latestAssessment && !isLegacyAssessment(latestAssessment)
     ? recommendedAreas(latestAssessment.areas)
     : [];
 
@@ -422,10 +427,10 @@ function HomePage() {
           />
 
           <StatCard
-            label="Wellbeing score"
+            label={latestAssessment && isLegacyAssessment(latestAssessment) ? "Legacy score" : "Wellbeing score"}
             value={latestAssessment?.score ?? "—"}
             icon={<Sparkles className="size-5" />}
-            detail="Latest reflection"
+            detail={latestAssessment && isLegacyAssessment(latestAssessment) ? "Original · not comparable" : "Latest reflection"}
             accent="amber"
           />
         </div>

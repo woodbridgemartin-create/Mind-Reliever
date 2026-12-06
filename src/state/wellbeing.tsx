@@ -1,10 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import type { WellbeingArea } from "@/data/assessment";
 import { localDateKey, restartedProgramme, type Activity, type ActivityKind, type ProgrammeAttempt } from "@/lib/wellbeing";
+import { useAccount } from "@/state/account";
+import { toast } from "sonner";
 
 export type Mood = "low" | "tender" | "steady" | "good" | "bright";
 export type CheckIn = { id: string; createdAt: string; mood: Mood; stress: number; reflection: string };
-export type AssessmentResult = { id: string; completedAt: string; answers: Record<string, number>; score: number; areas: Record<WellbeingArea, number> };
+export type AssessmentResult = { id: string; completedAt: string; answers: Record<string, number>; score: number; areas: Record<WellbeingArea, number>; scoringVersion?: "wellbeing-v2" };
 export type Preferences = { notifications: boolean; reminderTime: string; weeklySummary: boolean; gentleMotion: boolean };
 export type Profile = { id: string; name: string; email: string };
 
@@ -33,7 +35,7 @@ type WellbeingContextValue = {
   saveAssessment: (result: Omit<AssessmentResult, "id" | "completedAt">) => void;
   recordActivity: (activity: NewActivity) => void;
   completeExercise: (id: string, title: string, minutes: number, kind?: ActivityKind) => void;
-  updateProfile: (profile: Pick<Profile, "name" | "email">) => void;
+  updateProfile: (profile: Pick<Profile, "name" | "email">) => Promise<void>;
   updatePreferences: (preferences: Partial<Preferences>) => void;
   restartProgramme: () => void;
   clearData: () => void;
@@ -75,6 +77,7 @@ function isStoredState(value: unknown): value is WellbeingState {
 }
 
 export function WellbeingProvider({ children }: { children: ReactNode }) {
+  const account = useAccount();
   const [state, setState] = useState<WellbeingState>(defaultState);
   const [hydrated, setHydrated] = useState(false);
 
@@ -172,13 +175,23 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const updateProfile = useCallback((profile: Pick<Profile, "name" | "email">) => {
+  const updateProfile = useCallback(async (profile: Pick<Profile, "name" | "email">) => {
+    if (account.user) {
+      if (!account.profile) throw new Error("Wait for your account profile to load, or retry.");
+      await account.save({ displayName: profile.name });
+      return;
+    }
     setState((current) => ({ ...current, profile: { ...current.profile, ...profile } }));
-  }, []);
+  }, [account]);
 
   const updatePreferences = useCallback((preferences: Partial<Preferences>) => {
+    if (account.user) {
+      if (!account.profile) { toast.error("Your account profile must load before changing preferences."); return; }
+      void account.save({ preferences }).catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Preferences could not be saved."));
+      return;
+    }
     setState((current) => ({ ...current, preferences: { ...current.preferences, ...preferences } }));
-  }, []);
+  }, [account]);
 
   const restartProgramme = useCallback(() => {
     setState((current) => ({
@@ -192,9 +205,9 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(() => ({
-    state, hydrated, completeDay, saveReflection, saveCheckIn, saveAssessment, recordActivity,
+    state: account.user ? { ...state, profile: { id: account.user.id, name: account.profile?.displayName || "Your profile", email: account.user.email ?? "" }, preferences: account.profile?.preferences ?? defaultState.preferences } : state, hydrated, completeDay, saveReflection, saveCheckIn, saveAssessment, recordActivity,
     completeExercise, updateProfile, updatePreferences, restartProgramme, clearData,
-  }), [state, hydrated, completeDay, saveReflection, saveCheckIn, saveAssessment, recordActivity, completeExercise, updateProfile, updatePreferences, restartProgramme, clearData]);
+  }), [account.user, account.profile, state, hydrated, completeDay, saveReflection, saveCheckIn, saveAssessment, recordActivity, completeExercise, updateProfile, updatePreferences, restartProgramme, clearData]);
 
   return <WellbeingContext.Provider value={value}>{children}</WellbeingContext.Provider>;
 }

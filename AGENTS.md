@@ -31,3 +31,5 @@ use the editor.
 
 ## Application invariants
 - `nextLesson` must return an existing lesson or throw explicitly; this keeps all programme consumers safe when the lesson catalogue is empty.
+- AccountProvider owns the single root auth subscription and private profile reads/writes; wellbeing browser storage stays separate so signing in never imports or overwrites existing device information.
+- Persist a scoring version with every new assessment; unversioned historical results retain their stored values and must not receive current-score interpretations or recommendations.

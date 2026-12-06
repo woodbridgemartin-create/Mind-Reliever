@@ -33,7 +33,7 @@ export function calculateAssessment(answers: Record<string, number>) {
       throw new Error(`Invalid response for ${question.id}.`);
     }
 
-    const score = (question.positive ? 4 - answer : answer) * 25;
+    const score = (question.positive ? answer : 4 - answer) * 25;
     const values = areaTotals.get(question.area) ?? [];
 
     values.push(score);
@@ -51,7 +51,11 @@ export function calculateAssessment(answers: Record<string, number>) {
       Object.values(areas).length
   );
 
-  return { score, areas };
+  return { score, areas, scoringVersion: "wellbeing-v2" as const };
+}
+
+export function isLegacyAssessment(result: { scoringVersion?: string }) {
+  return result.scoringVersion !== "wellbeing-v2";
 }
 
 export function scoreSummary(score: number) {

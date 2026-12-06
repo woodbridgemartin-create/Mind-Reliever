@@ -2,7 +2,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Activity, ArrowRight, BarChart3, BookOpen, CalendarCheck2, Check, ClipboardCheck, Clock3, Flame, PenLine, Sparkles } from "lucide-react";
 import { Badge, Card, EmptyState, PageHeader, ProgressBar, SectionHeading } from "@/components/ui";
-import { activityStreak, formatActivityDate, weeklyActivity } from "@/lib/wellbeing";
+import { activityStreak, formatActivityDate, isLegacyAssessment, weeklyActivity } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
 export const Route = createFileRoute("/progress")({
@@ -69,7 +69,7 @@ function ProgressPage() {
         <Card className="p-5">
           <ClipboardCheck className="size-5 text-primary" />
           <p className="mt-5 font-display text-4xl">{state.assessments[0]?.score ?? "—"}</p>
-          <p className="mt-1 text-[11px] text-muted-foreground">Latest wellbeing score</p>
+          <p className="mt-1 text-[11px] text-muted-foreground">{state.assessments[0] && isLegacyAssessment(state.assessments[0]) ? "Legacy score · not comparable" : "Latest wellbeing score"}</p>
         </Card>
       </div>
 
@@ -158,10 +158,10 @@ function ProgressPage() {
                       </p>
                     </div>
                     <span className="font-display text-2xl text-primary">
-                      {assessment.score >= 80 ? "Strong" : assessment.score >= 60 ? "Steady" : assessment.score >= 40 ? "Stretched" : "Support"}
+                      {isLegacyAssessment(assessment) ? "Legacy" : assessment.score >= 80 ? "Strong" : assessment.score >= 60 ? "Steady" : assessment.score >= 40 ? "Stretched" : "Support"}
                     </span>
                   </div>
-                  <ProgressBar value={assessment.score} label={`Wellbeing score ${assessment.score}`} className="mt-3" />
+                  {isLegacyAssessment(assessment) ? <p className="mt-3 text-xs leading-5 text-muted-foreground">Original result retained; not comparable with new wellbeing scores.</p> : <ProgressBar value={assessment.score} label={`Wellbeing score ${assessment.score}`} className="mt-3" />}
                 </div>
               ))}
             </Card>

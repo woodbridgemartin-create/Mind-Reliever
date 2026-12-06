@@ -32,6 +32,8 @@ import {
   SectionHeading,
 } from "@/components/ui";
 import { getStoredStateForExport, useWellbeing } from "@/state/wellbeing";
+import { useAccount } from "@/state/account";
+import { AccountPanel } from "@/components/account-panel";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -55,6 +57,8 @@ export const Route = createFileRoute("/profile")({
 });
 
 function ProfilePage() {
+  const account = useAccount();
+  const [saving, setSaving] = useState(false);
   const {
     state,
     updateProfile,
@@ -99,18 +103,22 @@ function ProfilePage() {
     toast.success("Your private data export has been prepared.");
   }
 
-  function saveProfile() {
+  async function saveProfile() {
     if (!name.trim()) {
       toast("Please add a display name.");
       return;
     }
 
-    updateProfile({
+    setSaving(true);
+    try {
+    await updateProfile({
       name: name.trim(),
       email: email.trim(),
     });
 
-    toast.success("Profile updated on this device.");
+    toast.success(account.user ? "Profile saved to your account." : "Profile updated on this device.");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Profile could not be saved."); }
+    finally { setSaving(false); }
   }
 
   return (
@@ -121,6 +129,7 @@ function ProfilePage() {
         description="A space to manage your details, preferences and progress."
       />
 
+      <AccountPanel />
       {/* Profile overview */}
       <Card className="relative overflow-hidden border border-border/70 bg-card p-6 sm:p-8">
         <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-primary/[0.06] blur-3xl" />
@@ -147,7 +156,7 @@ function ProfilePage() {
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="gap-1.5 border border-primary/15 bg-primary/5 px-3 py-2 text-primary">
               <LockKeyhole className="size-3.5" />
-              Stored on this device
+              {account.user ? "Account name · device wellbeing data" : "Stored on this device"}
             </Badge>
           </div>
         </div>
@@ -204,7 +213,7 @@ function ProfilePage() {
               >
                 Email address
                 <span className="ml-2 text-xs font-normal text-muted-foreground">
-                  Optional
+                  {account.user ? "Account email" : "Optional"}
                 </span>
               </label>
               <input
@@ -213,15 +222,16 @@ function ProfilePage() {
                 className="input-calm mt-2"
                 placeholder="you@example.com"
                 value={email}
+                disabled={Boolean(account.user)}
                 onChange={(event) => setEmail(event.target.value)}
               />
               <p className="mt-2 text-xs text-muted-foreground">
-                Stored locally on this device. It is not used for account sign-in.
+                {account.user ? "Your verified sign-in email. Email changes are not available here yet." : "Stored locally on this device. It is not used for account sign-in."}
               </p>
             </div>
 
-            <Button onClick={saveProfile}>
-              Save changes
+            <Button onClick={() => void saveProfile()} disabled={saving || account.loading || Boolean(account.user && !account.profile)}>
+              {saving ? "Saving…" : "Save changes"}
               <ArrowRight />
             </Button>
           </div>
@@ -547,23 +557,6 @@ function ProfilePage() {
           </div>
         </div>
       </Card>
-
-      {/* Local profile sign-out explanation */}
-      <button
-        type="button"
-        onClick={() =>
-          toast(
-            "You are using a local profile. There is no online account to sign out of."
-          )
-        }
-        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl text-xs font-medium text-muted-foreground transition-colors hover:bg-secondary/60"
-      >
-        <LogOut className="size-4" />
-        Sign out
-        <span className="font-normal">
-          · no online account connected
-        </span>
-      </button>
 
       {/* Restart confirmation */}
       <Modal

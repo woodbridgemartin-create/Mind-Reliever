@@ -16,6 +16,7 @@ import appCss from "../styles.css?url";
 import { AppShell } from "@/components/app-shell";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { WellbeingProvider } from "@/state/wellbeing";
+import { AccountProvider } from "@/state/account";
 
 const publicRoutes = [
   "/",
@@ -23,6 +24,8 @@ const publicRoutes = [
   "/terms",
   "/disclaimer",
   "/contact",
+  "/auth",
+  "/reset-password",
 ];
 
 function NotFoundComponent() {
@@ -166,6 +169,7 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
+      <AccountProvider>
       <WellbeingProvider>
         {isPublicRoute ? (
           <Outlet />
@@ -176,6 +180,7 @@ function RootComponent() {
         )}
         <Toaster position="top-center" closeButton />
       </WellbeingProvider>
+      </AccountProvider>
     </QueryClientProvider>
   );
 }

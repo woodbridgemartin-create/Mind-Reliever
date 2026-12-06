@@ -48,7 +48,7 @@ function PrivacyPage() {
       />
 
       <p className="mb-6 text-xs text-muted-foreground">
-        Last updated: 4 December 2026
+        Last updated: 6 December 2026
       </p>
 
       <div className="space-y-5">
@@ -77,6 +77,7 @@ function PrivacyPage() {
               Mind Reliever is designed to let you use its wellbeing tools
               without creating an online account.
             </p>
+            <p>If you create an account, Lovable Cloud stores your sign-in email and a private profile containing your display name and preferences. Only your signed-in account can access or edit that profile.</p>
             <p>Depending on how you use the app, information stored by it may include:</p>
             <ul className="list-disc space-y-2 pl-5">
               <li>Your display name and optional email address.</li>
@@ -101,6 +102,7 @@ function PrivacyPage() {
               The current app stores its wellbeing profile and activity data
               using local storage in your web browser.
             </p>
+            <p>Account names and preferences are stored separately in Lovable Cloud. Signing in does not upload or import your existing assessments, check-ins, reflections or programme history. These wellbeing records remain in this browser for now.</p>
             <p>
               This means information can remain on the device and browser you
               used, rather than being available automatically across your
@@ -209,6 +211,7 @@ function PrivacyPage() {
               They do not automatically delete technical records that may be
               held separately by hosting or other service providers.
             </p>
+            <p>The local export and clearing controls do not delete your online account profile. Self-service account deletion and account-profile export are not available yet; use the privacy request contact below.</p>
           </div>
         </Card>
 

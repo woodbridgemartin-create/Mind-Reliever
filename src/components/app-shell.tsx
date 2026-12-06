@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { activityStreak } from "@/lib/wellbeing";
 import { cn } from "@/lib/utils";
 import { useWellbeing } from "@/state/wellbeing";
+import { useAccount } from "@/state/account";
 
 const navigation = [
   { to: "/app", label: "Home", mobileLabel: "Home", icon: Home, exact: true },
@@ -18,6 +19,7 @@ export function Brand({ compact = false }: { compact?: boolean }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const account = useAccount();
   const { state } = useWellbeing();
   const pathname = useRouterState({ select: (value) => value.location.pathname });
   const streak = activityStreak(state.activities);
@@ -30,6 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <p className="mt-10 px-3 text-xs font-semibold text-navigation-muted">Your wellbeing space</p>
       <nav className="mt-4 space-y-2" aria-label="Main navigation">{navigation.map(({ to, label, icon: Icon, exact }) => <Link key={to} to={to} activeOptions={{ exact }} activeProps={{ "aria-current": "page" }} className={cn("flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-navigation-active", active(to, exact) ? "bg-navigation-active text-navigation-accent" : "text-navigation-muted")}><Icon className="size-5" />{label}</Link>)}</nav>
       <div className="mt-auto space-y-5">
+        {!account.loading && !account.user && <Link to="/auth" className="flex min-h-11 items-center gap-3 px-3 text-sm text-navigation-accent"><UserRound className="size-4" />Sign in</Link>}
         <div className="border-l-2 border-navigation-accent pl-4"><p className="text-base leading-7">“Nothing needs to be solved all at once.”</p><p className="mt-2 text-xs text-navigation-muted">A thought for today</p></div>
         <Link to="/support" className="flex min-h-11 items-center gap-3 rounded-lg border border-navigation-muted/25 px-3 text-sm text-navigation-muted hover:bg-navigation-active"><LifeBuoy className="size-4" />Help & support<ArrowUpRight className="ml-auto size-4" /></Link>
         <Link to="/profile" className="flex items-center gap-3 border-t border-navigation-muted/25 pt-5"><span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navigation-active font-semibold text-navigation-accent">{name.charAt(0).toUpperCase()}</span><div className="min-w-0"><p className="truncate text-sm font-semibold">{name}</p><p className="mt-1 text-xs text-navigation-muted">Profile and settings</p></div></Link>

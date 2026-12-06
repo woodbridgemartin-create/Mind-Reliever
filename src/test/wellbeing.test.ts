@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { assessmentQuestions } from "@/data/assessment";
-import { activityStreak, calculateAssessment, isDayUnlocked, localDateKey, nextLesson, restartedProgramme } from "@/lib/wellbeing";
+import { activityStreak, calculateAssessment, isDayUnlocked, isLegacyAssessment, localDateKey, nextLesson, restartedProgramme } from "@/lib/wellbeing";
 
 function answersFor(value: number) {
   return Object.fromEntries(assessmentQuestions.map((question) => [question.id, question.positive ? 4 - value : value]));
 }
 
 describe("wellbeing assessment", () => {
+  it("marks future scores as wellbeing-v2 and leaves legacy scores unchanged", () => {
+    const legacy = { score: 73, areas: { Worry: 75 } };
+    expect(isLegacyAssessment(legacy)).toBe(true);
+    expect(legacy).toEqual({ score: 73, areas: { Worry: 75 } });
+    const future = calculateAssessment(answersFor(2));
+    expect(future.scoringVersion).toBe("wellbeing-v2");
+    expect(isLegacyAssessment(future)).toBe(false);
+  });
   it("scores the most comfortable responses as 100 in every area", () => {
     const result = calculateAssessment(answersFor(0));
     expect(result.score).toBe(100);
