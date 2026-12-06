@@ -1,4 +1,5 @@
 
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -11,8 +12,8 @@ import {
   Moon,
   Play,
   Sparkles,
-  Wind,
   Waves,
+  Wind,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -355,16 +356,13 @@ function HomePage() {
           </Link>
 
           <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#68766a] md:flex">
-            <a href="#app" className="transition hover:text-[#203e31]">
+            <a href="#download" className="transition hover:text-[#203e31]">
               The app
             </a>
-            <a
-              href="#how-it-works"
-              className="transition hover:text-[#203e31]"
-            >
+            <a href="#download" className="transition hover:text-[#203e31]">
               How it works
             </a>
-            <a href="#faqs" className="transition hover:text-[#203e31]">
+            <a href="#download" className="transition hover:text-[#203e31]">
               Questions
             </a>
           </nav>
@@ -424,7 +422,7 @@ function HomePage() {
                 />
               </a>
               <a
-                href="#app"
+                href="#download"
                 className="inline-flex items-center gap-2 rounded-full border border-white/35 px-7 py-4 text-[13px] font-medium text-white transition hover:bg-white/10"
               >
                 Explore the app
@@ -463,10 +461,10 @@ function HomePage() {
             </p>
           </div>
           <a
-            href="#how-it-works"
+            href="#download"
             className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#526d56] transition hover:gap-3"
           >
-            Explore the 15-day journey
+            Explore Mind Reliever
             <ArrowRight size={15} />
           </a>
         </div>
@@ -659,8 +657,11 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Closing statement */}
-      <section className="relative overflow-hidden bg-[#203e31] px-5 py-24 text-white sm:px-8 lg:px-14 lg:py-32">
+      {/* Download */}
+      <section
+        id="download"
+        className="scroll-mt-20 relative overflow-hidden bg-[#203e31] px-5 py-24 text-white sm:px-8 lg:px-14 lg:py-32"
+      >
         <div className="absolute -right-40 -top-52 h-[600px] w-[600px] rounded-full border border-white/[0.08]" />
         <div className="absolute -right-20 -top-32 h-[450px] w-[450px] rounded-full border border-white/[0.08]" />
         <div className="absolute -bottom-64 -left-40 h-[550px] w-[550px] rounded-full border border-white/[0.08]" />
@@ -728,36 +729,95 @@ function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="bg-[#17251f] px-5 py-12 text-white sm:px-8 lg:px-14">
+      <footer className="bg-[#17251f] px-5 py-14 text-white sm:px-8 lg:px-14">
         <div className="mx-auto max-w-[1440px]">
-          <div className="flex flex-col justify-between gap-10 border-b border-white/10 pb-10 md:flex-row md:items-center">
-            <Link to="/" className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#dce6d2]">
-                <Leaf size={20} />
-              </span>
-              <span className="text-[22px] font-semibold tracking-[-1px]">
-                mindreliever
-              </span>
-            </Link>
-            <div className="flex flex-wrap gap-x-8 gap-y-4 text-[12px] text-white/60">
-              <a href="#app" className="transition hover:text-white">
-                The app
-              </a>
-              <a
-                href="#how-it-works"
-                className="transition hover:text-white"
-              >
-                How it works
-              </a>
-              <a href="#faqs" className="transition hover:text-white">
-                Questions
-              </a>
-              <a
-                href="#download"
-                className="transition hover:text-white"
-              >
-                Download
-              </a>
+          <div className="grid gap-12 border-b border-white/10 pb-12 sm:grid-cols-2 lg:grid-cols-[1.4fr_0.8fr_0.8fr_1fr]">
+            <div>
+              <Link to="/" className="flex items-center gap-3">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#dce6d2]">
+                  <Leaf size={20} />
+                </span>
+                <span className="text-[22px] font-semibold tracking-[-1px]">
+                  mindreliever
+                </span>
+              </Link>
+              <p className="mt-5 max-w-[290px] text-[12px] leading-7 text-white/45">
+                A little space for yourself. Explore practical tools and
+                everyday wellbeing at your own pace.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
+                Explore
+              </h3>
+              <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
+                <a href="#download" className="transition hover:text-white">
+                  The app
+                </a>
+                <a href="#download" className="transition hover:text-white">
+                  How it works
+                </a>
+                <a href="#download" className="transition hover:text-white">
+                  Download
+                </a>
+                <a href="#download" className="transition hover:text-white">
+                  Questions
+                </a>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
+                Information
+              </h3>
+              <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
+                <Link
+                  to="/privacy"
+                  className="transition hover:text-white"
+                >
+                  Privacy Policy
+                </Link>
+                <Link
+                  to="/terms"
+                  className="transition hover:text-white"
+                >
+                  Terms of Use
+                </Link>
+                <Link
+                  to="/disclaimer"
+                  className="transition hover:text-white"
+                >
+                  Disclaimer
+                </Link>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
+                Contact
+              </h3>
+              <div className="mt-5 flex flex-col gap-4 text-[12px] text-white/60">
+                <Link
+                  to="/contact"
+                  className="transition hover:text-white"
+                >
+                  Contact Us
+                </Link>
+                <a
+                  href="mailto:support@mindreliever.com"
+                  className="transition hover:text-white"
+                >
+                  support@mindreliever.com
+                </a>
+              </div>
+              <p className="mt-5 text-[11px] leading-6 text-white/40">
+                Suite 9, Bicycle Mews
+                <br />
+                London SW4 6FE
+                <br />
+                United Kingdom
+              </p>
             </div>
           </div>
 
@@ -765,8 +825,9 @@ function HomePage() {
             <p>
               © {new Date().getFullYear()} Mind Reliever. All rights reserved.
               <br />
-              Mind Reliever is a trading name of Leadsopedia Limited · Company
-              No. 13145058.
+              Mind Reliever is a trading name of Leadsopedia Limited.
+              <br />
+              Company No. 13145058.
             </p>
             <p className="max-w-[440px] sm:text-right">
               Mind Reliever is intended for general wellbeing and
@@ -779,4 +840,3 @@ function HomePage() {
     </main>
   );
 }
-
