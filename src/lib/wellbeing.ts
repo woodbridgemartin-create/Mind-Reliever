@@ -54,7 +54,7 @@ export function calculateAssessment(answers: Record<string, number>) {
   return { score, areas, scoringVersion: "wellbeing-v2" as const };
 }
 
-export function isLegacyAssessment(result: { scoringVersion?: string }) {
+export function isLegacyAssessment(result: { score: number; scoringVersion?: string }) {
   return result.scoringVersion !== "wellbeing-v2";
 }
 
