@@ -4,7 +4,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   AudioLines,
-  Clock3,
   Play,
   Pause,
   Square,
@@ -206,6 +205,15 @@ function AudioPage() {
         {relaxationAudio.map((audio) => {
           const isPlaying = playingId === audio.id;
 
+          const description =
+            audio.id === "audio-evening"
+              ? "A gentle, low background sound to help you unwind."
+              : audio.id === "audio-body"
+                ? "A deeper, softer background sound for a moment of calm."
+                : audio.id === "audio-rain"
+                  ? "A soft, steady noise inspired by the sound of rainfall."
+                  : audio.description;
+
           return (
             <Card
               key={audio.id}
@@ -224,13 +232,13 @@ function AudioPage() {
               </h2>
 
               <p className="mt-2 flex-1 text-xs leading-5 text-muted-foreground">
-                {audio.description}
+                {description}
               </p>
 
               <div className="mt-5 flex items-center justify-between border-t border-border/70 pt-4 text-[10px] font-semibold text-muted-foreground">
                 <span className="flex items-center gap-1">
-                  <Clock3 className="size-3" />
-                  {audio.duration} min
+                  <AudioLines className="size-3" />
+                  Ambient audio
                 </span>
                 <AudioLines className="size-4" />
               </div>
@@ -269,7 +277,7 @@ function AudioPage() {
                     onClick={() => playAudio(audio.id)}
                   >
                     <Play className="size-4" />
-                    Listen
+                    Play sound
                   </Button>
                 )}
               </div>
@@ -279,10 +287,11 @@ function AudioPage() {
       </div>
 
       <p className="mt-6 text-center text-[10px] leading-5 text-muted-foreground">
-        You can pause or stop a sound at any time. These sounds
-        continue playing until you stop them.
+        Sounds continue playing until you stop them. You can pause,
+        resume or stop playback at any time.
       </p>
     </div>
   );
 }
+
 
