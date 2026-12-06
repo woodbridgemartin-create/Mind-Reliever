@@ -1,3 +1,4 @@
+
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
@@ -11,6 +12,7 @@
   --radius-xl: calc(var(--radius) + 6px);
   --radius-2xl: calc(var(--radius) + 12px);
   --radius-3xl: calc(var(--radius) + 20px);
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -37,10 +39,13 @@
   --color-ring: var(--ring);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
+
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Newsreader", Georgia, serif;
-  --shadow-soft: 0 1px 2px color-mix(in oklab, var(--foreground) 3%, transparent), 0 14px 40px -24px color-mix(in oklab, var(--foreground) 22%, transparent);
-  --shadow-lifted: 0 20px 60px -28px color-mix(in oklab, var(--primary) 32%, transparent);
+
+  --shadow-soft: 0 2px 8px color-mix(in oklab, var(--foreground) 4%, transparent), 0 16px 42px -28px color-mix(in oklab, var(--primary) 20%, transparent);
+  --shadow-lifted: 0 22px 60px -28px color-mix(in oklab, var(--primary) 35%, transparent);
+
   --animate-enter: enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-breathe-in: breathe-in 4s linear both;
   --animate-breathe-out: breathe-out 4s linear both;
@@ -48,33 +53,45 @@
 
 :root {
   color-scheme: light;
-  --radius: 1.15rem;
-  --background: oklch(0.972 0.012 88);
-  --foreground: oklch(0.255 0.025 157);
-  --card: oklch(0.994 0.005 88);
-  --card-foreground: oklch(0.255 0.025 157);
-  --popover: oklch(0.994 0.005 88);
-  --popover-foreground: oklch(0.255 0.025 157);
-  --primary: oklch(0.37 0.072 155);
-  --primary-foreground: oklch(0.985 0.009 95);
-  --primary-soft: oklch(0.91 0.038 151);
-  --secondary: oklch(0.927 0.025 138);
-  --secondary-foreground: oklch(0.345 0.045 151);
-  --muted: oklch(0.94 0.013 90);
-  --muted-foreground: oklch(0.535 0.025 145);
-  --accent: oklch(0.905 0.04 93);
-  --accent-foreground: oklch(0.38 0.045 85);
-  --sage: oklch(0.82 0.055 148);
-  --sage-foreground: oklch(0.29 0.055 153);
-  --sand: oklch(0.925 0.035 82);
-  --sand-foreground: oklch(0.405 0.045 72);
-  --destructive: oklch(0.55 0.16 28);
-  --destructive-foreground: oklch(0.985 0.009 95);
-  --success: oklch(0.49 0.09 151);
-  --success-foreground: oklch(0.985 0.009 95);
-  --border: oklch(0.875 0.018 100);
-  --input: oklch(0.875 0.018 100);
-  --ring: oklch(0.59 0.065 151);
+
+  --radius: 1.1rem;
+
+  /* Main surfaces */
+  --background: oklch(0.985 0.008 275);
+  --foreground: oklch(0.245 0.035 268);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.245 0.035 268);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.245 0.035 268);
+
+  /* Brand: deep navy and indigo */
+  --primary: oklch(0.31 0.075 270);
+  --primary-foreground: oklch(0.99 0.004 270);
+  --primary-soft: oklch(0.93 0.035 285);
+
+  /* Supporting colours */
+  --secondary: oklch(0.955 0.018 280);
+  --secondary-foreground: oklch(0.35 0.065 275);
+  --muted: oklch(0.958 0.009 275);
+  --muted-foreground: oklch(0.53 0.025 270);
+  --accent: oklch(0.925 0.045 300);
+  --accent-foreground: oklch(0.38 0.09 290);
+
+  /* Retained semantic colours */
+  --sage: oklch(0.91 0.035 160);
+  --sage-foreground: oklch(0.34 0.055 160);
+  --sand: oklch(0.95 0.025 85);
+  --sand-foreground: oklch(0.42 0.045 75);
+
+  --destructive: oklch(0.56 0.19 27);
+  --destructive-foreground: oklch(0.99 0.004 270);
+  --success: oklch(0.53 0.12 155);
+  --success-foreground: oklch(0.99 0.004 270);
+
+  /* Borders and focus */
+  --border: oklch(0.91 0.015 275);
+  --input: oklch(0.89 0.02 275);
+  --ring: oklch(0.57 0.13 280);
 }
 
 @layer base {
@@ -96,11 +113,16 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  button, a, input, textarea, select {
+  button,
+  a,
+  input,
+  textarea,
+  select {
     -webkit-tap-highlight-color: transparent;
   }
 
-  button, a {
+  button,
+  a {
     touch-action: manipulation;
   }
 
@@ -139,6 +161,7 @@
 
 @utility no-scrollbar {
   scrollbar-width: none;
+
   &::-webkit-scrollbar {
     display: none;
   }
@@ -148,13 +171,15 @@
   width: 100%;
   border: 1px solid var(--input);
   border-radius: var(--radius-md);
-  background: var(--background);
+  background: var(--card);
   padding: 0.8rem 1rem;
   color: var(--foreground);
   transition: border-color 180ms ease, box-shadow 180ms ease;
+
   &::placeholder {
     color: color-mix(in oklab, var(--muted-foreground) 72%, transparent);
   }
+
   &:focus {
     border-color: var(--ring);
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring) 12%, transparent);
@@ -168,11 +193,13 @@
   appearance: none;
   background: transparent;
   cursor: pointer;
+
   &::-webkit-slider-runnable-track {
     height: 0.35rem;
     border-radius: 999px;
     background: var(--secondary);
   }
+
   &::-webkit-slider-thumb {
     appearance: none;
     width: 1.25rem;
@@ -183,11 +210,13 @@
     background: var(--primary);
     box-shadow: 0 0 0 1px var(--primary);
   }
+
   &::-moz-range-track {
     height: 0.35rem;
     border-radius: 999px;
     background: var(--secondary);
   }
+
   &::-moz-range-thumb {
     width: 1rem;
     height: 1rem;
@@ -198,23 +227,45 @@
 }
 
 @keyframes enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @keyframes breathe-in {
-  from { transform: scale(0.72); }
-  to { transform: scale(1); }
+  from {
+    transform: scale(0.72);
+  }
+
+  to {
+    transform: scale(1);
+  }
 }
 
 @keyframes breathe-out {
-  from { transform: scale(1); }
-  to { transform: scale(0.72); }
+  from {
+    transform: scale(1);
+  }
+
+  to {
+    transform: scale(0.72);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  *, *::before, *::after {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
