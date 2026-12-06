@@ -66,11 +66,14 @@ export function ExerciseDialog({
     ].join(". ");
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.9;
-    utterance.pitch = 1;
+
+    // Slower, gentler speech settings
+    utterance.rate = 0.72;
+    utterance.pitch = 0.85;
+    utterance.volume = 0.8;
+
     utterance.onend = () => setSpeechState("idle");
     utterance.onerror = () => setSpeechState("idle");
-
     utterance.onstart = () => setSpeechState("playing");
 
     window.speechSynthesis.speak(utterance);
@@ -131,7 +134,9 @@ export function ExerciseDialog({
         <div className="mt-5 rounded-xl border border-border bg-card p-4">
           <div className="flex items-center gap-2">
             <Volume2 className="size-4 text-primary" />
-            <h3 className="text-sm font-semibold">Listen to this practice</h3>
+            <h3 className="text-sm font-semibold">
+              Listen to this practice
+            </h3>
           </div>
 
           <p className="mt-1 text-xs text-muted-foreground">
