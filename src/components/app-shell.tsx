@@ -1,336 +1,262 @@
+import { Link, useRouterState } from "@tanstack/react-router";
+import {
+  BookOpen,
+  Flower2,
+  Home,
+  LifeBuoy,
+  UserRound,
+  BarChart3,
+  ArrowUpRight,
+  Sparkles,
+} from "lucide-react";
+import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
+import { useWellbeing } from "@/state/wellbeing";
+import { useAccount } from "@/state/account";
 
-@import "tailwindcss" source(none);
-@source "../src";
-@import "tw-animate-css";
+const navigation = [
+  { to: "/app", label: "Home", mobileLabel: "Home", icon: Home, exact: true },
+  { to: "/programme", label: "Programme", mobileLabel: "Programme", icon: BookOpen, exact: false },
+  { to: "/tools", label: "Wellbeing tools", mobileLabel: "Tools", icon: Flower2, exact: false },
+  { to: "/progress", label: "My progress", mobileLabel: "Progress", icon: BarChart3, exact: false },
+  { to: "/profile", label: "My profile", mobileLabel: "Profile", icon: UserRound, exact: false },
+] as const;
 
-@custom-variant dark (&:is(.dark *));
+function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link
+      to="/app"
+      className="group inline-flex shrink-0 items-center gap-3"
+      aria-label="Mind Reliever home"
+    >
+      <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/10 ring-1 ring-white/15">
+        <svg
+          viewBox="0 0 48 48"
+          className="size-8"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="mind-reliever-gradient" x1="8" y1="5" x2="40" y2="43" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#C4B5FD" />
+              <stop offset="0.55" stopColor="#A5B4FC" />
+              <stop offset="1" stopColor="#67E8F9" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M24 39C13.8 32.9 9 25.9 9 19.2C9 13.7 12.7 10 17.1 10C20.2 10 22.7 12 24 15.1C25.3 12 27.8 10 30.9 10C35.3 10 39 13.7 39 19.2C39 25.9 34.2 32.9 24 39Z"
+            stroke="url(#mind-reliever-gradient)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M24 35C20.8 28.6 20.8 21.7 24 15.1C27.2 21.7 27.2 28.6 24 35Z"
+            fill="url(#mind-reliever-gradient)"
+            fillOpacity=".8"
+          />
+          <path
+            d="M13.5 23.5C17.5 23.5 21.1 25.4 24 29.2C26.9 25.4 30.5 23.5 34.5 23.5"
+            stroke="url(#mind-reliever-gradient)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
 
-@theme inline {
-  --radius-sm: calc(var(--radius) - 6px);
-  --radius-md: calc(var(--radius) - 3px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 6px);
-  --radius-2xl: calc(var(--radius) + 12px);
-  --radius-3xl: calc(var(--radius) + 20px);
-
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
-  --color-popover: var(--popover);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-primary: var(--primary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary-soft: var(--primary-soft);
-  --color-secondary: var(--secondary);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-muted: var(--muted);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-accent: var(--accent);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-sage: var(--sage);
-  --color-sage-foreground: var(--sage-foreground);
-  --color-sand: var(--sand);
-  --color-sand-foreground: var(--sand-foreground);
-  --color-destructive: var(--destructive);
-  --color-destructive-foreground: var(--destructive-foreground);
-  --color-border: var(--border);
-  --color-input: var(--input);
-  --color-ring: var(--ring);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Newsreader", Georgia, serif;
-
-  --shadow-soft: 0 2px 8px rgba(23, 27, 61, 0.035), 0 18px 48px -30px rgba(38, 35, 92, 0.18);
-  --shadow-lifted: 0 24px 65px -28px rgba(88, 74, 190, 0.32);
-
-  --animate-enter: enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
-  --animate-breathe-in: breathe-in 4s linear both;
-  --animate-breathe-out: breathe-out 4s linear both;
+      {!compact && (
+        <span className="flex flex-col leading-none">
+          <span className="text-[17px] font-extrabold tracking-[-0.7px] text-white">
+            Mind Reliever
+          </span>
+          <span className="mt-1.5 text-[9px] font-semibold uppercase tracking-[2px] text-indigo-200/65">
+            Space to feel steadier
+          </span>
+        </span>
+      )}
+    </Link>
+  );
 }
 
-:root {
-  color-scheme: light;
+export function AppShell({ children }: { children: ReactNode }) {
+  const account = useAccount();
+  const { state } = useWellbeing();
 
-  --radius: 1.15rem;
+  const pathname = useRouterState({
+    select: (value) => value.location.pathname,
+  });
 
-  /* Main application surfaces */
-  --background: #f4f4fb;
-  --foreground: #20243d;
-  --card: #ffffff;
-  --card-foreground: #20243d;
-  --popover: #ffffff;
-  --popover-foreground: #20243d;
+  const name = state.profile.name || "Your profile";
 
-  /* Main brand identity */
-  --primary: #5145b5;
-  --primary-foreground: #ffffff;
-  --primary-soft: #eeebff;
+  const active = (to: string, exact: boolean) =>
+    exact ? pathname === to : pathname.startsWith(to);
 
-  /* Secondary surfaces */
-  --secondary: #ecebfa;
-  --secondary-foreground: #49418d;
-  --muted: #f0f0f7;
-  --muted-foreground: #777991;
-  --accent: #e8e3ff;
-  --accent-foreground: #5145a5;
+  return (
+    <div className="internal-theme min-h-screen bg-[#F7F7FC] text-[#20243B]">
+      <a
+        href="#main-content"
+        className="fixed left-4 top-3 z-[70] -translate-y-24 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#252B50] shadow-xl transition-transform focus:translate-y-0"
+      >
+        Skip to content
+      </a>
 
-  /* Supporting semantic colours */
-  --sage: #e1f3eb;
-  --sage-foreground: #24664b;
-  --sand: #fff2df;
-  --sand-foreground: #805a28;
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col bg-[#11172F] px-5 py-7 text-white lg:flex">
+        <Brand />
 
-  --destructive: #d94a5b;
-  --destructive-foreground: #ffffff;
-  --success: #27966b;
-  --success-foreground: #ffffff;
+        <div className="mt-12">
+          <p className="px-3 text-[10px] font-bold uppercase tracking-[2px] text-indigo-200/45">
+            Your space
+          </p>
 
-  /* Borders and focus */
-  --border: #e5e5f0;
-  --input: #dcdceb;
-  --ring: #8276e8;
-}
+          <nav className="mt-4 space-y-1.5" aria-label="Main navigation">
+            {navigation.map(({ to, label, icon: Icon, exact }) => {
+              const selected = active(to, exact);
 
-/* Shared application navigation colours */
-.internal-theme {
-  --color-navigation: #11172f;
-  --color-navigation-foreground: #ffffff;
-  --color-navigation-muted: #a7acc9;
-  --color-navigation-active: #293253;
-  --color-navigation-accent: #c3b5ff;
-}
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  activeOptions={{ exact }}
+                  activeProps={{ "aria-current": "page" }}
+                  className={cn(
+                    "group relative flex min-h-[49px] items-center gap-3 rounded-xl px-3.5 text-[13px] font-semibold transition-all duration-200",
+                    selected
+                      ? "bg-white/10 text-white shadow-inner shadow-white/[0.03]"
+                      : "text-indigo-100/60 hover:bg-white/[0.06] hover:text-white",
+                  )}
+                >
+                  {selected && (
+                    <span className="absolute bottom-3 left-0 top-3 w-[3px] rounded-r-full bg-gradient-to-b from-violet-300 to-cyan-300" />
+                  )}
+                  <Icon
+                    className={cn(
+                      "size-[19px] shrink-0 transition-colors",
+                      selected
+                        ? "text-violet-200"
+                        : "text-indigo-200/55 group-hover:text-indigo-100",
+                    )}
+                    strokeWidth={1.9}
+                  />
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
 
-@layer base {
-  * {
-    border-color: var(--color-border);
-  }
+        <div className="mt-auto space-y-5">
+          {!account.loading && !account.user && (
+            <Link
+              to="/auth"
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-[13px] font-semibold text-indigo-100/75 transition-colors hover:bg-white/[0.06] hover:text-white"
+            >
+              <UserRound className="size-[18px]" />
+              Sign in
+            </Link>
+          )}
 
-  html {
-    scroll-behavior: smooth;
-    background: var(--background);
-  }
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-400/15 via-violet-400/10 to-cyan-400/10 p-4">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-white/10 text-violet-200">
+              <Sparkles className="size-4" />
+            </div>
+            <p className="mt-3 text-[13px] font-semibold leading-5 text-white">
+              Take things one step at a time.
+            </p>
+            <p className="mt-1.5 text-[11px] leading-5 text-indigo-100/55">
+              Small moments of progress matter.
+            </p>
+          </div>
 
-  body {
-    min-width: 320px;
-    background-color: var(--background);
-    color: var(--foreground);
-    font-family: var(--font-sans);
-    font-feature-settings: "ss01", "ss02";
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
+          <Link
+            to="/support"
+            className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3.5 text-[12px] font-semibold text-indigo-100/65 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+          >
+            <LifeBuoy className="size-[17px]" />
+            Help & support
+            <ArrowUpRight className="ml-auto size-3.5 opacity-60" />
+          </Link>
 
-  button,
-  a,
-  input,
-  textarea,
-  select {
-    -webkit-tap-highlight-color: transparent;
-  }
+          <Link
+            to="/profile"
+            className="flex min-w-0 items-center gap-3 border-t border-white/10 pt-5"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-indigo-400 text-sm font-extrabold text-[#171A38]">
+              {name.charAt(0).toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12px] font-bold text-white">
+                {name}
+              </span>
+              <span className="mt-1 block text-[10px] text-indigo-100/50">
+                Profile and settings
+              </span>
+            </span>
+            <ArrowUpRight className="size-3.5 shrink-0 text-indigo-100/35" />
+          </Link>
+        </div>
+      </aside>
 
-  button,
-  a {
-    touch-action: manipulation;
-  }
+      {/* Mobile header */}
+      <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-white/10 bg-[#11172F] px-4 text-white shadow-sm lg:hidden">
+        <Brand />
+        <Link
+          to="/support"
+          aria-label="Help and support"
+          className="flex size-10 items-center justify-center rounded-xl bg-white/[0.07] text-indigo-100/75 transition-colors hover:bg-white/10"
+        >
+          <LifeBuoy className="size-[19px]" />
+        </Link>
+      </header>
 
-  button {
-    cursor: pointer;
-  }
+      {/* Main content */}
+      <main
+        id="main-content"
+        className="min-w-0 px-4 pb-28 pt-7 sm:px-7 lg:ml-[264px] lg:px-10 lg:pb-12 lg:pt-10 xl:px-12"
+      >
+        <div className="mx-auto max-w-[1320px]">
+          {children}
+        </div>
+      </main>
 
-  ::selection {
-    background: #ded9ff;
-    color: #30276f;
-  }
+      {/* Mobile bottom navigation */}
+      <nav
+        aria-label="Main navigation"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-[#E9E8F2] bg-white/95 px-1.5 pt-2 shadow-[0_-8px_30px_rgba(28,30,65,0.06)] backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5">
+          {navigation.map(({ to, label, mobileLabel, icon: Icon, exact }) => {
+            const selected = active(to, exact);
 
-  :focus-visible {
-    outline: 3px solid color-mix(in oklab, var(--ring) 55%, transparent);
-    outline-offset: 3px;
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    letter-spacing: -0.035em;
-  }
-}
-
-@utility font-display {
-  font-family: var(--font-display);
-}
-
-@utility shadow-soft {
-  box-shadow: var(--shadow-soft);
-}
-
-@utility shadow-lifted {
-  box-shadow: var(--shadow-lifted);
-}
-
-@utility surface-card {
-  border: 1px solid color-mix(in srgb, var(--border) 85%, transparent);
-  background: var(--card);
-  box-shadow: var(--shadow-soft);
-}
-
-@utility safe-bottom {
-  padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
-}
-
-@utility no-scrollbar {
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-}
-
-@utility input-calm {
-  width: 100%;
-  border: 1px solid var(--input);
-  border-radius: var(--radius-md);
-  background: var(--card);
-  padding: 0.85rem 1rem;
-  color: var(--foreground);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
-
-  &::placeholder {
-    color: var(--muted-foreground);
-    opacity: 0.75;
-  }
-
-  &:hover {
-    border-color: #b9b4dd;
-  }
-
-  &:focus {
-    border-color: var(--ring);
-    box-shadow: 0 0 0 4px rgba(130, 118, 232, 0.12);
-    outline: none;
-  }
-}
-
-@utility range-calm {
-  width: 100%;
-  height: 1.5rem;
-  appearance: none;
-  background: transparent;
-  cursor: pointer;
-
-  &::-webkit-slider-runnable-track {
-    height: 0.35rem;
-    border-radius: 999px;
-    background: var(--secondary);
-  }
-
-  &::-webkit-slider-thumb {
-    appearance: none;
-    width: 1.25rem;
-    height: 1.25rem;
-    margin-top: -0.45rem;
-    border: 4px solid var(--card);
-    border-radius: 999px;
-    background: var(--primary);
-    box-shadow: 0 0 0 1px var(--primary);
-  }
-
-  &::-moz-range-track {
-    height: 0.35rem;
-    border-radius: 999px;
-    background: var(--secondary);
-  }
-
-  &::-moz-range-thumb {
-    width: 1rem;
-    height: 1rem;
-    border: 4px solid var(--card);
-    border-radius: 999px;
-    background: var(--primary);
-  }
-}
-
-/* Reusable premium interface surfaces */
-@utility panel-dark {
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, #171e3d 0%, #20244b 55%, #30265f 100%);
-  color: #ffffff;
-  box-shadow: 0 22px 55px -30px rgba(22, 20, 65, 0.5);
-}
-
-@utility panel-glass {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.07);
-  backdrop-filter: blur(18px);
-}
-
-@utility gradient-brand {
-  background: linear-gradient(120deg, #7667e8 0%, #9275e8 48%, #65b8d8 100%);
-}
-
-@utility text-gradient-brand {
-  background: linear-gradient(110deg, #8274ed 0%, #a18bed 55%, #65b8d8 100%);
-  background-clip: text;
-  -webkit-background-clip: text;
-  color: transparent;
-}
-
-@utility card-interactive {
-  transition: transform 200ms ease, box-shadow 200ms ease, border-color 200ms ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    border-color: #d2ccf4;
-    box-shadow: 0 16px 40px -24px rgba(74, 65, 157, 0.28);
-  }
-}
-
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes breathe-in {
-  from {
-    transform: scale(0.72);
-  }
-
-  to {
-    transform: scale(1);
-  }
-}
-
-@keyframes breathe-out {
-  from {
-    transform: scale(1);
-  }
-
-  to {
-    transform: scale(0.72);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-  }
+            return (
+              <Link
+                key={to}
+                to={to}
+                aria-label={label}
+                activeOptions={{ exact }}
+                activeProps={{ "aria-current": "page" }}
+                className={cn(
+                  "flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors",
+                  selected
+                    ? "text-[#5145A5]"
+                    : "text-[#9293A8] hover:text-[#5145A5]",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-xl transition-colors",
+                    selected ? "bg-[#EEEBFF]" : "bg-transparent",
+                  )}
+                >
+                  <Icon className="size-[19px]" strokeWidth={selected ? 2.3 : 1.8} />
+                </span>
+                <span>{mobileLabel}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
 }
