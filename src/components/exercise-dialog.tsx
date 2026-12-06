@@ -121,7 +121,7 @@ export function ExerciseDialog({
       console.info("Mind Reliever: Generating exercise narration.");
 
       const generated = await kokoro.generate(text, {
-        voice: "bf_emma",
+        voice: "af_heart",
         speed: 0.9,
       });
 
@@ -330,4 +330,5 @@ export function ExerciseDialog({
     </Modal>
   );
 }
+
 
