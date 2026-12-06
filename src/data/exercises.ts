@@ -39,3 +39,4 @@ export const relaxationAudio: Exercise[] = [
   { id: "audio-body", name: "Restful body scan", category: "Relaxation", description: "Sample audio card · a slower guided body scan.", duration: 12, instructions: ["Audio content has not been added to this local preview."] },
   { id: "audio-rain", name: "Soft rain soundscape", category: "Relaxation", description: "Sample audio card · an understated background soundscape.", duration: 15, instructions: ["Audio content has not been added to this local preview."] },
 ];
+
