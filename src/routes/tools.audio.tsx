@@ -17,7 +17,10 @@ export const Route = createFileRoute("/tools/audio")({
   head: () => ({
     meta: [
       { title: "Relaxation audio · Mind Reliever" },
-      { name: "description", content: "Listen to guided relaxation practices with Mind Reliever." },
+      {
+        name: "description",
+        content: "Listen to guided relaxation practices with Mind Reliever.",
+      },
     ],
   }),
   component: AudioPage,
@@ -25,7 +28,8 @@ export const Route = createFileRoute("/tools/audio")({
 
 const guidance: Record<string, string> = {
   "audio-evening":
-    "Welcome to your evening settling practice. Find a comfortable position and allow yourself to slow down. Gently release the tension in your shoulders. Take a slow breath in, and slowly breathe out. Let the events of the day begin to fade into the background. You do not need to solve anything right now. Allow yourself this quiet moment to rest. Continue breathing gently, and when you are ready, let your body settle into the evening.",
+    "Welcome to your evening settling practice. Find a comfortable position and allow yourself to relax and prepare for sleep. Gently release the tension in your shoulders. Take a slow breath in, and slowly breathe out. Let the events of the day begin to fade into the background. You do not need to solve anything right now. Allow yourself this quiet moment to rest. Continue breathing gently, and when you are ready, let your body settle into the evening.",
+
   "audio-body":
     "Welcome to your restful body scan. Find a comfortable position and gently close your eyes if that feels comfortable. Bring your attention to your feet. Notice how they feel, without needing to change anything. Slowly move your attention up through your legs, your hips, your stomach and your chest. Allow your shoulders to soften. Notice your arms, your hands, your neck and your face. If you notice tension, simply acknowledge it and let yourself relax. Take one slow breath, and enjoy this moment of stillness.",
 };
@@ -46,13 +50,17 @@ function AudioPage() {
 
   function playAudio(id: string) {
     const text = guidance[id];
+
     if (!text || !("speechSynthesis" in window)) return;
 
     window.speechSynthesis.cancel();
 
     const utterance = new SpeechSynthesisUtterance(text);
-    utterance.rate = 0.85;
-    utterance.pitch = 1;
+
+    // Slower, gentler speech settings
+    utterance.rate = 0.72;
+    utterance.pitch = 0.85;
+    utterance.volume = 0.8;
 
     utterance.onend = () => {
       setPlayingId(null);
@@ -66,6 +74,7 @@ function AudioPage() {
 
     setPlayingId(id);
     setPaused(false);
+
     window.speechSynthesis.speak(utterance);
   }
 
@@ -155,6 +164,7 @@ function AudioPage() {
                         )}
                         {paused ? "Resume" : "Pause"}
                       </Button>
+
                       <Button
                         size="sm"
                         variant="outline"
@@ -192,4 +202,5 @@ function AudioPage() {
     </div>
   );
 }
+
 
