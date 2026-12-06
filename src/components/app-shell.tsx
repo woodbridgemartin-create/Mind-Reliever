@@ -1,7 +1,16 @@
+
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Activity, BookOpen, Flower2, Home, LifeBuoy, UserRound, BarChart3, ArrowUpRight } from "lucide-react";
+import {
+  BookOpen,
+  Flower2,
+  Home,
+  LifeBuoy,
+  UserRound,
+  BarChart3,
+  ArrowUpRight,
+  Sparkles,
+} from "lucide-react";
 import type { ReactNode } from "react";
-import { activityStreak } from "@/lib/wellbeing";
 import { cn } from "@/lib/utils";
 import { useWellbeing } from "@/state/wellbeing";
 import { useAccount } from "@/state/account";
@@ -14,32 +23,241 @@ const navigation = [
   { to: "/profile", label: "My profile", mobileLabel: "Profile", icon: UserRound, exact: false },
 ] as const;
 
-export function Brand({ compact = false }: { compact?: boolean }) {
-  return <Link to="/app" className="inline-flex shrink-0 items-center gap-3" aria-label="Mind Reliever home"><img src="/images/mind-reliever-symbol.png" alt="" className="size-10 rounded-lg object-contain" />{!compact && <span className="text-xl font-bold">Mind Reliever</span>}</Link>;
+function Brand({ compact = false }: { compact?: boolean }) {
+  return (
+    <Link
+      to="/app"
+      className="group inline-flex shrink-0 items-center gap-3"
+      aria-label="Mind Reliever home"
+    >
+      <span className="relative flex size-10 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-white/10 ring-1 ring-white/15">
+        <svg
+          viewBox="0 0 48 48"
+          className="size-8"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="mind-reliever-gradient" x1="8" y1="5" x2="40" y2="43" gradientUnits="userSpaceOnUse">
+              <stop stopColor="#C4B5FD" />
+              <stop offset="0.55" stopColor="#A5B4FC" />
+              <stop offset="1" stopColor="#67E8F9" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M24 39C13.8 32.9 9 25.9 9 19.2C9 13.7 12.7 10 17.1 10C20.2 10 22.7 12 24 15.1C25.3 12 27.8 10 30.9 10C35.3 10 39 13.7 39 19.2C39 25.9 34.2 32.9 24 39Z"
+            stroke="url(#mind-reliever-gradient)"
+            strokeWidth="2.5"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M24 35C20.8 28.6 20.8 21.7 24 15.1C27.2 21.7 27.2 28.6 24 35Z"
+            fill="url(#mind-reliever-gradient)"
+            fillOpacity=".8"
+          />
+          <path
+            d="M13.5 23.5C17.5 23.5 21.1 25.4 24 29.2C26.9 25.4 30.5 23.5 34.5 23.5"
+            stroke="url(#mind-reliever-gradient)"
+            strokeWidth="2"
+            strokeLinecap="round"
+          />
+        </svg>
+      </span>
+
+      {!compact && (
+        <span className="flex flex-col leading-none">
+          <span className="text-[17px] font-extrabold tracking-[-0.7px] text-white">
+            Mind Reliever
+          </span>
+          <span className="mt-1.5 text-[9px] font-semibold uppercase tracking-[2px] text-indigo-200/65">
+            Space to feel steadier
+          </span>
+        </span>
+      )}
+    </Link>
+  );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const account = useAccount();
   const { state } = useWellbeing();
-  const pathname = useRouterState({ select: (value) => value.location.pathname });
-  const streak = activityStreak(state.activities);
+
+  const pathname = useRouterState({
+    select: (value) => value.location.pathname,
+  });
+
   const name = state.profile.name || "Your profile";
-  const active = (to: string, exact: boolean) => exact ? pathname === to : pathname.startsWith(to);
-  return <div className="internal-theme min-h-screen bg-background text-foreground">
-    <a href="#main-content" className="fixed left-4 top-3 z-[70] -translate-y-24 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground focus:translate-y-0">Skip to content</a>
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-[252px] flex-col bg-navigation px-5 py-7 text-navigation-foreground lg:flex">
-      <Brand />
-      <p className="mt-10 px-3 text-xs font-semibold text-navigation-muted">Your wellbeing space</p>
-      <nav className="mt-4 space-y-2" aria-label="Main navigation">{navigation.map(({ to, label, icon: Icon, exact }) => <Link key={to} to={to} activeOptions={{ exact }} activeProps={{ "aria-current": "page" }} className={cn("flex min-h-12 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-navigation-active", active(to, exact) ? "bg-navigation-active text-navigation-accent" : "text-navigation-muted")}><Icon className="size-5" />{label}</Link>)}</nav>
-      <div className="mt-auto space-y-5">
-        {!account.loading && !account.user && <Link to="/auth" className="flex min-h-11 items-center gap-3 px-3 text-sm text-navigation-accent"><UserRound className="size-4" />Sign in</Link>}
-        <div className="border-l-2 border-navigation-accent pl-4"><p className="text-base leading-7">“Nothing needs to be solved all at once.”</p><p className="mt-2 text-xs text-navigation-muted">A thought for today</p></div>
-        <Link to="/support" className="flex min-h-11 items-center gap-3 rounded-lg border border-navigation-muted/25 px-3 text-sm text-navigation-muted hover:bg-navigation-active"><LifeBuoy className="size-4" />Help & support<ArrowUpRight className="ml-auto size-4" /></Link>
-        <Link to="/profile" className="flex items-center gap-3 border-t border-navigation-muted/25 pt-5"><span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-navigation-active font-semibold text-navigation-accent">{name.charAt(0).toUpperCase()}</span><div className="min-w-0"><p className="truncate text-sm font-semibold">{name}</p><p className="mt-1 text-xs text-navigation-muted">Profile and settings</p></div></Link>
-      </div>
-    </aside>
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between bg-navigation px-4 text-navigation-foreground lg:hidden"><Brand /><Link to="/support" aria-label="Help and support" className="flex size-10 items-center justify-center rounded-lg text-navigation-muted"><LifeBuoy className="size-5" /></Link></header>
-    <main id="main-content" className="min-w-0 px-4 pb-28 pt-7 sm:px-7 lg:ml-[252px] lg:px-10 lg:pb-12 lg:pt-10"><div className="mx-auto max-w-7xl">{children}</div></main>
-    <nav aria-label="Main navigation" className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card px-1.5 pt-2 lg:hidden"><div className="mx-auto grid max-w-lg grid-cols-5">{navigation.map(({ to, label, mobileLabel, icon: Icon, exact }) => <Link key={to} to={to} aria-label={label} activeOptions={{ exact }} activeProps={{ "aria-current": "page" }} className={cn("flex min-h-14 flex-col items-center justify-center gap-1 rounded-lg text-[10px] font-semibold", active(to, exact) ? "bg-primary-soft text-primary" : "text-muted-foreground")}><Icon className="size-5" /><span>{mobileLabel}</span></Link>)}</div></nav>
-  </div>;
+
+  const active = (to: string, exact: boolean) =>
+    exact ? pathname === to : pathname.startsWith(to);
+
+  return (
+    <div className="internal-theme min-h-screen bg-[#F7F7FC] text-[#20243B]">
+      <a
+        href="#main-content"
+        className="fixed left-4 top-3 z-[70] -translate-y-24 rounded-xl bg-white px-5 py-3 text-sm font-bold text-[#252B50] shadow-xl transition-transform focus:translate-y-0"
+      >
+        Skip to content
+      </a>
+
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col bg-[#11172F] px-5 py-7 text-white lg:flex">
+        <Brand />
+
+        <div className="mt-12">
+          <p className="px-3 text-[10px] font-bold uppercase tracking-[2px] text-indigo-200/45">
+            Your space
+          </p>
+
+          <nav className="mt-4 space-y-1.5" aria-label="Main navigation">
+            {navigation.map(({ to, label, icon: Icon, exact }) => {
+              const selected = active(to, exact);
+
+              return (
+                <Link
+                  key={to}
+                  to={to}
+                  activeOptions={{ exact }}
+                  activeProps={{ "aria-current": "page" }}
+                  className={cn(
+                    "group relative flex min-h-[49px] items-center gap-3 rounded-xl px-3.5 text-[13px] font-semibold transition-all duration-200",
+                    selected
+                      ? "bg-white/10 text-white shadow-inner shadow-white/[0.03]"
+                      : "text-indigo-100/60 hover:bg-white/[0.06] hover:text-white",
+                  )}
+                >
+                  {selected && (
+                    <span className="absolute bottom-3 left-0 top-3 w-[3px] rounded-r-full bg-gradient-to-b from-violet-300 to-cyan-300" />
+                  )}
+                  <Icon
+                    className={cn(
+                      "size-[19px] shrink-0 transition-colors",
+                      selected
+                        ? "text-violet-200"
+                        : "text-indigo-200/55 group-hover:text-indigo-100",
+                    )}
+                    strokeWidth={1.9}
+                  />
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+
+        <div className="mt-auto space-y-5">
+          {!account.loading && !account.user && (
+            <Link
+              to="/auth"
+              className="flex min-h-11 items-center gap-3 rounded-xl px-3.5 text-[13px] font-semibold text-indigo-100/75 transition-colors hover:bg-white/[0.06] hover:text-white"
+            >
+              <UserRound className="size-[18px]" />
+              Sign in
+            </Link>
+          )}
+
+          <div className="overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-br from-indigo-400/15 via-violet-400/10 to-cyan-400/10 p-4">
+            <div className="flex size-8 items-center justify-center rounded-lg bg-white/10 text-violet-200">
+              <Sparkles className="size-4" />
+            </div>
+            <p className="mt-3 text-[13px] font-semibold leading-5 text-white">
+              Take things one step at a time.
+            </p>
+            <p className="mt-1.5 text-[11px] leading-5 text-indigo-100/55">
+              Small moments of progress matter.
+            </p>
+          </div>
+
+          <Link
+            to="/support"
+            className="flex min-h-11 items-center gap-3 rounded-xl border border-white/10 px-3.5 text-[12px] font-semibold text-indigo-100/65 transition-colors hover:border-white/20 hover:bg-white/[0.06] hover:text-white"
+          >
+            <LifeBuoy className="size-[17px]" />
+            Help & support
+            <ArrowUpRight className="ml-auto size-3.5 opacity-60" />
+          </Link>
+
+          <Link
+            to="/profile"
+            className="flex min-w-0 items-center gap-3 border-t border-white/10 pt-5"
+          >
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-violet-300 to-indigo-400 text-sm font-extrabold text-[#171A38]">
+              {name.charAt(0).toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12px] font-bold text-white">
+                {name}
+              </span>
+              <span className="mt-1 block text-[10px] text-indigo-100/50">
+                Profile and settings
+              </span>
+            </span>
+            <ArrowUpRight className="size-3.5 shrink-0 text-indigo-100/35" />
+          </Link>
+        </div>
+      </aside>
+
+      {/* Mobile header */}
+      <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-white/10 bg-[#11172F] px-4 text-white shadow-sm lg:hidden">
+        <Brand />
+        <Link
+          to="/support"
+          aria-label="Help and support"
+          className="flex size-10 items-center justify-center rounded-xl bg-white/[0.07] text-indigo-100/75 transition-colors hover:bg-white/10"
+        >
+          <LifeBuoy className="size-[19px]" />
+        </Link>
+      </header>
+
+      {/* Main content */}
+      <main
+        id="main-content"
+        className="min-w-0 px-4 pb-28 pt-7 sm:px-7 lg:ml-[264px] lg:px-10 lg:pb-12 lg:pt-10 xl:px-12"
+      >
+        <div className="mx-auto max-w-[1320px]">
+          {children}
+        </div>
+      </main>
+
+      {/* Mobile bottom navigation */}
+      <nav
+        aria-label="Main navigation"
+        className="safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-[#E9E8F2] bg-white/95 px-1.5 pt-2 shadow-[0_-8px_30px_rgba(28,30,65,0.06)] backdrop-blur-xl lg:hidden"
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5">
+          {navigation.map(({ to, label, mobileLabel, icon: Icon, exact }) => {
+            const selected = active(to, exact);
+
+            return (
+              <Link
+                key={to}
+                to={to}
+                aria-label={label}
+                activeOptions={{ exact }}
+                activeProps={{ "aria-current": "page" }}
+                className={cn(
+                  "flex min-h-[56px] flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-bold transition-colors",
+                  selected
+                    ? "text-[#5145A5]"
+                    : "text-[#9293A8] hover:text-[#5145A5]",
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex size-8 items-center justify-center rounded-xl transition-colors",
+                    selected ? "bg-[#EEEBFF]" : "bg-transparent",
+                  )}
+                >
+                  <Icon className="size-[19px]" strokeWidth={selected ? 2.3 : 1.8} />
+                </span>
+                <span>{mobileLabel}</span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
 }
