@@ -22,69 +22,71 @@ export const Route = createFileRoute("/")({
 const googlePlayUrl =
   "https://play.google.com/store/search?q=Mind%20Reliever&c=apps";
 
-const appFeatures = [
+const features = [
   {
     number: "01",
     title: "Breathing practices",
     description:
-      "Simple guided breathing exercises to help you pause and settle.",
+      "Simple guided breathing exercises to help you pause, reset and find a more comfortable rhythm.",
     icon: Wind,
-    colour: "bg-[#e5eee3]",
-    iconColour: "text-[#527653]",
+    detail: "BREATHE",
   },
   {
     number: "02",
     title: "Guided relaxation",
     description:
-      "Make a little space to unwind with calming spoken exercises.",
+      "Spoken exercises to help you slow down, release tension and make room for a quieter moment.",
     icon: Headphones,
-    colour: "bg-[#eee8df]",
-    iconColour: "text-[#98764f]",
+    detail: "UNWIND",
   },
   {
     number: "03",
     title: "Ambient sounds",
     description:
-      "Choose a sound and give yourself a quieter moment.",
+      "A selection of calming sounds to accompany a break, a quiet evening or a moment to yourself.",
     icon: Waves,
-    colour: "bg-[#e5ebef]",
-    iconColour: "text-[#597c91]",
+    detail: "LISTEN",
   },
   {
     number: "04",
     title: "Everyday exercises",
     description:
-      "Explore practical activities for confidence, sleep and overthinking.",
+      "Explore practical activities around confidence, sleep, overthinking and everyday wellbeing.",
     icon: Sparkles,
-    colour: "bg-[#eee8ef]",
-    iconColour: "text-[#866a91]",
+    detail: "EXPLORE",
   },
 ];
 
 const stages = [
   {
-    days: "DAYS 01–05",
-    title: "Understand where you are",
+    days: "DAYS 01—05",
+    title: "Understand where you are.",
     description:
-      "Start by noticing your thoughts, feelings and everyday patterns.",
-    label: "Awareness",
-    art: "stage-one",
+      "Begin by noticing your thoughts, feelings and everyday patterns. Create a little space to understand what is going on.",
+    image:
+      "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
+    theme: "Awareness",
+    number: "01",
   },
   {
-    days: "DAYS 06–10",
-    title: "Make room for calm",
+    days: "DAYS 06—10",
+    title: "Make room for calm.",
     description:
-      "Explore breathing, relaxation and ways to create moments of space.",
-    label: "Relaxation",
-    art: "stage-two",
+      "Explore breathing, relaxation and simple ways to pause when life feels busy or overwhelming.",
+    image:
+      "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85",
+    theme: "Relaxation",
+    number: "02",
   },
   {
-    days: "DAYS 11–15",
-    title: "Build helpful habits",
+    days: "DAYS 11—15",
+    title: "Build helpful habits.",
     description:
-      "Discover practical ways to support confidence and everyday wellbeing.",
-    label: "Moving forward",
-    art: "stage-three",
+      "Bring together what you have explored and discover practical ways to support your everyday wellbeing.",
+    image:
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85",
+    theme: "Moving forward",
+    number: "03",
   },
 ];
 
@@ -92,7 +94,7 @@ const faqs = [
   {
     question: "What is Mind Reliever?",
     answer:
-      "Mind Reliever is an online wellbeing space with guided exercises, breathing practices, relaxation tools and a structured 15-day programme.",
+      "Mind Reliever is an online wellbeing space with guided exercises, breathing practices, relaxation tools, ambient sounds and a structured 15-day programme.",
   },
   {
     question: "How much time do I need?",
@@ -121,41 +123,62 @@ const faqs = [
   },
 ];
 
-function StoreButtons() {
+function StoreButtons({ light = false }: { light?: boolean }) {
   return (
     <div className="flex flex-wrap items-center gap-3">
       <a
         href={googlePlayUrl}
         target="_blank"
         rel="noreferrer"
-        className="inline-flex min-w-[178px] items-center gap-3 rounded-xl bg-[#1c3027] px-5 py-3.5 text-white transition hover:bg-[#315642]"
+        className={`group inline-flex items-center gap-3 rounded-full px-6 py-4 transition duration-300 hover:-translate-y-1 ${
+          light
+            ? "bg-white text-[#17251f] hover:bg-[#e9eee8]"
+            : "bg-[#17251f] text-white hover:bg-[#30463b]"
+        }`}
       >
-        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="currentColor">
+        <svg
+          viewBox="0 0 24 24"
+          className="h-6 w-6 shrink-0"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path d="M3.7 2.7c-.4.4-.7 1-.7 1.8v15c0 .8.3 1.4.7 1.8l.1.1 8.4-9.3v-.2L3.8 2.6l-.1.1Z" />
           <path d="m15 15.2-2.8-3.1v-.2l2.8-3.1.1.1 3.4 1.9c1 .6 1 1.6 0 2.2L15.1 15l-.1.2Z" />
           <path d="m14.4 15.6-2.9-3.2-8 8.9c.4.4 1 .4 1.7 0l9.2-5.7Z" />
           <path d="m14.4 8.4-9.2-5.7c-.7-.4-1.3-.4-1.7 0l8 8.9 2.9-3.2Z" />
         </svg>
         <span className="text-left">
-          <span className="block text-[9px] leading-3 text-white/70">
-            ANDROID APP
+          <span className="block text-[9px] font-medium uppercase tracking-[1.5px] opacity-65">
+            Get the Android app
           </span>
-          <span className="block text-[14px] font-semibold leading-5">
-            Google Play
-          </span>
+          <span className="block text-[15px] font-semibold">Google Play</span>
         </span>
-        <ArrowUpRight size={14} className="ml-auto opacity-70" />
+        <ArrowUpRight
+          size={15}
+          className="ml-2 opacity-60 transition group-hover:translate-x-1 group-hover:-translate-y-1"
+        />
       </a>
 
-      <div className="inline-flex min-w-[178px] items-center gap-3 rounded-xl border border-[#d9dfd6] bg-white px-5 py-3.5 text-[#526057]">
-        <svg viewBox="0 0 24 24" className="h-6 w-6 shrink-0" fill="currentColor">
+      <div
+        className={`inline-flex items-center gap-3 rounded-full border px-6 py-4 ${
+          light
+            ? "border-white/25 text-white"
+            : "border-[#d9dfd8] text-[#526057]"
+        }`}
+      >
+        <svg
+          viewBox="0 0 24 24"
+          className="h-6 w-6 shrink-0"
+          fill="currentColor"
+          aria-hidden="true"
+        >
           <path d="M16.7 12.8c0-2 1.6-3 1.7-3.1a3.8 3.8 0 0 0-3-1.6c-1.3-.1-2.5.8-3.2.8s-1.7-.8-2.8-.8a4.1 4.1 0 0 0-3.5 2.1c-1.5 2.6-.4 6.4 1.1 8.5.7 1 1.5 2.1 2.6 2 1 0 1.4-.7 2.7-.7s1.7.7 2.8.7 1.8-1 2.5-2a9 9 0 0 0 1.2-2.4 3.6 3.6 0 0 1-2.1-3.5ZM14.6 6.7a3.7 3.7 0 0 0 .9-2.7 3.8 3.8 0 0 0-2.5 1.3 3.5 3.5 0 0 0-.9 2.6 3.2 3.2 0 0 0 2.5-1.2Z" />
         </svg>
         <span className="text-left">
-          <span className="block text-[9px] leading-3 text-[#929a92]">
-            FOR IPHONE
+          <span className="block text-[9px] font-medium uppercase tracking-[1.5px] opacity-65">
+            For iPhone
           </span>
-          <span className="block text-[14px] font-semibold leading-5">
+          <span className="block text-[15px] font-semibold">
             iOS coming soon
           </span>
         </span>
@@ -164,132 +187,111 @@ function StoreButtons() {
   );
 }
 
-function PhonePreview() {
+function PhoneScreen() {
   return (
-    <div className="relative mx-auto w-full max-w-[440px]">
-      <div className="absolute -right-8 top-12 h-72 w-72 rounded-full bg-[#b7cba9]/40 blur-[80px]" />
+    <div className="relative mx-auto w-full max-w-[330px]">
+      <div className="absolute -inset-10 rounded-full bg-[#b6c7a9]/20 blur-[70px]" />
 
-      <div className="relative flex items-center justify-center gap-4 sm:gap-6">
-        <div className="hidden w-[155px] rotate-[-8deg] overflow-hidden rounded-[24px] border-[5px] border-[#27352c] bg-[#f8f7f0] shadow-2xl sm:block">
-          <div className="px-3 pb-4 pt-5">
-            <div className="text-[8px] font-semibold uppercase tracking-[1.5px] text-[#83917d]">
-              YOUR DAILY PRACTICE
-            </div>
-            <div className="mt-3 text-[15px] font-semibold leading-tight text-[#263c2e]">
-              Take a moment to breathe.
-            </div>
-            <div className="mt-4 flex h-[135px] items-center justify-center overflow-hidden rounded-xl bg-[#dce7d5]">
-              <div className="relative flex h-20 w-20 items-center justify-center rounded-full border border-[#8ca98a]/60">
-                <div className="absolute h-14 w-14 rounded-full bg-[#a6bd9c]/60" />
-                <div className="relative h-8 w-8 rounded-full bg-[#779878]" />
-              </div>
-            </div>
-            <div className="mt-4 text-[10px] font-semibold text-[#354b3b]">
-              A breathing pause
-            </div>
-            <div className="mt-1 text-[8px] leading-4 text-[#859083]">
-              A few quiet moments for yourself.
-            </div>
-            <div className="mt-4 rounded-full bg-[#294b38] py-2 text-center text-[8px] font-semibold text-white">
-              Begin practice
-            </div>
-          </div>
-        </div>
+      <div className="relative rotate-[2deg] rounded-[42px] border-[8px] border-[#18251f] bg-[#18251f] p-[5px] shadow-[0_45px_100px_rgba(0,0,0,0.4)]">
+        <div className="relative overflow-hidden rounded-[31px] bg-[#f5f3eb]">
+          <div className="absolute left-1/2 top-0 z-20 h-[23px] w-[105px] -translate-x-1/2 rounded-b-2xl bg-[#18251f]" />
 
-        <div className="relative w-[238px] rotate-[3deg] overflow-hidden rounded-[32px] border-[7px] border-[#26362c] bg-[#f8f7f0] shadow-[0_35px_80px_rgba(37,54,42,0.28)] sm:w-[260px]">
-          <div className="absolute left-1/2 top-0 z-10 h-4 w-20 -translate-x-1/2 rounded-b-xl bg-[#26362c]" />
-          <div className="px-4 pb-5 pt-7">
+          <div className="px-5 pb-7 pt-10">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
-                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-[#294b38] text-[#d5e4c9]">
-                  <Leaf size={12} />
-                </span>
-                <span className="text-[10px] font-bold text-[#344a39]">
+              <div className="flex items-center gap-2">
+                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#203e31] text-[#dce8d5]">
+                  <Leaf size={15} />
+                </div>
+                <span className="text-[12px] font-bold tracking-[-0.4px] text-[#243a2e]">
                   mindreliever
                 </span>
               </div>
-              <span className="text-[8px] text-[#8b9588]">Your space</span>
+              <span className="text-[9px] text-[#849084]">Your space</span>
             </div>
 
-            <div className="mt-6">
-              <p className="text-[8px] font-semibold uppercase tracking-[1.4px] text-[#8a9887]">
+            <div className="mt-8">
+              <p className="text-[9px] font-semibold uppercase tracking-[1.7px] text-[#82917f]">
                 YOUR 15-DAY JOURNEY
               </p>
-              <h3 className="mt-2 text-[21px] font-semibold leading-[1.12] tracking-[-0.8px] text-[#263b2d]">
-                A little progress,
+              <h3 className="mt-2 text-[28px] font-medium leading-[1.08] tracking-[-1.3px] text-[#24382d]">
+                A little progress.
                 <br />
-                every day.
+                <span className="font-serif italic text-[#6d896c]">
+                  Every day.
+                </span>
               </h3>
             </div>
 
-            <div className="relative mt-4 h-[174px] overflow-hidden rounded-[16px] bg-[#d9e3d1]">
-              <div className="absolute inset-0 bg-gradient-to-b from-[#e8e8d8] via-[#c5d5bf] to-[#8fa88b]" />
-              <div className="absolute -left-8 bottom-0 h-24 w-64 rotate-[-12deg] rounded-[50%] bg-[#9fb398]" />
-              <div className="absolute -right-12 bottom-[-22px] h-28 w-64 rotate-[10deg] rounded-[50%] bg-[#708e75]" />
-              <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-[#536f5b]/40 to-transparent" />
-              <div className="absolute left-4 top-4 rounded-full border border-white/50 bg-white/35 px-3 py-1.5 text-[8px] font-semibold text-[#405944] backdrop-blur-sm">
+            <div className="relative mt-6 h-[205px] overflow-hidden rounded-[22px]">
+              <img
+                src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=900&q=85"
+                alt="Soft morning light over a peaceful landscape"
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#14291f]/75 via-transparent to-black/10" />
+              <div className="absolute left-4 top-4 rounded-full border border-white/30 bg-white/20 px-3 py-1.5 text-[8px] font-semibold tracking-[1px] text-white backdrop-blur-md">
                 DAY 04 OF 15
               </div>
               <div className="absolute bottom-4 left-4 text-white">
-                <p className="text-[16px] font-semibold tracking-tight">
+                <p className="text-[20px] font-semibold tracking-[-0.5px]">
                   Find your calm
                 </p>
-                <p className="mt-0.5 text-[8px] text-white/85">
-                  A few minutes for you
+                <p className="mt-1 text-[10px] text-white/80">
+                  A few minutes for yourself
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 flex items-center justify-between">
-              <span className="text-[10px] font-semibold text-[#354a38]">
+            <div className="mt-6 flex items-center justify-between">
+              <span className="text-[12px] font-semibold text-[#2b4033]">
                 Explore your tools
               </span>
-              <span className="text-[8px] text-[#8a9588]">View all</span>
+              <span className="text-[9px] text-[#879387]">VIEW ALL</span>
             </div>
 
-            <div className="mt-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-[#e8eee4] p-3">
-                <Wind size={17} className="text-[#547653]" />
-                <p className="mt-3 text-[9px] font-semibold text-[#344a39]">
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <div className="rounded-[17px] bg-[#e6ede2] p-3.5">
+                <Wind size={19} className="text-[#547653]" />
+                <p className="mt-4 text-[11px] font-semibold text-[#344a39]">
                   Breathing
                 </p>
-                <p className="mt-1 text-[7px] text-[#879283]">
+                <p className="mt-1 text-[9px] text-[#879283]">
                   Find your rhythm
                 </p>
               </div>
-              <div className="rounded-xl bg-[#eee9e1] p-3">
-                <Moon size={17} className="text-[#947a59]" />
-                <p className="mt-3 text-[9px] font-semibold text-[#344a39]">
+              <div className="rounded-[17px] bg-[#eee8df] p-3.5">
+                <Moon size={19} className="text-[#947a59]" />
+                <p className="mt-4 text-[11px] font-semibold text-[#344a39]">
                   Relaxation
                 </p>
-                <p className="mt-1 text-[7px] text-[#879283]">
+                <p className="mt-1 text-[9px] text-[#879283]">
                   Slow things down
                 </p>
               </div>
             </div>
 
-            <div className="mt-3 flex items-center gap-2 rounded-xl border border-[#e6e9df] bg-white p-3">
-              <AudioLines size={16} className="text-[#66866a]" />
-              <span className="text-[8px] font-semibold text-[#526452]">
-                Listen to ambient sounds
+            <div className="mt-3 flex items-center gap-3 rounded-[16px] border border-[#e7e8df] bg-white p-3.5">
+              <AudioLines size={18} className="text-[#66866a]" />
+              <span className="text-[10px] font-semibold text-[#526452]">
+                Ambient sounds
               </span>
-              <Play size={12} className="ml-auto text-[#66866a]" />
+              <Play size={13} className="ml-auto text-[#66866a]" />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="absolute -bottom-5 left-0 hidden rounded-xl border border-[#e9e7dc] bg-white px-4 py-3 shadow-xl sm:block">
-        <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e8efe4] text-[#5c805d]">
-            <Check size={15} />
-          </span>
+      <div className="absolute -bottom-7 -left-10 hidden rounded-2xl border border-white/60 bg-white px-5 py-4 shadow-2xl sm:block">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e9f0e5] text-[#527653]">
+            <Check size={18} />
+          </div>
           <div>
-            <p className="text-[10px] font-semibold text-[#334638]">
-              Made for everyday life
+            <p className="text-[11px] font-semibold text-[#263b2d]">
+              Your own pace
             </p>
-            <p className="mt-0.5 text-[9px] text-[#8a958a]">
-              Small steps, at your pace
+            <p className="mt-1 text-[10px] text-[#89938a]">
+              Small steps, every day
             </p>
           </div>
         </div>
@@ -298,81 +300,78 @@ function PhonePreview() {
   );
 }
 
-function StageArtwork({ type }: { type: string }) {
+function SecondaryPhone() {
   return (
-    <div
-      className={`relative h-[190px] overflow-hidden ${
-        type === "stage-one"
-          ? "bg-[#e7e5d5]"
-          : type === "stage-two"
-            ? "bg-[#dce4df]"
-            : "bg-[#e8e0d3]"
-      }`}
-    >
-      {type === "stage-one" && (
-        <>
-          <div className="absolute -bottom-20 -left-10 h-48 w-[130%] rotate-[-8deg] rounded-[50%] bg-[#c2c6a8]" />
-          <div className="absolute -bottom-24 -right-12 h-48 w-[110%] rotate-[9deg] rounded-[50%] bg-[#9eaf91]" />
-          <div className="absolute -bottom-32 left-10 h-48 w-[110%] rotate-[-5deg] rounded-[50%] bg-[#788d76]" />
-          <div className="absolute right-10 top-8 h-14 w-14 rounded-full bg-[#f4e8c9]/80 blur-[1px]" />
-        </>
-      )}
-      {type === "stage-two" && (
-        <>
-          <div className="absolute -bottom-20 left-[-10%] h-56 w-[120%] rotate-[5deg] rounded-[50%] bg-[#aebeb1]" />
-          <div className="absolute -bottom-28 right-[-15%] h-56 w-[110%] rotate-[-10deg] rounded-[50%] bg-[#7f9a8b]" />
-          <div className="absolute bottom-[-140px] left-[15%] h-56 w-[110%] rounded-[50%] bg-[#617d70]" />
-          <div className="absolute left-12 top-8 h-12 w-12 rounded-full bg-[#f2ead5]/80" />
-          <div className="absolute right-10 top-10 h-20 w-20 rounded-full bg-white/20 blur-xl" />
-        </>
-      )}
-      {type === "stage-three" && (
-        <>
-          <div className="absolute -bottom-24 left-[-15%] h-56 w-[130%] rotate-[-8deg] rounded-[50%] bg-[#c5b69d]" />
-          <div className="absolute -bottom-28 right-[-15%] h-56 w-[120%] rotate-[8deg] rounded-[50%] bg-[#9b9d7e]" />
-          <div className="absolute bottom-[-140px] left-[15%] h-56 w-[120%] rounded-[50%] bg-[#657966]" />
-          <div className="absolute bottom-[58px] left-[52%] h-16 w-[3px] bg-[#495d49]" />
-          <div className="absolute bottom-[102px] left-[calc(52%-16px)] h-0 w-0 border-b-[34px] border-l-[17px] border-r-[17px] border-b-[#526c53] border-l-transparent border-r-transparent" />
-          <div className="absolute right-12 top-8 h-10 w-10 rounded-full bg-[#f1e3c6]/80" />
-        </>
-      )}
+    <div className="relative mx-auto w-full max-w-[270px]">
+      <div className="rotate-[-3deg] overflow-hidden rounded-[35px] border-[7px] border-[#1d2a23] bg-[#1d2a23] p-1.5 shadow-[0_35px_70px_rgba(25,42,32,0.2)]">
+        <div className="overflow-hidden rounded-[25px] bg-[#f6f4ed] px-5 pb-7 pt-8">
+          <div className="mx-auto mb-7 h-1.5 w-16 rounded-full bg-[#1d2a23]" />
+          <p className="text-[9px] font-semibold uppercase tracking-[1.6px] text-[#82917f]">
+            TAKE A MOMENT
+          </p>
+          <h3 className="mt-3 text-[27px] font-medium leading-tight tracking-[-1.1px] text-[#263b2d]">
+            Evening
+            <br />
+            <span className="font-serif italic text-[#718b70]">
+              relaxation.
+            </span>
+          </h3>
+          <div className="relative mt-6 flex aspect-square items-center justify-center overflow-hidden rounded-[24px] bg-[#dce5d7]">
+            <div className="absolute inset-0 bg-gradient-to-br from-[#e9e8d8] via-[#bdcdb8] to-[#6f8a74]" />
+            <div className="absolute -bottom-12 -left-8 h-36 w-[130%] rotate-[-12deg] rounded-[50%] bg-[#8fa88b]" />
+            <div className="absolute -bottom-20 -right-8 h-36 w-[130%] rotate-[10deg] rounded-[50%] bg-[#536f59]" />
+            <div className="relative z-10 flex h-16 w-16 items-center justify-center rounded-full border border-white/60 bg-white/25 text-white backdrop-blur-sm">
+              <Play size={22} fill="currentColor" />
+            </div>
+          </div>
+          <p className="mt-5 text-[12px] font-semibold text-[#344a39]">
+            A quieter end to the day
+          </p>
+          <p className="mt-2 text-[10px] leading-5 text-[#879283]">
+            Give yourself a little space to slow down and unwind.
+          </p>
+          <div className="mt-5 rounded-full bg-[#294b38] py-3 text-center text-[10px] font-semibold text-white">
+            Begin relaxation
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
 
 function HomePage() {
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f8f7f0] text-[#26362b]">
+    <main className="min-h-screen overflow-hidden bg-[#f7f6f0] text-[#24352b]">
       {/* Navigation */}
-      <header className="relative z-20 border-b border-[#e9e8df] bg-[#f8f7f0]/95">
-        <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
+      <header className="relative z-30 border-b border-black/[0.06] bg-[#f7f6f0]">
+        <div className="mx-auto flex h-[78px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
           <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#294b38] text-[#d5e4c9]">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#203e31] text-[#e3eadc]">
               <Leaf size={19} />
             </span>
-            <span className="text-[20px] font-semibold tracking-[-0.9px]">
+            <span className="text-[21px] font-semibold tracking-[-1px]">
               mindreliever
             </span>
           </Link>
 
-          <nav className="hidden items-center gap-8 text-[13px] font-medium text-[#68766a] md:flex">
-            <a href="#app" className="transition hover:text-[#294b38]">
+          <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#68766a] md:flex">
+            <a href="#app" className="transition hover:text-[#203e31]">
               The app
             </a>
             <a
               href="#how-it-works"
-              className="transition hover:text-[#294b38]"
+              className="transition hover:text-[#203e31]"
             >
               How it works
             </a>
-            <a href="#faqs" className="transition hover:text-[#294b38]">
+            <a href="#faqs" className="transition hover:text-[#203e31]">
               Questions
             </a>
           </nav>
 
           <a
             href="#download"
-            className="inline-flex items-center gap-2 rounded-full bg-[#294b38] px-5 py-3 text-[13px] font-semibold text-white transition hover:bg-[#3b6148]"
+            className="inline-flex items-center gap-2 rounded-full bg-[#203e31] px-6 py-3.5 text-[12px] font-semibold text-white transition hover:-translate-y-0.5 hover:bg-[#365844]"
           >
             Download
             <ArrowUpRight size={15} />
@@ -381,121 +380,164 @@ function HomePage() {
       </header>
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-[#f0efe5]">
-        <div className="pointer-events-none absolute -right-32 top-0 h-[520px] w-[520px] rounded-full bg-[#dce4d2]/80 blur-[90px]" />
-        <div className="pointer-events-none absolute -left-40 bottom-[-200px] h-[450px] w-[450px] rounded-full bg-[#e7dfce]/70 blur-[100px]" />
+      <section className="relative min-h-[690px] overflow-hidden bg-[#17251f] text-white lg:min-h-[740px]">
+        <img
+          src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=2200&q=90"
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-45"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#14251e]/95 via-[#14251e]/75 to-[#14251e]/35" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#14251e]/70 via-transparent to-[#14251e]/10" />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 pb-20 pt-16 sm:px-8 sm:pb-24 sm:pt-20 lg:grid-cols-[1fr_0.95fr] lg:gap-10 lg:px-10 lg:py-24">
-          <div className="relative z-10 max-w-[580px]">
-            <div className="mb-7 inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[2px] text-[#71846d]">
-              <span className="h-px w-7 bg-[#8da087]" />
+        <div className="relative mx-auto grid min-h-[690px] max-w-[1440px] items-center gap-16 px-5 py-20 sm:px-8 lg:min-h-[740px] lg:grid-cols-[1.05fr_0.95fr] lg:px-14 lg:py-24">
+          <div className="relative z-10 max-w-[650px]">
+            <div className="mb-9 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[2.5px] text-[#d4dfcb]">
+              <span className="h-px w-9 bg-[#b8c9a9]" />
               A little space for yourself
             </div>
 
-            <h1 className="text-[48px] font-medium leading-[1.04] tracking-[-2.8px] text-[#293b2e] sm:text-[62px] lg:text-[70px]">
-              Feel better,
+            <h1 className="max-w-[680px] text-[54px] font-medium leading-[0.99] tracking-[-3.5px] sm:text-[72px] lg:text-[88px]">
+              Make space
               <br />
-              one <span className="font-serif italic text-[#668267]">small</span>
+              for a more
               <br />
-              step at a time.
+              <span className="font-serif font-normal italic text-[#c2d1b4]">
+                balanced you.
+              </span>
             </h1>
 
-            <p className="mt-7 max-w-[440px] text-[15px] leading-7 text-[#69766b] sm:text-[16px] sm:leading-8">
+            <p className="mt-8 max-w-[460px] text-[15px] leading-8 text-white/75 sm:text-[17px]">
               A guided space for everyday wellbeing. Explore practical
               exercises, calming audio and a 15-day journey to help you make
               time for yourself.
             </p>
 
-            <div className="mt-9">
+            <div className="mt-10 flex flex-wrap gap-4">
               <a
                 href="#download"
-                className="inline-flex items-center gap-3 rounded-full bg-[#294b38] px-7 py-4 text-[13px] font-semibold text-white shadow-lg shadow-[#294b38]/10 transition hover:-translate-y-0.5 hover:bg-[#3b6148]"
+                className="group inline-flex items-center gap-3 rounded-full bg-[#dce6d2] px-7 py-4 text-[13px] font-semibold text-[#20372a] transition hover:-translate-y-1 hover:bg-white"
               >
-                Download Mind Reliever
-                <ArrowRight size={16} />
+                Discover Mind Reliever
+                <ArrowRight
+                  size={16}
+                  className="transition group-hover:translate-x-1"
+                />
+              </a>
+              <a
+                href="#app"
+                className="inline-flex items-center gap-2 rounded-full border border-white/35 px-7 py-4 text-[13px] font-medium text-white transition hover:bg-white/10"
+              >
+                Explore the app
               </a>
             </div>
 
-            <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-[11px] text-[#7c897d]">
+            <div className="mt-12 flex flex-wrap gap-x-7 gap-y-3 text-[11px] text-white/65">
               <span className="flex items-center gap-2">
-                <Check size={14} className="text-[#6c8a6c]" />
-                Practical daily tools
+                <Check size={14} className="text-[#c2d1b4]" />
+                Practical everyday tools
               </span>
               <span className="flex items-center gap-2">
-                <Check size={14} className="text-[#6c8a6c]" />
-                Your own pace
+                <Check size={14} className="text-[#c2d1b4]" />
+                A 15-day journey
               </span>
             </div>
           </div>
 
-          <div className="relative py-4 sm:py-8">
-            <PhonePreview />
+          <div className="relative z-10 py-8 lg:py-0">
+            <PhoneScreen />
           </div>
         </div>
+
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-white/15" />
       </section>
 
-      {/* App download strip */}
-      <section id="download" className="scroll-mt-20 border-y border-[#e8e6dc] bg-[#fbfaf5] px-5 py-8 sm:px-8 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+      {/* Introductory strip */}
+      <section className="border-b border-[#e6e5dc] bg-[#f7f6f0] px-5 py-9 sm:px-8 lg:px-14">
+        <div className="mx-auto flex max-w-[1440px] flex-col items-start justify-between gap-5 md:flex-row md:items-center">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[1.7px] text-[#82907e]">
-              Take Mind Reliever with you
+            <p className="text-[10px] font-semibold uppercase tracking-[2px] text-[#83917f]">
+              Everyday wellbeing, made more approachable
             </p>
-            <h2 className="mt-2 text-[22px] font-medium tracking-[-0.7px] text-[#2e4032]">
-              Your space for everyday wellbeing.
-            </h2>
+            <p className="mt-2 text-[21px] font-medium tracking-[-0.8px] text-[#293d30] sm:text-[25px]">
+              Small moments. Helpful practices. Your own pace.
+            </p>
           </div>
-          <StoreButtons />
+          <a
+            href="#how-it-works"
+            className="inline-flex items-center gap-2 text-[12px] font-semibold text-[#526d56] transition hover:gap-3"
+          >
+            Explore the 15-day journey
+            <ArrowRight size={15} />
+          </a>
         </div>
       </section>
 
-      {/* App features */}
-      <section id="app" className="scroll-mt-20 bg-[#fbfaf5] px-5 py-24 sm:px-8 lg:px-10 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="mx-auto max-w-[620px] text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[2px] text-[#71866f]">
-              Inside Mind Reliever
-            </p>
-            <h2 className="mt-5 text-[38px] font-medium leading-[1.12] tracking-[-1.8px] text-[#293b2e] sm:text-[50px]">
-              A collection of tools
-              <br />
-              <span className="font-serif italic text-[#718b70]">
-                for everyday life.
-              </span>
-            </h2>
-            <p className="mx-auto mt-5 max-w-[480px] text-[14px] leading-7 text-[#788277]">
-              Find something that feels right for you, whether you have a few
-              minutes to pause or want to explore something more deeply.
+      {/* Inside the app */}
+      <section
+        id="app"
+        className="scroll-mt-20 bg-[#f7f6f0] px-5 py-24 sm:px-8 lg:px-14 lg:py-32"
+      >
+        <div className="mx-auto max-w-[1440px]">
+          <div className="grid items-end gap-8 lg:grid-cols-[1fr_0.7fr]">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[2.3px] text-[#788b73]">
+                Inside Mind Reliever
+              </p>
+              <h2 className="mt-5 max-w-[720px] text-[43px] font-medium leading-[1.04] tracking-[-2.2px] text-[#293b2e] sm:text-[59px]">
+                A collection of tools
+                <br />
+                <span className="font-serif font-normal italic text-[#718b70]">
+                  for everyday life.
+                </span>
+              </h2>
+            </div>
+            <p className="max-w-[430px] pb-2 text-[14px] leading-7 text-[#788277] lg:justify-self-end">
+              Whether you have a few minutes to pause or want to explore
+              something more deeply, find a practice that feels right for you.
             </p>
           </div>
 
-          <div className="mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {appFeatures.map((feature) => {
+          <div className="mt-16 grid gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-4">
+            {features.map((feature, index) => {
               const Icon = feature.icon;
               return (
                 <article key={feature.number} className="group">
-                  <div
-                    className={`relative flex h-[220px] items-center justify-center overflow-hidden rounded-[18px] ${feature.colour}`}
-                  >
-                    <div className="absolute h-36 w-36 rounded-full border border-current/10" />
-                    <div className="absolute h-24 w-24 rounded-full border border-current/15" />
-                    <div
-                      className={`relative flex h-[68px] w-[68px] items-center justify-center rounded-[22px] bg-white/75 shadow-sm transition duration-300 group-hover:-translate-y-2 ${feature.iconColour}`}
-                    >
-                      <Icon size={29} strokeWidth={1.5} />
+                  <div className="relative flex h-[270px] items-center justify-center overflow-hidden rounded-[3px] bg-[#e8e9df] transition duration-500 group-hover:-translate-y-1">
+                    {index === 0 && (
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#dfe9d8] via-[#c0d0b8] to-[#829b82]" />
+                    )}
+                    {index === 1 && (
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#eee7dc] via-[#d8cbb7] to-[#a68e73]" />
+                    )}
+                    {index === 2 && (
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#e1e9e9] via-[#b6c9c8] to-[#718f91]" />
+                    )}
+                    {index === 3 && (
+                      <div className="absolute inset-0 bg-gradient-to-br from-[#e9e2ed] via-[#c9bdd3] to-[#92809d]" />
+                    )}
+
+                    <div className="absolute inset-0 opacity-30">
+                      <div className="absolute -bottom-20 -left-12 h-48 w-[130%] rotate-[-12deg] rounded-[50%] border border-white/60" />
+                      <div className="absolute -bottom-24 -right-12 h-48 w-[130%] rotate-[10deg] rounded-[50%] border border-white/60" />
+                      <div className="absolute -bottom-28 left-8 h-48 w-[130%] rotate-[-5deg] rounded-[50%] border border-white/60" />
                     </div>
-                    <span className="absolute bottom-4 left-5 text-[10px] font-semibold tracking-[1.5px] text-[#829083]">
+
+                    <div className="relative flex h-[86px] w-[86px] items-center justify-center rounded-full border border-white/60 bg-white/25 text-white shadow-xl backdrop-blur-sm transition duration-500 group-hover:scale-110">
+                      <Icon size={34} strokeWidth={1.25} />
+                    </div>
+
+                    <span className="absolute bottom-5 left-6 text-[9px] font-semibold tracking-[2px] text-white/90">
+                      {feature.detail}
+                    </span>
+                    <span className="absolute bottom-5 right-6 text-[10px] font-medium text-white/75">
                       {feature.number}
                     </span>
-                    <ArrowUpRight
-                      size={17}
-                      className="absolute bottom-4 right-5 text-[#829083] transition group-hover:-translate-y-1 group-hover:translate-x-1"
-                    />
                   </div>
-                  <h3 className="mt-5 text-[17px] font-semibold tracking-[-0.4px] text-[#304234]">
+
+                  <h3 className="mt-6 text-[19px] font-semibold tracking-[-0.6px] text-[#2e4032]">
                     {feature.title}
                   </h3>
-                  <p className="mt-2 text-[12px] leading-6 text-[#7b877b]">
+                  <p className="mt-3 max-w-[300px] text-[12px] leading-6 text-[#7b877b]">
                     {feature.description}
                   </p>
                 </article>
@@ -505,216 +547,178 @@ function HomePage() {
         </div>
       </section>
 
-      {/* Editorial feature section */}
-      <section className="overflow-hidden bg-[#e9eee5] px-5 py-20 sm:px-8 lg:px-10 lg:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2 lg:gap-20">
-          <div className="relative mx-auto w-full max-w-[490px]">
-            <div className="relative overflow-hidden rounded-[24px] bg-[#d3dfcf] p-7 sm:p-10">
-              <div className="absolute inset-0 bg-gradient-to-br from-[#e8eadb] via-[#d0ddca] to-[#91a98e]" />
-              <div className="absolute -bottom-20 -left-16 h-64 w-[130%] rotate-[-10deg] rounded-[50%] bg-[#a9bd9f]" />
-              <div className="absolute -bottom-28 -right-16 h-64 w-[130%] rotate-[10deg] rounded-[50%] bg-[#789477]" />
-              <div className="absolute bottom-[-170px] left-[10%] h-64 w-[120%] rounded-[50%] bg-[#526f59]" />
-              <div className="absolute right-10 top-10 h-20 w-20 rounded-full bg-[#f3ead1]/80" />
-              <div className="relative z-10 flex min-h-[310px] flex-col justify-between">
-                <span className="w-fit rounded-full border border-white/40 bg-white/30 px-4 py-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-[#405b43] backdrop-blur-sm">
-                  Your 15-day journey
-                </span>
-                <div className="max-w-[270px]">
-                  <p className="text-[11px] font-medium uppercase tracking-[1.7px] text-white/80">
-                    One day at a time
-                  </p>
-                  <h3 className="mt-3 font-serif text-[38px] italic leading-[1.05] text-white sm:text-[44px]">
-                    A little more
-                    <br />
-                    room to grow.
-                  </h3>
-                </div>
-              </div>
-            </div>
-            <div className="absolute -bottom-5 -right-3 rounded-xl border border-[#e3e8df] bg-white px-5 py-4 shadow-lg sm:-right-6">
-              <p className="text-[9px] font-semibold uppercase tracking-[1.4px] text-[#839080]">
-                A guided programme
-              </p>
-              <p className="mt-1 text-[19px] font-semibold text-[#334936]">
-                15 days
-              </p>
-            </div>
+      {/* Editorial feature */}
+      <section className="overflow-hidden bg-[#e8ece3] px-5 py-24 sm:px-8 lg:px-14 lg:py-32">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-16 lg:grid-cols-2 lg:gap-24">
+          <div className="relative order-2 lg:order-1">
+            <SecondaryPhone />
           </div>
 
-          <div className="max-w-[500px]">
-            <p className="text-[11px] font-semibold uppercase tracking-[2px] text-[#71866f]">
-              A journey at your pace
+          <div className="order-1 max-w-[550px] lg:order-2">
+            <p className="text-[10px] font-semibold uppercase tracking-[2.3px] text-[#73876f]">
+              A moment that belongs to you
             </p>
-            <h2 className="mt-5 text-[39px] font-medium leading-[1.12] tracking-[-1.7px] text-[#293b2e] sm:text-[50px]">
-              Not about doing
+            <h2 className="mt-6 text-[43px] font-medium leading-[1.04] tracking-[-2px] text-[#293b2e] sm:text-[58px]">
+              Not another thing
               <br />
-              everything.
-              <br />
-              <span className="font-serif italic text-[#718b70]">
-                Just starting.
+              <span className="font-serif font-normal italic text-[#718b70]">
+                on your to-do list.
               </span>
             </h2>
-            <p className="mt-6 text-[14px] leading-7 text-[#69786b]">
-              The 15-day programme gives you a gentle structure to explore
-              different areas of everyday wellbeing. Each stage builds on the
-              last, with practical ideas and activities along the way.
+            <p className="mt-7 text-[14px] leading-8 text-[#6e7c70]">
+              Mind Reliever is designed to make everyday wellbeing feel
+              accessible. No complicated routines. Just guided practices and
+              useful activities you can return to when you want a little time
+              for yourself.
             </p>
+
+            <div className="mt-9 space-y-5">
+              {[
+                "Choose an exercise to suit the moment.",
+                "Listen to guided relaxation and ambient sounds.",
+                "Work through the 15-day programme at your own pace.",
+              ].map((item) => (
+                <div key={item} className="flex items-start gap-3">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#d4dfce] text-[#527653]">
+                    <Check size={13} />
+                  </span>
+                  <p className="text-[13px] leading-6 text-[#526454]">
+                    {item}
+                  </p>
+                </div>
+              ))}
+            </div>
+
             <a
-              href="#how-it-works"
-              className="mt-8 inline-flex items-center gap-2 text-[13px] font-semibold text-[#385d40] transition hover:gap-3"
+              href="#download"
+              className="mt-10 inline-flex items-center gap-3 rounded-full bg-[#203e31] px-7 py-4 text-[12px] font-semibold text-white transition hover:-translate-y-1 hover:bg-[#365844]"
             >
-              Explore the 15-day journey
-              <ArrowRight size={16} />
+              Explore Mind Reliever
+              <ArrowRight size={15} />
             </a>
           </div>
         </div>
       </section>
 
-      {/* 15-day stages */}
-      <section id="how-it-works" className="scroll-mt-20 bg-[#fbfaf5] px-5 py-24 sm:px-8 lg:px-10 lg:py-28">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[2px] text-[#71866f]">
-                How the 15 days work
-              </p>
-              <h2 className="mt-5 text-[38px] font-medium leading-[1.12] tracking-[-1.8px] text-[#293b2e] sm:text-[50px]">
-                Three stages.
-                <br />
-                <span className="font-serif italic text-[#718b70]">
-                  One step at a time.
-                </span>
-              </h2>
-            </div>
-            <p className="max-w-[350px] text-[13px] leading-7 text-[#788277]">
-              A simple structure to help you explore, practise and develop
-              useful habits without rushing the process.
+      {/* 15 day programme */}
+      <section
+        id="how-it-works"
+        className="scroll-mt-20 bg-[#f7f6f0] px-5 py-24 sm:px-8 lg:px-14 lg:py-32"
+      >
+        <div className="mx-auto max-w-[1440px]">
+          <div className="mx-auto max-w-[700px] text-center">
+            <p className="text-[10px] font-semibold uppercase tracking-[2.3px] text-[#788b73]">
+              The 15-day programme
+            </p>
+            <h2 className="mt-5 text-[43px] font-medium leading-[1.05] tracking-[-2px] text-[#293b2e] sm:text-[59px]">
+              A journey, in
+              <br />
+              <span className="font-serif font-normal italic text-[#718b70]">
+                three stages.
+              </span>
+            </h2>
+            <p className="mx-auto mt-6 max-w-[500px] text-[14px] leading-7 text-[#788277]">
+              A structured introduction to everyday wellbeing, divided into
+              three manageable five-day stages.
             </p>
           </div>
 
-          <div className="mt-14 grid gap-6 md:grid-cols-3">
-            {stages.map((stage, index) => (
-              <article key={stage.days} className="group">
-                <div className="overflow-hidden rounded-[18px]">
-                  <StageArtwork type={stage.art} />
-                </div>
-                <div className="mt-5 flex items-center justify-between">
-                  <span className="text-[10px] font-bold tracking-[1.5px] text-[#81907f]">
+          <div className="mt-16 grid gap-6 lg:grid-cols-3">
+            {stages.map((stage) => (
+              <article key={stage.number} className="group">
+                <div className="relative h-[310px] overflow-hidden bg-[#dfe5dc]">
+                  <img
+                    src={stage.image}
+                    alt=""
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#14251e]/65 via-transparent to-black/5" />
+                  <span className="absolute left-6 top-6 rounded-full border border-white/45 bg-white/15 px-4 py-2 text-[9px] font-semibold tracking-[1.8px] text-white backdrop-blur-sm">
                     {stage.days}
                   </span>
-                  <span className="rounded-full bg-[#edf1e8] px-3 py-1.5 text-[9px] font-semibold text-[#6d806a]">
-                    {stage.label}
+                  <span className="absolute bottom-5 right-6 font-serif text-[70px] leading-none text-white/70">
+                    {stage.number}
+                  </span>
+                  <span className="absolute bottom-7 left-6 text-[11px] font-medium tracking-[1px] text-white">
+                    {stage.theme}
                   </span>
                 </div>
-                <h3 className="mt-4 text-[20px] font-semibold tracking-[-0.6px] text-[#2d4031]">
-                  {stage.title}
-                </h3>
-                <p className="mt-2 max-w-[330px] text-[12px] leading-6 text-[#7b877b]">
-                  {stage.description}
-                </p>
+
+                <div className="border-b border-[#dedfd5] pb-7 pt-7">
+                  <h3 className="max-w-[330px] text-[24px] font-medium leading-tight tracking-[-0.8px] text-[#2b3e30]">
+                    {stage.title}
+                  </h3>
+                  <p className="mt-4 max-w-[350px] text-[12px] leading-7 text-[#7b877b]">
+                    {stage.description}
+                  </p>
+                </div>
               </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* A note about the product */}
-      <section className="bg-[#e9e5d9] px-5 py-20 sm:px-8 lg:px-10 lg:py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
-          <div className="relative mx-auto flex h-[250px] w-full max-w-[350px] items-center justify-center overflow-hidden rounded-[20px] bg-[#d2d8c7]">
-            <div className="absolute h-48 w-48 rounded-full border border-white/40" />
-            <div className="absolute h-36 w-36 rounded-full border border-white/50" />
-            <div className="absolute h-24 w-24 rounded-full bg-[#a6b99e]/60" />
-            <div className="relative flex h-16 w-16 items-center justify-center rounded-full bg-[#6f8c70] text-white shadow-lg">
-              <Leaf size={27} strokeWidth={1.5} />
-            </div>
-          </div>
-          <div className="max-w-[590px]">
-            <p className="text-[11px] font-semibold uppercase tracking-[2px] text-[#71866f]">
-              A more considered approach
-            </p>
-            <h2 className="mt-5 text-[36px] font-medium leading-[1.15] tracking-[-1.5px] text-[#293b2e] sm:text-[46px]">
-              Wellbeing doesn't
-              <br />
-              have to be complicated.
-            </h2>
-            <p className="mt-6 text-[14px] leading-7 text-[#6e796d]">
-              Mind Reliever brings together guided practices and practical
-              activities in one place. The idea is simple: make it easier to
-              take a little time for yourself, find something useful and return
-              to it whenever you need.
-            </p>
-            <p className="mt-4 text-[14px] leading-7 text-[#6e796d]">
-              No pressure to do everything. No need to get it perfect. Just
-              useful tools you can explore at your own pace.
-            </p>
-          </div>
-        </div>
-      </section>
+      {/* Closing statement */}
+      <section className="relative overflow-hidden bg-[#203e31] px-5 py-24 text-white sm:px-8 lg:px-14 lg:py-32">
+        <div className="absolute -right-40 -top-52 h-[600px] w-[600px] rounded-full border border-white/[0.08]" />
+        <div className="absolute -right-20 -top-32 h-[450px] w-[450px] rounded-full border border-white/[0.08]" />
+        <div className="absolute -bottom-64 -left-40 h-[550px] w-[550px] rounded-full border border-white/[0.08]" />
 
-      {/* Final download */}
-      <section className="bg-[#fbfaf5] px-5 py-24 sm:px-8 lg:px-10 lg:py-28">
-        <div className="mx-auto max-w-7xl rounded-[24px] bg-[#294b38] px-7 py-16 text-center text-white sm:px-12 sm:py-20">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/10 text-[#d5e4c9]">
-            <Leaf size={22} />
-          </span>
-          <p className="mt-7 text-[10px] font-semibold uppercase tracking-[2px] text-[#c4d5bd]">
-            Your next step starts here
+        <div className="relative mx-auto max-w-[900px] text-center">
+          <p className="text-[10px] font-semibold uppercase tracking-[2.5px] text-[#c2d1b4]">
+            A little time for yourself
           </p>
-          <h2 className="mt-4 text-[37px] font-medium leading-[1.12] tracking-[-1.7px] sm:text-[50px]">
-            Make a little room
+          <h2 className="mt-6 text-[46px] font-medium leading-[1.03] tracking-[-2.5px] sm:text-[66px] lg:text-[76px]">
+            Your next step
             <br />
-            <span className="font-serif italic text-[#d2e3c4]">
-              for yourself.
+            <span className="font-serif font-normal italic text-[#c2d1b4]">
+              starts here.
             </span>
           </h2>
-          <p className="mx-auto mt-5 max-w-[440px] text-[13px] leading-7 text-[#d0ddd0]">
-            Explore Mind Reliever and find practical ways to make time for your
-            everyday wellbeing.
+          <p className="mx-auto mt-7 max-w-[480px] text-[14px] leading-7 text-white/65">
+            Explore practical tools, guided audio and a 15-day journey
+            designed to help you make more space for everyday wellbeing.
           </p>
-          <div className="mt-9 flex justify-center">
-            <StoreButtons />
+          <div className="mt-10 flex justify-center">
+            <StoreButtons light />
           </div>
         </div>
       </section>
 
-      {/* FAQs */}
-      <section id="faqs" className="scroll-mt-20 bg-[#f0efe7] px-5 py-24 sm:px-8 lg:px-10">
-        <div className="mx-auto grid max-w-7xl gap-12 lg:grid-cols-[0.7fr_1.3fr] lg:gap-24">
+      {/* FAQ */}
+      <section
+        id="faqs"
+        className="scroll-mt-20 bg-[#f7f6f0] px-5 py-24 sm:px-8 lg:px-14 lg:py-28"
+      >
+        <div className="mx-auto grid max-w-[1200px] gap-14 lg:grid-cols-[0.7fr_1fr] lg:gap-24">
           <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[2px] text-[#71866f]">
+            <p className="text-[10px] font-semibold uppercase tracking-[2.3px] text-[#788b73]">
               Questions
             </p>
-            <h2 className="mt-5 text-[39px] font-medium leading-[1.12] tracking-[-1.7px] text-[#293b2e] sm:text-[48px]">
+            <h2 className="mt-5 text-[43px] font-medium leading-[1.05] tracking-[-2px] text-[#293b2e] sm:text-[57px]">
               A few things
               <br />
-              you might
-              <br />
-              be wondering.
+              <span className="font-serif font-normal italic text-[#718b70]">
+                worth knowing.
+              </span>
             </h2>
-            <p className="mt-5 max-w-[300px] text-[13px] leading-6 text-[#788277]">
-              If you have another question, we'd be happy to hear from you.
+            <p className="mt-6 max-w-[330px] text-[13px] leading-7 text-[#788277]">
+              Some more information about Mind Reliever and how it works.
             </p>
-            <a
-              href="mailto:hello@mind-reliever.com"
-              className="mt-5 inline-flex items-center gap-2 text-[12px] font-semibold text-[#456b4c]"
-            >
-              Get in touch
-              <ArrowUpRight size={14} />
-            </a>
           </div>
 
-          <div className="divide-y divide-[#dfe2d8] border-t border-[#dfe2d8]">
+          <div className="divide-y divide-[#dedfd5] border-t border-[#dedfd5]">
             {faqs.map((faq) => (
-              <details key={faq.question} className="group py-5">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-left text-[14px] font-semibold text-[#354839] marker:hidden">
+              <details key={faq.question} className="group py-6">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-left text-[14px] font-semibold text-[#344638] marker:hidden">
                   {faq.question}
                   <ChevronDown
                     size={17}
-                    className="shrink-0 text-[#81907f] transition group-open:rotate-180"
+                    className="shrink-0 text-[#81917e] transition duration-300 group-open:rotate-180"
                   />
                 </summary>
-                <p className="max-w-[620px] pt-4 text-[13px] leading-7 text-[#748074]">
+                <p className="max-w-[590px] pt-4 text-[12px] leading-7 text-[#788277]">
                   {faq.answer}
                 </p>
               </details>
@@ -724,56 +728,50 @@ function HomePage() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#e6e5dc] bg-[#fbfaf5] px-5 py-10 sm:px-8 lg:px-10">
-        <div className="mx-auto max-w-7xl">
-          <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
-            <div>
-              <Link to="/" className="flex items-center gap-2.5">
-                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#294b38] text-[#d5e4c9]">
-                  <Leaf size={16} />
-                </span>
-                <span className="text-[18px] font-semibold tracking-[-0.7px] text-[#293b2e]">
-                  mindreliever
-                </span>
-              </Link>
-              <p className="mt-3 max-w-[300px] text-[11px] leading-5 text-[#899286]">
-                A little space to pause, reflect and support your everyday
-                wellbeing.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-x-7 gap-y-3 text-[11px] font-medium text-[#758174]">
-              <a href="#app" className="hover:text-[#315c43]">
+      <footer className="bg-[#17251f] px-5 py-12 text-white sm:px-8 lg:px-14">
+        <div className="mx-auto max-w-[1440px]">
+          <div className="flex flex-col justify-between gap-10 border-b border-white/10 pb-10 md:flex-row md:items-center">
+            <Link to="/" className="flex items-center gap-3">
+              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#dce6d2]">
+                <Leaf size={20} />
+              </span>
+              <span className="text-[22px] font-semibold tracking-[-1px]">
+                mindreliever
+              </span>
+            </Link>
+            <div className="flex flex-wrap gap-x-8 gap-y-4 text-[12px] text-white/60">
+              <a href="#app" className="transition hover:text-white">
                 The app
               </a>
-              <a href="#how-it-works" className="hover:text-[#315c43]">
+              <a
+                href="#how-it-works"
+                className="transition hover:text-white"
+              >
                 How it works
               </a>
-              <a href="#download" className="hover:text-[#315c43]">
+              <a href="#faqs" className="transition hover:text-white">
+                Questions
+              </a>
+              <a
+                href="#download"
+                className="transition hover:text-white"
+              >
                 Download
               </a>
-              <Link to="/contact" className="hover:text-[#315c43]">
-                Contact
-              </Link>
-              <Link to="/privacy" className="hover:text-[#315c43]">
-                Privacy
-              </Link>
-              <Link to="/terms" className="hover:text-[#315c43]">
-                Terms
-              </Link>
-              <Link to="/disclaimer" className="hover:text-[#315c43]">
-                Disclaimer
-              </Link>
             </div>
           </div>
 
-          <div className="mt-9 flex flex-col gap-2 border-t border-[#e9e8df] pt-6 text-[10px] leading-5 text-[#969d91] sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col justify-between gap-5 pt-8 text-[10px] leading-6 text-white/40 sm:flex-row">
             <p>
               © {new Date().getFullYear()} Mind Reliever. All rights reserved.
-            </p>
-            <p>
+              <br />
               Mind Reliever is a trading name of Leadsopedia Limited · Company
-              No. 13145058
+              No. 13145058.
+            </p>
+            <p className="max-w-[440px] sm:text-right">
+              Mind Reliever is intended for general wellbeing and
+              self-reflection. It is not a medical service or a substitute for
+              professional support.
             </p>
           </div>
         </div>
