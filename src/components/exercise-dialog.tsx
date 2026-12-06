@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { KokoroTTS } from "kokoro-js";
 import {
   Check,
@@ -21,7 +21,7 @@ type SpeechState = "idle" | "loading" | "playing" | "paused";
 
 let kokoroPromise: Promise<KokoroTTS> | null = null;
 
-async function getKokoro() {
+async function getKokoro(): Promise<KokoroTTS> {
   if (!kokoroPromise) {
     kokoroPromise = import("kokoro-js")
       .then(({ KokoroTTS }) =>
@@ -60,7 +60,7 @@ export function ExerciseDialog({
   const audioUrlRef = useRef<string | null>(null);
   const requestIdRef = useRef(0);
 
-  function cleanupAudio() {
+  const cleanupAudio = useCallback(() => {
     const player = audioRef.current;
 
     if (player) {
@@ -74,7 +74,7 @@ export function ExerciseDialog({
       URL.revokeObjectURL(audioUrlRef.current);
       audioUrlRef.current = null;
     }
-  }
+  }, []);
 
   function stopSpeaking() {
     requestIdRef.current += 1;
@@ -91,7 +91,7 @@ export function ExerciseDialog({
       requestIdRef.current += 1;
       cleanupAudio();
     };
-  }, [open, exercise?.id]);
+  }, [open, exercise?.id, cleanupAudio]);
 
   if (!exercise) return null;
 
@@ -112,9 +112,13 @@ export function ExerciseDialog({
     ].join(". ");
 
     try {
+      console.info("Mind Reliever: Loading Kokoro voice model.");
+
       const kokoro = await getKokoro();
 
       if (requestId !== requestIdRef.current) return;
+
+      console.info("Mind Reliever: Generating exercise narration.");
 
       const generated = await kokoro.generate(text, {
         voice: "bf_emma",
@@ -141,7 +145,7 @@ export function ExerciseDialog({
         if (requestId === requestIdRef.current) {
           cleanupAudio();
           setSpeechState("idle");
-          toast.error("There was a problem playing the voice audio.");
+          toast.error("The generated audio could not be played.");
         }
       };
 
@@ -149,13 +153,21 @@ export function ExerciseDialog({
 
       if (requestId === requestIdRef.current) {
         setSpeechState("playing");
+        console.info("Mind Reliever: Audio playback started.");
       }
     } catch (error) {
+      console.error("Mind Reliever Kokoro audio error:", error);
+
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
+
       if (requestId === requestIdRef.current) {
         cleanupAudio();
         setSpeechState("idle");
+
         toast.error(
-          "Unable to start the voice audio. Please press Listen and try again.",
+          `Voice audio failed: ${errorMessage.slice(0, 180)}`,
+          { duration: 10000 },
         );
       }
     }
@@ -163,6 +175,7 @@ export function ExerciseDialog({
 
   async function togglePause() {
     const player = audioRef.current;
+
     if (!player) return;
 
     if (speechState === "playing") {
@@ -172,7 +185,8 @@ export function ExerciseDialog({
       try {
         await player.play();
         setSpeechState("playing");
-      } catch {
+      } catch (error) {
+        console.error("Mind Reliever audio resume error:", error);
         toast.error("Unable to resume the voice audio. Please try again.");
       }
     }
@@ -182,12 +196,14 @@ export function ExerciseDialog({
     if (!exercise) return;
 
     stopSpeaking();
+
     completeExercise(
       exercise.id,
       exercise.name,
       exercise.duration,
       kind,
     );
+
     toast.success(`${exercise.name} added to your progress.`);
     onOpenChange(false);
   }
@@ -230,7 +246,7 @@ export function ExerciseDialog({
 
         <p className="mt-1 text-xs text-muted-foreground">
           Listen to the instructions in a natural voice. The first use may
-          take a little longer while the voice model downloads.
+          take longer while the voice model downloads and loads.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -314,3 +330,4 @@ export function ExerciseDialog({
     </Modal>
   );
 }
+
