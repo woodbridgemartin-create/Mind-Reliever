@@ -1,4 +1,5 @@
 
+
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -78,38 +79,71 @@ function ProgrammeCompletePage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 pb-10 text-[#293D2E]">
       {/* COMPLETION CELEBRATION */}
-      <section className="relative isolate overflow-hidden rounded-3xl border border-[#31583B] bg-[#294B32] px-6 py-10 text-center shadow-lg shadow-[#294B32]/10 sm:px-12 sm:py-14">
-        <div className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full bg-[#D8E6CF]/10 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-72 rounded-full bg-[#C58D70]/15 blur-3xl" />
+      <section
+        style={{
+          backgroundColor: "#294B32",
+          color: "#FFFFFF",
+        }}
+        className="relative isolate overflow-hidden rounded-3xl border border-[#31583B] px-6 py-10 text-center shadow-lg shadow-[#294B32]/10 sm:px-12 sm:py-14"
+      >
+        <div
+          className="pointer-events-none absolute -right-20 -top-24 -z-10 size-80 rounded-full blur-3xl"
+          style={{ backgroundColor: "rgba(216, 230, 207, 0.10)" }}
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -left-20 -z-10 size-72 rounded-full blur-3xl"
+          style={{ backgroundColor: "rgba(197, 141, 112, 0.15)" }}
+        />
 
-        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-[#E5EDE1]">
+        <div
+          className="mx-auto flex size-16 items-center justify-center rounded-2xl border border-white/20"
+          style={{ backgroundColor: "rgba(255,255,255,0.10)", color: "#E5EDE1" }}
+        >
           <Check className="size-8" strokeWidth={2.5} />
         </div>
 
-        <div className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-xs font-bold uppercase tracking-[0.13em] text-[#F1F5ED]">
-          <Sparkles className="size-4 text-[#D8E6CF]" />
+        <div
+          className="mx-auto mt-6 inline-flex items-center gap-2 rounded-full border border-white/25 px-4 py-2 text-xs font-bold uppercase tracking-[0.13em]"
+          style={{ backgroundColor: "rgba(255,255,255,0.10)", color: "#F1F5ED" }}
+        >
+          <Sparkles className="size-4" style={{ color: "#D8E6CF" }} />
           15 days complete
         </div>
 
-        <h1 className="mx-auto mt-6 max-w-2xl font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
+        <h1
+          className="mx-auto mt-6 max-w-2xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-5xl"
+          style={{ color: "#FFFFFF" }}
+        >
           You made space for your wellbeing.
         </h1>
 
-        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#E5EDE1] sm:text-base">
+        <p
+          className="mx-auto mt-5 max-w-xl text-sm leading-7 sm:text-base"
+          style={{ color: "#E5EDE1" }}
+        >
           Not because every day was easy, but because you kept returning.
           Your lessons, reflections, and history remain available as you
           choose what comes next.
         </p>
 
-        <div className="mx-auto mt-9 flex max-w-xs items-center justify-center gap-4 rounded-2xl border border-white/20 bg-[#203D29] px-6 py-5">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#D8E6CF] text-[#294B32]">
+        <div
+          className="mx-auto mt-9 flex max-w-xs items-center justify-center gap-4 rounded-2xl border border-white/20 px-6 py-5"
+          style={{ backgroundColor: "#203D29" }}
+        >
+          <div
+            className="flex size-12 shrink-0 items-center justify-center rounded-xl"
+            style={{ backgroundColor: "#D8E6CF", color: "#294B32" }}
+          >
             <CalendarCheck2 className="size-6" />
           </div>
           <div className="text-left">
-            <p className="text-2xl font-bold tracking-tight text-white">
+            <p className="text-2xl font-bold tracking-tight" style={{ color: "#FFFFFF" }}>
               15 / 15
             </p>
-            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.15em] text-[#D8E6CF]">
+            <p
+              className="mt-1 text-[10px] font-bold uppercase tracking-[0.15em]"
+              style={{ color: "#D8E6CF" }}
+            >
               Lessons completed
             </p>
           </div>
@@ -288,4 +322,3 @@ function RoutineLink({
     </Link>
   );
 }
-
