@@ -33,3 +33,6 @@ use the editor.
 - `nextLesson` must return an existing lesson or throw explicitly; this keeps all programme consumers safe when the lesson catalogue is empty.
 - AccountProvider owns the single root auth subscription and private profile reads/writes; wellbeing browser storage stays separate so signing in never imports or overwrites existing device information.
 - Persist a scoring version with every new assessment; unversioned historical results retain their stored values and must not receive current-score interpretations or recommendations.
+- Keep paid lesson education in server-only modules and deliver it through authenticated entitlement checks; public catalogues contain summaries only so hiding buttons is not the access boundary.
+- Use account-scoped caches and optimistic cloud-save timestamps with explicit device imports; conflicts preserve an unsaved local copy instead of overwriting newer account data.
+- Scope interior theme tokens to the app and portal dialogs; preserve the public homepage's global styles.

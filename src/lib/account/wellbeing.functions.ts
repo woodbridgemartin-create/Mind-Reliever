@@ -2,8 +2,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-
-const wellbeingDataSchema = z.record(z.string(), z.unknown());
+import { wellbeingDataSchema } from './wellbeing-schema';
 
 export const readWellbeingData = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
@@ -28,25 +27,20 @@ export const readWellbeingData = createServerFn({ method: 'POST' })
   });
 
 export const saveWellbeingData = createServerFn({ method: 'POST' })
-  .validator(wellbeingDataSchema)
+  .inputValidator(z.object({ data: wellbeingDataSchema, expectedUpdatedAt: z.string().nullable() }))
   .middleware([requireSupabaseAuth])
   .handler(async ({ context, data }) => {
-    const { data: saved, error } = await context.supabase
-      .from('wellbeing_data')
-      .upsert(
-        {
-          user_id: context.userId,
-          data,
-          updated_at: new Date().toISOString(),
-        },
-        { onConflict: 'user_id' },
-      )
+    const updatedAt = new Date().toISOString();
+    const query = data.expectedUpdatedAt === null
+      ? context.supabase.from('wellbeing_data').insert({ user_id: context.userId, data: data.data, updated_at: updatedAt })
+      : context.supabase.from('wellbeing_data').update({ data: data.data, updated_at: updatedAt }).eq('user_id', context.userId).eq('updated_at', data.expectedUpdatedAt);
+    const { data: saved, error } = await query
       .select('data, updated_at')
-      .single();
+      .maybeSingle();
 
-    if (error) {
+    if (error || !saved) {
       console.error('[Wellbeing] Cloud save failed:', error);
-      throw new Error('Your wellbeing data could not be saved. Please retry.');
+      throw new Error(!saved || error?.code === '23505' ? 'Newer account data is available. Reload before making further changes; your unsaved copy is kept on this device.' : 'Your wellbeing data could not be saved. Please retry.');
     }
 
     return {

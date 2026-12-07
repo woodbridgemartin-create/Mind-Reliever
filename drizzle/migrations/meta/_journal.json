@@ -8,6 +8,13 @@
       "when": 1796538870405,
       "tag": "0000_create_private_account_profiles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796630792556,
+      "tag": "0001_add_card_free_membership_trials",
+      "breakpoints": true
     }
   ]
 }

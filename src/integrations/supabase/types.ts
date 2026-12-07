@@ -14,6 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      membership_trials: {
+        Row: {
+          activated_at: string
+          email_hash: string
+          expires_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activated_at?: string
+          email_hash: string
+          expires_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string
+          email_hash?: string
+          expires_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membership_trials_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      memberships: {
+        Row: {
+          access_until: string | null
+          cancel_at_period_end: boolean
+          plan: string
+          provider: string
+          provider_subscription_id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          access_until?: string | null
+          cancel_at_period_end?: boolean
+          plan: string
+          provider: string
+          provider_subscription_id: string
+          status: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_until?: string | null
+          cancel_at_period_end?: boolean
+          plan?: string
+          provider?: string
+          provider_subscription_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memberships_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -35,6 +107,30 @@ export type Database = {
           preferences?: NonNullable<Json>
         }
         Relationships: []
+      }
+      trial_activation_requests: {
+        Row: {
+          last_requested_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_requested_at?: string
+          user_id: string
+        }
+        Update: {
+          last_requested_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trial_activation_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       wellbeing_data: {
         Row: {
@@ -60,7 +156,25 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      activate_membership_trial: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          activated_at: string
+          email_hash: string
+          expires_at: string
+          user_id: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "membership_trials"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
+      has_membership_access: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never
