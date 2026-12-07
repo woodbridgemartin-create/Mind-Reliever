@@ -483,24 +483,22 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  // Each submission is stored as a separate check-in.
   const saveCheckIn = useCallback(
     (mood: Mood, stress: number, reflection: string) => {
       setState((current) => {
         const now = new Date();
         const today = localDateKey(now);
-        const existing = current.checkIns.find(
-          (item) => localDateKey(item.createdAt) === today
-        );
-        const id = existing?.id ?? makeId("check-in");
 
         const checkIn: CheckIn = {
-          id,
+          id: makeId("check-in"),
           createdAt: now.toISOString(),
           mood,
           stress,
           reflection,
         };
 
+        // Keep one activity per calendar day for the weekly activity chart.
         const activity: Activity = {
           id: `check-in-${today}`,
           kind: "check-in",
@@ -511,10 +509,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
 
         return {
           ...current,
-          checkIns: [
-            checkIn,
-            ...current.checkIns.filter((item) => item.id !== id),
-          ],
+          checkIns: [checkIn, ...current.checkIns],
           activities: [
             activity,
             ...current.activities.filter((item) => item.id !== activity.id),
@@ -718,4 +713,5 @@ export function getStoredStateForExport() {
     JSON.stringify(defaultState, null, 2)
   );
 }
+
 
