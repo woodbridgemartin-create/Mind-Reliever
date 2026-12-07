@@ -9,7 +9,6 @@ import {
   ArrowLeft,
   ArrowRight,
   Check,
-  CheckCircle2,
   Clock3,
   Lightbulb,
   LockKeyhole,
@@ -20,20 +19,29 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card } from "@/components/ui";
 import { getLesson } from "@/data/programme";
+import { readLesson } from "@/lib/programme/lesson.functions";
 import { isDayUnlocked, recommendedAreas } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
 export const Route = createFileRoute("/programme/$day")({
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
     const day = Number(params.day);
-    if (!Number.isInteger(day) || !getLesson(day)) throw notFound();
-    return { day };
+
+    if (!Number.isInteger(day) || !getLesson(day)) {
+      throw notFound();
+    }
+
+    const lesson = await readLesson({ data: day });
+
+    return { day, lesson };
   },
+
   head: ({ loaderData }) => {
-    const lesson = loaderData ? getLesson(loaderData.day) : undefined;
+    const lesson = loaderData?.lesson;
     const title = lesson
-      ? `Day ${lesson.day}: ${lesson.title} · Mind Reliever`
+      ? `Day ${loaderData.day}: ${lesson.title} · Mind Reliever`
       : "Guided lesson · Mind Reliever";
+
     const description =
       lesson?.subtitle ?? "A guided Mind Reliever wellbeing lesson.";
 
@@ -48,29 +56,34 @@ export const Route = createFileRoute("/programme/$day")({
       ],
     };
   },
+
   component: LessonPage,
 });
 
 function LessonPage() {
-  const { day } = Route.useLoaderData();
-  const lesson = getLesson(day)!;
+  const { day, lesson } = Route.useLoaderData();
+
   const { state, hydrated, completeDay, saveReflection } = useWellbeing();
   const navigate = useNavigate();
 
-  const [reflection, setReflection] = useState(state.reflections[day] ?? "");
+  const [reflection, setReflection] = useState(
+    state.reflections[day] ?? ""
+  );
 
   const unlocked = isDayUnlocked(day, state.completedDays);
   const isComplete = state.completedDays.includes(day);
 
   const recommended = state.assessments[0]
     ? recommendedAreas(state.assessments[0].areas).some(
-        (item) => item.lesson === day,
+        (item) => item.lesson === day
       )
     : false;
 
   useEffect(() => {
-    if (hydrated) setReflection(state.reflections[day] ?? "");
-  }, [hydrated, day]);
+    if (hydrated) {
+      setReflection(state.reflections[day] ?? "");
+    }
+  }, [hydrated, day, state.reflections]);
 
   if (!unlocked) {
     return (
@@ -100,12 +113,16 @@ function LessonPage() {
 
   function handleComplete() {
     completeDay(day, reflection.trim());
+
     toast.success(
       isComplete
         ? "Your reflection has been updated."
-        : `Day ${day} complete. Day ${Math.min(day + 1, 15)} is now ready.`,
+        : `Day ${day} complete. Day ${Math.min(day + 1, 15)} is now ready.`
     );
-    void navigate({ to: day === 15 ? "/programme/complete" : "/programme" });
+
+    void navigate({
+      to: day === 15 ? "/programme/complete" : "/programme",
+    });
   }
 
   return (
@@ -208,6 +225,7 @@ function LessonPage() {
               <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#527B50] shadow-sm">
                 {index + 1}
               </span>
+
               <span>{instruction}</span>
             </li>
           ))}
@@ -225,6 +243,7 @@ function LessonPage() {
             <h2 className="font-display text-xl font-semibold text-[#294B32] sm:text-2xl">
               Your private reflection
             </h2>
+
             <p className="mt-1 text-xs text-[#788378]">
               Take a moment to reflect on what you've learned.
             </p>
@@ -277,6 +296,7 @@ function LessonPage() {
           <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A66F52]">
             Remember this
           </p>
+
           <p className="mt-2 text-sm leading-7 text-[#795A49]">
             <span className="font-bold">Keep this with you:</span>{" "}
             {lesson.takeaway}
