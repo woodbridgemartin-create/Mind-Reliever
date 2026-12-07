@@ -644,3 +644,10 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Prevent the dark global background showing behind the app */
+html:has(.mind-reliever-app),
+body:has(.mind-reliever-app) {
+  background: #F5F3EA !important;
+  color: #263329;
+}
