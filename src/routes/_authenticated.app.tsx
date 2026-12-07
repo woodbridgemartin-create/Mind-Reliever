@@ -71,6 +71,7 @@ function HomePage() {
 
   const streak = activityStreak(state.activities);
 
+  // Daily Welcome speech
   const speakWelcome = useCallback(() => {
     if (
       typeof window === "undefined" ||
@@ -85,6 +86,7 @@ function HomePage() {
     const name = state.profile.name?.trim() || "there";
     const storageId = account.user?.id || "guest";
     const today = new Date();
+
     const dateKey = [
       today.getFullYear(),
       String(today.getMonth() + 1).padStart(2, "0"),
@@ -95,24 +97,43 @@ function HomePage() {
 
     const voices = window.speechSynthesis.getVoices();
 
+    // Recognise common female voice names across devices.
     const femaleVoiceHints =
-      /female|woman|samantha|victoria|karen|serena|zira|aria|jenny|susan|moira|tessa|ava|allison|emma|libby|sonia|natasha/i;
+      /\b(female|woman|samantha|victoria|karen|serena|zira|aria|jenny|susan|moira|tessa|ava|allison|emma|libby|sonia|natasha|hazel|heather|catherine|kate|amelia|olivia|sarah|sophie|lucy|amy|linda|michelle|joanna|kendra|kimberly|ivy|mary|rebecca|alice|fiona|grace|maisie|june|monica|tina|eva|ellen|cortana)\b/i;
+
+    // Avoid voices commonly identified as male.
+    const maleVoiceHints =
+      /\b(male|man|david|daniel|james|george|oliver|thomas|arthur|brian|guy|eric|andrew|richard|william|fred|aaron|christopher|matthew|mark|paul|peter|tom|graham|stephen|jack|john|alexander|lee|ryan|rishi|steve|michael|jason|robert)\b/i;
 
     const englishVoices = voices.filter((voice) =>
       voice.lang.toLowerCase().startsWith("en")
     );
 
-    const preferredVoices = englishVoices.length
+    const availableVoices = englishVoices.length
       ? englishVoices
       : voices;
 
-    const selectedVoice = [...preferredVoices].sort((a, b) => {
+    const femaleVoices = availableVoices.filter((voice) => {
+      return (
+        femaleVoiceHints.test(voice.name) &&
+        !maleVoiceHints.test(voice.name)
+      );
+    });
+
+    // Female identification takes priority over accent.
+    const selectedVoice = [...femaleVoices].sort((a, b) => {
       const score = (voice: SpeechSynthesisVoice) => {
         let result = 0;
+        const lang = voice.lang.toLowerCase();
+        const voiceName = voice.name.toLowerCase();
 
-        if (femaleVoiceHints.test(voice.name)) result += 10;
-        if (voice.lang.toLowerCase() === "en-gb") result += 5;
-        if (voice.lang.toLowerCase().startsWith("en")) result += 2;
+        if (femaleVoiceHints.test(voiceName)) result += 100;
+        if (lang === "en-gb") result += 20;
+        if (lang.startsWith("en")) result += 10;
+
+        if (/natural|online|enhanced|premium/.test(voiceName)) {
+          result += 5;
+        }
 
         return result;
       };
@@ -128,11 +149,22 @@ function HomePage() {
       utterance.voice = selectedVoice;
       utterance.lang = selectedVoice.lang;
     } else {
-      utterance.lang = "en-GB";
+      // No identifiable female voice was found.
+      // Use the browser default, but tell the user.
+      const defaultEnglishVoice = availableVoices.find(
+        (voice) => voice.lang.toLowerCase() === "en-gb"
+      );
+
+      if (defaultEnglishVoice) {
+        utterance.voice = defaultEnglishVoice;
+        utterance.lang = defaultEnglishVoice.lang;
+      } else {
+        utterance.lang = "en-GB";
+      }
     }
 
-    utterance.rate = 0.92;
-    utterance.pitch = 1.05;
+    utterance.rate = 0.90;
+    utterance.pitch = selectedVoice ? 1.08 : 1.16;
     utterance.volume = 1;
 
     utterance.onstart = () => {
@@ -143,13 +175,17 @@ function HomePage() {
       }
 
       setWelcomeMessage(
-        "Your daily moment of calm is playing."
+        selectedVoice
+          ? "Your female voice welcome is playing."
+          : "Your browser has not identified a female voice. Its default voice is being used."
       );
     };
 
     utterance.onend = () => {
       setWelcomeMessage(
-        "Your daily welcome is complete. Take today at your own pace."
+        selectedVoice
+          ? "Your daily welcome is complete. Take today at your own pace."
+          : "Your welcome is complete. You may be able to select a female voice in your device settings."
       );
     };
 
@@ -163,9 +199,7 @@ function HomePage() {
       window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utterance);
 
-      setWelcomeMessage(
-        "Your daily welcome is ready."
-      );
+      setWelcomeMessage("Your daily welcome is ready.");
     } catch {
       setWelcomeMessage(
         "Audio could not start automatically. Press Replay welcome to try again."
@@ -173,11 +207,13 @@ function HomePage() {
     }
   }, [state.profile.name, account.user?.id]);
 
+  // Play once per day when the dashboard opens.
   useEffect(() => {
     if (account.loading) return;
     if (!state.preferences.dailyWelcome) return;
 
     const today = new Date();
+
     const dateKey = [
       today.getFullYear(),
       String(today.getMonth() + 1).padStart(2, "0"),
@@ -725,7 +761,9 @@ function StatCard({
   return (
     <div className="group rounded-[20px] border border-[#E1E5D9] bg-[#FFFDF7] p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#B7CBAE] hover:shadow-md sm:p-5">
       <div className="flex items-center justify-between gap-2">
-        <div className={`flex size-10 items-center justify-center rounded-xl ${accents[accent]}`}>
+        <div
+          className={`flex size-10 items-center justify-center rounded-xl ${accents[accent]}`}
+        >
           {icon}
         </div>
         <ArrowUpRight className="size-4 text-[#B0B6A9] transition-colors group-hover:text-[#58764F]" />
@@ -740,4 +778,5 @@ function StatCard({
     </div>
   );
 }
+
 
