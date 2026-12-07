@@ -31,9 +31,32 @@ export const Route = createFileRoute("/programme/$day")({
       throw notFound();
     }
 
-    const lesson = await readLesson({ data: day });
+    try {
+      const lesson = await readLesson({ data: day });
 
-    return { day, lesson };
+      return {
+        day,
+        lesson,
+        accessRequired: false,
+      };
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : String(error);
+
+      if (
+        message.toLowerCase().includes(
+          "an active trial or membership is required"
+        )
+      ) {
+        return {
+          day,
+          lesson: null,
+          accessRequired: true,
+        };
+      }
+
+      throw error;
+    }
   },
 
   head: ({ loaderData }) => {
@@ -61,7 +84,7 @@ export const Route = createFileRoute("/programme/$day")({
 });
 
 function LessonPage() {
-  const { day, lesson } = Route.useLoaderData();
+  const { day, lesson, accessRequired } = Route.useLoaderData();
 
   const { state, hydrated, completeDay, saveReflection } = useWellbeing();
   const navigate = useNavigate();
@@ -84,6 +107,74 @@ function LessonPage() {
       setReflection(state.reflections[day] ?? "");
     }
   }, [hydrated, day, state.reflections]);
+
+  // MEMBERSHIP OR FREE TRIAL REQUIRED
+  if (accessRequired) {
+    return (
+      <div className="mx-auto max-w-xl py-12">
+        <Card className="rounded-3xl border border-[#D5E2D1] bg-[#FAF9F4] p-7 text-center shadow-sm sm:p-9">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-[#E5EDE1] text-[#527B50]">
+            <LockKeyhole className="size-7" />
+          </div>
+
+          <p className="mt-6 text-xs font-bold uppercase tracking-[0.18em] text-[#66805F]">
+            Your wellbeing journey
+          </p>
+
+          <h1 className="mt-3 font-display text-3xl font-semibold text-[#294B32] sm:text-4xl">
+            Your three-day free trial starts here
+          </h1>
+
+          <p className="mt-4 text-sm leading-7 text-[#69766A]">
+            Before you can begin your guided programme, you'll need
+            to activate your free three-day trial.
+          </p>
+
+          <div className="mt-6 rounded-2xl border border-[#DDE5D8] bg-white/80 p-5 text-left">
+            <div className="flex items-start gap-3">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-[#527B50]">
+                <Sparkles className="size-4" />
+              </div>
+
+              <div>
+                <h2 className="text-sm font-semibold text-[#294B32]">
+                  Three days of programme access
+                </h2>
+                <p className="mt-1 text-xs leading-6 text-[#788378]">
+                  Activate your eligible free trial to unlock the
+                  guided lessons. No payment details are required
+                  to start your trial.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <Button
+            asChild
+            size="lg"
+            className="mt-7 w-full bg-[#294B32] text-white hover:bg-[#365D3F]"
+          >
+            <Link to="/subscription">
+              Activate my free trial
+              <ArrowRight />
+            </Link>
+          </Button>
+
+          <Link
+            to="/programme"
+            className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#66805F] hover:text-[#294B32]"
+          >
+            <ArrowLeft className="size-4" />
+            Back to my programme
+          </Link>
+        </Card>
+      </div>
+    );
+  }
+
+  if (!lesson) {
+    return null;
+  }
 
   if (!unlocked) {
     return (
