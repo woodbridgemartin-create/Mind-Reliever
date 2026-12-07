@@ -318,8 +318,10 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         } else {
           // First cloud backup: create the row using a null expected timestamp.
           const saved = await writeCloud({
-            data: toCloudData(stateRef.current),
-            expectedUpdatedAt: null,
+            data: {
+              data: toCloudData(stateRef.current),
+              expectedUpdatedAt: null,
+            },
           });
 
           if (!active || cloudIdentityRef.current !== userId) return;
@@ -388,8 +390,10 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
             if (cloudIdentityRef.current !== userId) return;
 
             const saved = await writeCloud({
-              data: toCloudData(state),
-              expectedUpdatedAt: cloudUpdatedAtRef.current,
+              data: {
+                data: toCloudData(state),
+                expectedUpdatedAt: cloudUpdatedAtRef.current,
+              },
             });
 
             // Never update another account's timestamp.
