@@ -18,11 +18,15 @@ import {
   type ProgrammeAttempt,
 } from "@/lib/wellbeing";
 import { useAccount } from "@/state/account";
-import { readWellbeingData, saveWellbeingData } from "@/lib/account/wellbeing.functions";
+import {
+  readWellbeingData,
+  saveWellbeingData,
+} from "@/lib/account/wellbeing.functions";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 
 export type Mood = "low" | "tender" | "steady" | "good" | "bright";
+
 export type CheckIn = {
   id: string;
   createdAt: string;
@@ -30,6 +34,7 @@ export type CheckIn = {
   stress: number;
   reflection: string;
 };
+
 export type AssessmentResult = {
   id: string;
   completedAt: string;
@@ -38,12 +43,14 @@ export type AssessmentResult = {
   areas: Record<WellbeingArea, number>;
   scoringVersion?: "wellbeing-v2";
 };
+
 export type Preferences = {
   notifications: boolean;
   reminderTime: string;
   weeklySummary: boolean;
   gentleMotion: boolean;
 };
+
 export type Profile = { id: string; name: string; email: string };
 
 type WellbeingState = {
@@ -61,6 +68,7 @@ type WellbeingState = {
 };
 
 type CloudWellbeingData = Omit<WellbeingState, "profile" | "preferences">;
+
 type NewActivity = {
   kind: ActivityKind;
   title: string;
@@ -74,9 +82,16 @@ type WellbeingContextValue = {
   completeDay: (day: number, reflection: string) => void;
   saveReflection: (day: number, reflection: string) => void;
   saveCheckIn: (mood: Mood, stress: number, reflection: string) => void;
-  saveAssessment: (result: Omit<AssessmentResult, "id" | "completedAt">) => void;
+  saveAssessment: (
+    result: Omit<AssessmentResult, "id" | "completedAt">
+  ) => void;
   recordActivity: (activity: NewActivity) => void;
-  completeExercise: (id: string, title: string, minutes: number, kind?: ActivityKind) => void;
+  completeExercise: (
+    id: string,
+    title: string,
+    minutes: number,
+    kind?: ActivityKind
+  ) => void;
   updateProfile: (profile: Pick<Profile, "name" | "email">) => Promise<void>;
   updatePreferences: (preferences: Partial<Preferences>) => void;
   restartProgramme: () => void;
@@ -129,7 +144,7 @@ function isStoredState(value: unknown): value is WellbeingState {
       Array.isArray(candidate.assessments) &&
       Array.isArray(candidate.activities) &&
       candidate.reflections &&
-      candidate.preferences,
+      candidate.preferences
   );
 }
 
@@ -148,7 +163,7 @@ function isCloudWellbeingData(value: unknown): value is CloudWellbeingData {
       typeof candidate.reflections === "object" &&
       Array.isArray(candidate.programmeHistory) &&
       typeof candidate.currentAttemptId === "string" &&
-      typeof candidate.programmeStartedAt === "string",
+      typeof candidate.programmeStartedAt === "string"
   );
 }
 
@@ -189,6 +204,12 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
   const ownerRef = useRef<string | null>(null);
   const cloudIdentityRef = useRef<string | null>(null);
 
+  // The timestamp returned by the last successful cloud read or save.
+  const cloudUpdatedAtRef = useRef<string | null>(null);
+
+  // Serialises cloud saves to prevent overlapping timestamp updates.
+  const cloudSaveQueueRef = useRef<Promise<void>>(Promise.resolve());
+
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
@@ -226,10 +247,12 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
     const userId = account.user?.id ?? null;
 
     setCloudReady(false);
+    cloudUpdatedAtRef.current = null;
 
     const synchronise = async () => {
       if (!userId) {
         cloudIdentityRef.current = null;
+        cloudUpdatedAtRef.current = null;
 
         // Do not expose another signed-in user's local cache to a guest session.
         if (ownerRef.current && ownerRef.current !== "guest") {
@@ -280,6 +303,9 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
             throw new Error("The saved wellbeing data has an unexpected format.");
           }
 
+          // Remember the timestamp for the next conditional cloud save.
+          cloudUpdatedAtRef.current = remote.updatedAt;
+
           const next: WellbeingState = {
             ...defaultState,
             ...remote.data,
@@ -290,10 +316,15 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
           setState(next);
           stateRef.current = next;
         } else {
-          // First cloud backup: upload the existing local data, not an empty state.
-          await writeCloud({
+          // First cloud backup: create the row using a null expected timestamp.
+          const saved = await writeCloud({
             data: toCloudData(stateRef.current),
+            expectedUpdatedAt: null,
           });
+
+          if (!active || cloudIdentityRef.current !== userId) return;
+
+          cloudUpdatedAtRef.current = saved.updatedAt;
         }
 
         if (active && cloudIdentityRef.current === userId) {
@@ -306,7 +337,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
           toast.error(
             error instanceof Error
               ? error.message
-              : "Your wellbeing data could not be synchronised. Please retry.",
+              : "Your wellbeing data could not be synchronised. Please retry."
           );
           setCloudReady(false);
         }
@@ -340,7 +371,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(
           accountStorageKey(userId),
-          JSON.stringify(state),
+          JSON.stringify(state)
         );
       } catch {
         // Cloud backup remains available if local storage is unavailable.
@@ -349,12 +380,33 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
       const timeout = window.setTimeout(() => {
         if (cloudIdentityRef.current !== userId) return;
 
-        void writeCloud({ data: toCloudData(state) }).catch((error: unknown) => {
+        const job = cloudSaveQueueRef.current
+          .catch(() => {
+            // Allow the next save to proceed after a previous failure.
+          })
+          .then(async () => {
+            if (cloudIdentityRef.current !== userId) return;
+
+            const saved = await writeCloud({
+              data: toCloudData(state),
+              expectedUpdatedAt: cloudUpdatedAtRef.current,
+            });
+
+            // Never update another account's timestamp.
+            if (cloudIdentityRef.current === userId) {
+              cloudUpdatedAtRef.current = saved.updatedAt;
+            }
+          });
+
+        cloudSaveQueueRef.current = job;
+
+        void job.catch((error: unknown) => {
           console.error("[Wellbeing] Cloud save failed:", error);
+
           toast.error(
             error instanceof Error
               ? error.message
-              : "Your wellbeing changes could not be backed up. Please retry.",
+              : "Your wellbeing changes could not be backed up. Please retry."
           );
         });
       }, 700);
@@ -367,7 +419,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
       try {
         window.localStorage.setItem(
           `${STORAGE_KEY}.guest`,
-          JSON.stringify(state),
+          JSON.stringify(state)
         );
         window.localStorage.setItem(OWNER_KEY, "guest");
         ownerRef.current = "guest";
@@ -416,7 +468,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         (item) =>
           item.id === id ||
           (current.currentAttemptId === "attempt-1" &&
-            item.id === `lesson-${day}`),
+            item.id === `lesson-${day}`)
       );
 
       return {
@@ -446,7 +498,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         const now = new Date();
         const today = localDateKey(now);
         const existing = current.checkIns.find(
-          (item) => localDateKey(item.createdAt) === today,
+          (item) => localDateKey(item.createdAt) === today
         );
         const id = existing?.id ?? makeId("check-in");
 
@@ -479,7 +531,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         };
       });
     },
-    [],
+    []
   );
 
   const saveAssessment = useCallback(
@@ -507,7 +559,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         };
       });
     },
-    [],
+    []
   );
 
   const completeExercise = useCallback(
@@ -515,7 +567,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
       id: string,
       title: string,
       minutes: number,
-      kind: ActivityKind = "exercise",
+      kind: ActivityKind = "exercise"
     ) => {
       setState((current) => {
         const activityId = makeId(kind);
@@ -536,7 +588,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         };
       });
     },
-    [],
+    []
   );
 
   const updateProfile = useCallback(
@@ -555,7 +607,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         profile: { ...current.profile, ...profile },
       }));
     },
-    [account],
+    [account]
   );
 
   const updatePreferences = useCallback(
@@ -563,7 +615,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
       if (account.user) {
         if (!account.profile) {
           toast.error(
-            "Your account profile must load before changing preferences.",
+            "Your account profile must load before changing preferences."
           );
           return;
         }
@@ -574,8 +626,8 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
             toast.error(
               error instanceof Error
                 ? error.message
-                : "Preferences could not be saved.",
-            ),
+                : "Preferences could not be saved."
+            )
           );
         return;
       }
@@ -585,7 +637,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         preferences: { ...current.preferences, ...preferences },
       }));
     },
-    [account],
+    [account]
   );
 
   const restartProgramme = useCallback(() => {
@@ -595,7 +647,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         current.currentAttemptId,
         current.completedDays,
         current.programmeStartedAt,
-        current.programmeHistory,
+        current.programmeHistory
       ),
     }));
   }, []);
@@ -648,7 +700,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
       updatePreferences,
       restartProgramme,
       clearData,
-    ],
+    ]
   );
 
   return (
