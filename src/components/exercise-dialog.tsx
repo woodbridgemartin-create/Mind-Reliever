@@ -1,4 +1,5 @@
 
+
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -34,7 +35,10 @@ export function ExerciseDialog({
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const stopSpeaking = useCallback(() => {
-    window.speechSynthesis.cancel();
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
     utteranceRef.current = null;
     setSpeechState("idle");
   }, []);
@@ -43,7 +47,10 @@ export function ExerciseDialog({
     stopSpeaking();
 
     return () => {
-      window.speechSynthesis.cancel();
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
       utteranceRef.current = null;
     };
   }, [open, exercise?.id, stopSpeaking]);
@@ -133,38 +140,42 @@ export function ExerciseDialog({
       description={exercise.description}
     >
       <div className="flex flex-wrap gap-2">
-        <Badge>
+        <Badge className="border border-[#DEDCCF] bg-[#F5F3EA] text-[#45694C]">
           <Clock3 className="size-3.5" />
           {exercise.duration} minutes
         </Badge>
 
-        <Badge className="bg-sand text-sand-foreground">
+        <Badge className="border border-[#E6D9C9] bg-[#F2E8DB] text-[#76533F]">
           {exercise.category}
         </Badge>
 
         {completed && (
-          <Badge className="bg-primary-soft text-primary">
+          <Badge className="border border-[#D5E2D1] bg-[#E5EDE1] text-[#294B32]">
             <Check className="size-3.5" />
             Practised before
           </Badge>
         )}
       </div>
 
-      <div className="mt-5 rounded-xl border border-border bg-card p-4">
+      <div className="mt-5 rounded-xl border border-[#DEDCCF] bg-[#FFFDF7] p-4">
         <div className="flex items-center gap-2">
-          <Volume2 className="size-4 text-primary" />
-          <h3 className="text-sm font-semibold">
+          <Volume2 className="size-4 text-[#45694C]" />
+          <h3 className="text-sm font-semibold text-[#263329]">
             Listen to this practice
           </h3>
         </div>
 
-        <p className="mt-1 text-xs text-muted-foreground">
+        <p className="mt-1 text-xs leading-5 text-[#68766A]">
           Listen to the instructions read aloud by your device.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
           {speechState === "idle" && (
-            <Button onClick={startSpeaking} size="sm">
+            <Button
+              onClick={startSpeaking}
+              size="sm"
+              className="bg-[#294B32] text-white hover:bg-[#45694C]"
+            >
               <Play className="size-4" />
               Listen
             </Button>
@@ -175,7 +186,7 @@ export function ExerciseDialog({
               <Button
                 onClick={togglePause}
                 size="sm"
-                variant="secondary"
+                className="bg-[#E5EDE1] text-[#294B32] hover:bg-[#DCE7D6]"
               >
                 {speechState === "paused" ? (
                   <Play className="size-4" />
@@ -189,6 +200,7 @@ export function ExerciseDialog({
                 onClick={stopSpeaking}
                 size="sm"
                 variant="outline"
+                className="border-[#DEDCCF] bg-white text-[#45694C] hover:bg-[#F5F3EA]"
               >
                 <Square className="size-3.5" />
                 Stop
@@ -198,10 +210,10 @@ export function ExerciseDialog({
         </div>
       </div>
 
-      <div className="mt-6 rounded-xl bg-secondary/50 p-5">
+      <div className="mt-6 rounded-xl border border-[#DCE5D8] bg-[#F0F3EB] p-5">
         <div className="flex items-center gap-2">
-          <ListChecks className="size-4 text-primary" />
-          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-primary">
+          <ListChecks className="size-4 text-[#294B32]" />
+          <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#294B32]">
             Your practice
           </h3>
         </div>
@@ -209,25 +221,25 @@ export function ExerciseDialog({
         <ol className="mt-4 space-y-4">
           {exercise.instructions.map((instruction, index) => (
             <li
-              key={instruction}
-              className="flex gap-3 text-sm leading-6"
+              key={`${index}-${instruction}`}
+              className="flex gap-3 text-sm leading-6 text-[#344238]"
             >
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-card text-[10px] font-bold text-primary">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[#D5E2D1] bg-white text-[10px] font-bold text-[#294B32]">
                 {index + 1}
               </span>
-              {instruction}
+              <span>{instruction}</span>
             </li>
           ))}
         </ol>
       </div>
 
-      <p className="mt-4 text-[10px] leading-5 text-muted-foreground">
+      <p className="mt-4 text-[10px] leading-5 text-[#68766A]">
         Take your time. You can pause or stop whenever you need; there is no
         perfect way to complete a practice.
       </p>
 
       <Button
-        className="mt-6 w-full"
+        className="mt-6 w-full bg-[#294B32] text-white hover:bg-[#45694C]"
         size="lg"
         onClick={complete}
       >
@@ -237,5 +249,4 @@ export function ExerciseDialog({
     </Modal>
   );
 }
-
 
