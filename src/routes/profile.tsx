@@ -374,6 +374,15 @@ function ProfilePage() {
               updatePreferences({ gentleMotion: checked })
             }
           />
+
+          <SettingToggle
+            title="Daily Welcome"
+            description="Hear a warm, spoken greeting when you first open Mind Reliever each day. You can switch this off whenever you like."
+            checked={state.preferences.dailyWelcome}
+            onChange={(checked) =>
+              updatePreferences({ dailyWelcome: checked })
+            }
+          />
         </div>
       </Card>
 
@@ -746,4 +755,5 @@ function SettingsDetail({
     </details>
   );
 }
+
 
