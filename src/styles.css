@@ -43,20 +43,24 @@
   --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Newsreader", Georgia, serif;
 
-  --shadow-soft: 0 4px 18px rgb(0 0 0 / 18%), 0 18px 48px -30px rgb(0 0 0 / 55%);
-  --shadow-lifted: 0 24px 65px -28px rgb(0 0 0 / 65%);
+  --shadow-soft: var(--app-shadow-soft, 0 4px 18px rgb(0 0 0 / 18%), 0 18px 48px -30px rgb(0 0 0 / 55%));
+  --shadow-lifted: var(--app-shadow-lifted, 0 24px 65px -28px rgb(0 0 0 / 65%));
 
   --animate-enter: enter 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-breathe-in: breathe-in 4s linear both;
   --animate-breathe-out: breathe-out 4s linear both;
 }
 
+/*
+ * ORIGINAL GLOBAL THEME
+ * Preserved for the public website and existing pages.
+ */
+
 :root {
   color-scheme: dark;
 
   --radius: 1rem;
 
-  /* Main application surfaces */
   --background: #090d1c;
   --foreground: #edf0ff;
   --card: #141a30;
@@ -64,12 +68,10 @@
   --popover: #1a213b;
   --popover-foreground: #edf0ff;
 
-  /* Primary brand palette */
   --primary: #8978ff;
   --primary-foreground: #ffffff;
   --primary-soft: #28234e;
 
-  /* Supporting surfaces */
   --secondary: #202842;
   --secondary-foreground: #d5dcf7;
   --muted: #1b2239;
@@ -77,7 +79,6 @@
   --accent: #29264e;
   --accent-foreground: #b9adff;
 
-  /* Semantic colours */
   --sage: #153b3a;
   --sage-foreground: #8ce4d4;
   --sand: #3b3023;
@@ -88,12 +89,10 @@
   --success: #36c99a;
   --success-foreground: #071b17;
 
-  /* Borders and focus */
   --border: #29324d;
   --input: #343e5b;
   --ring: #9182ff;
 
-  /* Brand extensions */
   --navy: #090d1c;
   --navy-light: #111831;
   --indigo: #7667ed;
@@ -101,7 +100,6 @@
   --lavender: #29264e;
   --surface-subtle: #10172b;
 
-  /* Additional visual system */
   --surface-raised: #19213a;
   --surface-elevated: #202944;
   --surface-glass: rgb(25 33 58 / 76%);
@@ -362,6 +360,240 @@
     border-radius: 999px;
     background: var(--primary);
   }
+}
+
+/*
+ * MIND RELIEVER APP THEME
+ *
+ * This theme only applies inside .mind-reliever-app.
+ * The public website's :root and body styles remain unchanged.
+ */
+
+.mind-reliever-app {
+  color-scheme: light;
+
+  --radius: 1rem;
+
+  --background: #F5F3EA;
+  --foreground: #263329;
+
+  --card: #FFFDF7;
+  --card-foreground: #263329;
+
+  --popover: #FFFDF7;
+  --popover-foreground: #263329;
+
+  --primary: #294B32;
+  --primary-foreground: #FFFFFF;
+  --primary-soft: #E5EDE1;
+
+  --secondary: #E8EFE5;
+  --secondary-foreground: #294B32;
+
+  --muted: #EFEDE4;
+  --muted-foreground: #667267;
+
+  --accent: #E5EDE1;
+  --accent-foreground: #294B32;
+
+  --sage: #E5EDE1;
+  --sage-foreground: #294B32;
+
+  --sand: #F2E8DB;
+  --sand-foreground: #76533F;
+
+  --destructive: #B94747;
+  --destructive-foreground: #FFFFFF;
+
+  --success: #E5EDE1;
+  --success-foreground: #294B32;
+
+  --border: #DEDCCF;
+  --input: #D5D9CF;
+  --ring: #789477;
+
+  --navy: #294B32;
+  --navy-light: #45694C;
+  --indigo: #45694C;
+  --violet: #789477;
+  --lavender: #E5EDE1;
+
+  --surface-subtle: #F5F3EA;
+  --surface-raised: #FFFDF7;
+  --surface-elevated: #E8EFE5;
+  --surface-glass: rgb(255 253 247 / 92%);
+
+  --accent-teal: #789477;
+  --accent-cyan: #789477;
+  --text-secondary: #667267;
+
+  --app-shadow-soft: 0 4px 18px rgb(41 75 50 / 6%), 0 18px 48px -30px rgb(41 75 50 / 12%);
+  --app-shadow-lifted: 0 24px 65px -28px rgb(41 75 50 / 18%);
+
+  background: #F5F3EA;
+  color: #263329;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Keep app elements on the light colour scheme */
+
+.mind-reliever-app input,
+.mind-reliever-app textarea,
+.mind-reliever-app select,
+.mind-reliever-app option {
+  color-scheme: light;
+}
+
+.mind-reliever-app input,
+.mind-reliever-app textarea,
+.mind-reliever-app select {
+  color: #263329;
+}
+
+.mind-reliever-app ::placeholder {
+  color: #7A8579;
+  opacity: 1;
+}
+
+.mind-reliever-app option {
+  background: #FFFDF7;
+  color: #263329;
+}
+
+.mind-reliever-app ::selection {
+  background: #DCE7D3;
+  color: #294B32;
+}
+
+.mind-reliever-app :focus-visible {
+  outline-color: #789477;
+}
+
+/* App cards */
+
+.mind-reliever-app .surface-card {
+  border: 1px solid #DEDCCF;
+  background: #FFFDF7;
+  box-shadow: var(--app-shadow-soft);
+}
+
+.mind-reliever-app .card-interactive {
+  border: 1px solid #DEDCCF;
+  background: #FFFDF7;
+  box-shadow: 0 5px 20px rgb(41 75 50 / 6%);
+}
+
+.mind-reliever-app .card-interactive:hover {
+  border-color: #A8B9A0;
+  box-shadow: 0 16px 38px -18px rgb(41 75 50 / 18%);
+}
+
+/* App gradients */
+
+.mind-reliever-app .gradient-brand {
+  background: linear-gradient(125deg, #294B32 0%, #45694C 55%, #789477 100%);
+}
+
+.mind-reliever-app .gradient-dark {
+  background:
+    radial-gradient(ellipse at 85% 5%, rgb(120 148 119 / 16%), transparent 42%),
+    linear-gradient(135deg, #294B32 0%, #45694C 55%, #526F50 100%);
+}
+
+.mind-reliever-app .text-gradient-brand {
+  background: linear-gradient(110deg, #294B32 0%, #45694C 55%, #789477 100%);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+
+/* App panels */
+
+.mind-reliever-app .panel-dark {
+  border: 1px solid #DCE5D8;
+  background:
+    radial-gradient(ellipse at 100% 0%, rgb(120 148 119 / 15%), transparent 45%),
+    linear-gradient(135deg, #294B32 0%, #45694C 100%);
+  color: #FFFFFF;
+  box-shadow: 0 20px 55px -30px rgb(41 75 50 / 30%);
+}
+
+.mind-reliever-app .panel-glass {
+  border: 1px solid #DEDCCF;
+  background: rgb(255 253 247 / 88%);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 70%);
+  backdrop-filter: blur(18px);
+}
+
+/* App accents */
+
+.mind-reliever-app .accent-glow {
+  box-shadow: 0 0 30px rgb(41 75 50 / 10%);
+}
+
+.mind-reliever-app .border-glow {
+  border-color: #A8B9A0;
+}
+
+/* App form controls */
+
+.mind-reliever-app .input-calm {
+  border: 1px solid #D5D9CF;
+  border-radius: var(--radius-md);
+  background: #FFFDF7;
+  color: #263329;
+}
+
+.mind-reliever-app .input-calm::placeholder {
+  color: #7A8579;
+}
+
+.mind-reliever-app .input-calm:hover {
+  border-color: #A8B9A0;
+}
+
+.mind-reliever-app .input-calm:focus {
+  border-color: #789477;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgb(120 148 119 / 15%);
+  outline: none;
+}
+
+/* App range controls */
+
+.mind-reliever-app .range-calm::-webkit-slider-runnable-track {
+  background: #DCE5D8;
+}
+
+.mind-reliever-app .range-calm::-webkit-slider-thumb {
+  border-color: #FFFDF7;
+  background: #294B32;
+  box-shadow: 0 0 0 1px #294B32;
+}
+
+.mind-reliever-app .range-calm::-moz-range-track {
+  background: #DCE5D8;
+}
+
+.mind-reliever-app .range-calm::-moz-range-thumb {
+  border-color: #FFFDF7;
+  background: #294B32;
+}
+
+/* App scrollbars */
+
+.mind-reliever-app ::-webkit-scrollbar-track {
+  background: #F5F3EA;
+}
+
+.mind-reliever-app ::-webkit-scrollbar-thumb {
+  border-color: #F5F3EA;
+  background: #C4CEBD;
+}
+
+.mind-reliever-app ::-webkit-scrollbar-thumb:hover {
+  background: #789477;
 }
 
 /* Motion */
