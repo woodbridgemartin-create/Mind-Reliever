@@ -3,8 +3,6 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   Activity,
   ArrowRight,
-  Bell,
-  Building2,
   CalendarDays,
   ChevronDown,
   Download,
@@ -12,13 +10,11 @@ import {
   HelpCircle,
   Info,
   LockKeyhole,
-  LogOut,
   Mail,
   RotateCcw,
   ShieldCheck,
   Sparkles,
   Trash2,
-  UserRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -110,15 +106,27 @@ function ProfilePage() {
     }
 
     setSaving(true);
-    try {
-    await updateProfile({
-      name: name.trim(),
-      email: email.trim(),
-    });
 
-    toast.success(account.user ? "Profile saved to your account." : "Profile updated on this device.");
-    } catch (error) { toast.error(error instanceof Error ? error.message : "Profile could not be saved."); }
-    finally { setSaving(false); }
+    try {
+      await updateProfile({
+        name: name.trim(),
+        email: email.trim(),
+      });
+
+      toast.success(
+        account.user
+          ? "Profile saved to your account."
+          : "Profile updated on this device."
+      );
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : "Profile could not be saved."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
@@ -130,38 +138,41 @@ function ProfilePage() {
       />
 
       <AccountPanel />
+
       {/* Profile overview */}
-      <Card className="relative overflow-hidden border border-border/70 bg-card p-6 sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-primary/[0.06] blur-3xl" />
+      <Card className="relative overflow-hidden rounded-3xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 shadow-[0_6px_24px_rgba(41,75,50,0.05)] sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-[#D5E5C9]/40 blur-3xl" />
 
         <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-primary text-2xl font-bold text-primary-foreground shadow-sm">
+            <div className="flex size-16 shrink-0 items-center justify-center rounded-2xl bg-[#294B32] text-2xl font-bold text-white shadow-sm">
               {initials}
             </div>
 
             <div className="min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
+              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#788578]">
                 Your profile
               </p>
-              <h2 className="mt-1 truncate font-display text-2xl font-semibold">
+              <h2 className="mt-1 truncate font-display text-2xl font-semibold text-[#344238]">
                 {state.profile.name || "Welcome"}
               </h2>
-              <p className="mt-1 truncate text-sm text-muted-foreground">
+              <p className="mt-1 truncate text-sm text-[#788578]">
                 {state.profile.email || "Your personal wellbeing space"}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <Badge className="gap-1.5 border border-primary/15 bg-primary/5 px-3 py-2 text-primary">
+            <Badge className="gap-1.5 border border-[#D5E2D1] bg-[#E8EFE5] px-3 py-2 text-[#34543A]">
               <LockKeyhole className="size-3.5" />
-              {account.user ? "Account name · device wellbeing data" : "Stored on this device"}
+              {account.user
+                ? "Account name · device wellbeing data"
+                : "Stored on this device"}
             </Badge>
           </div>
         </div>
 
-        <div className="relative mt-7 grid gap-3 border-t border-border/70 pt-6 sm:grid-cols-3">
+        <div className="relative mt-7 grid gap-4 border-t border-[#E2E8DE] pt-6 sm:grid-cols-3">
           <OverviewStat
             icon={<CalendarDays />}
             label="Programme"
@@ -182,7 +193,7 @@ function ProfilePage() {
 
       {/* Main profile and programme */}
       <div className="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
-        <Card className="p-6 sm:p-7">
+        <Card className="rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 shadow-[0_4px_16px_rgba(41,75,50,0.04)] sm:p-7">
           <SectionHeading
             title="Personal details"
             description="Keep your profile details up to date."
@@ -192,13 +203,13 @@ function ProfilePage() {
             <div>
               <label
                 htmlFor="profile-name"
-                className="text-sm font-semibold"
+                className="text-sm font-semibold text-[#344238]"
               >
                 Display name
               </label>
               <input
                 id="profile-name"
-                className="input-calm mt-2"
+                className="input-calm mt-2 min-h-12 rounded-xl border border-[#D8E2D4] bg-[#F5F3EA] text-[#344238] placeholder:text-[#879185] focus:border-[#789675] focus:ring-[#789675]/20"
                 value={name}
                 maxLength={60}
                 onChange={(event) => setName(event.target.value)}
@@ -209,55 +220,64 @@ function ProfilePage() {
             <div>
               <label
                 htmlFor="profile-email"
-                className="text-sm font-semibold"
+                className="text-sm font-semibold text-[#344238]"
               >
                 Email address
-                <span className="ml-2 text-xs font-normal text-muted-foreground">
+                <span className="ml-2 text-xs font-normal text-[#788578]">
                   {account.user ? "Account email" : "Optional"}
                 </span>
               </label>
               <input
                 id="profile-email"
                 type="email"
-                className="input-calm mt-2"
+                className="input-calm mt-2 min-h-12 rounded-xl border border-[#D8E2D4] bg-[#F5F3EA] text-[#344238] placeholder:text-[#879185] focus:border-[#789675] focus:ring-[#789675]/20"
                 placeholder="you@example.com"
                 value={email}
                 disabled={Boolean(account.user)}
                 onChange={(event) => setEmail(event.target.value)}
               />
-              <p className="mt-2 text-xs text-muted-foreground">
-                {account.user ? "Your verified sign-in email. Email changes are not available here yet." : "Stored locally on this device. It is not used for account sign-in."}
+              <p className="mt-2 text-xs leading-5 text-[#788578]">
+                {account.user
+                  ? "Your verified sign-in email. Email changes are not available here yet."
+                  : "Stored locally on this device. It is not used for account sign-in."}
               </p>
             </div>
 
-            <Button onClick={() => void saveProfile()} disabled={saving || account.loading || Boolean(account.user && !account.profile)}>
+            <Button
+              onClick={() => void saveProfile()}
+              disabled={
+                saving ||
+                account.loading ||
+                Boolean(account.user && !account.profile)
+              }
+            >
               {saving ? "Saving…" : "Save changes"}
               <ArrowRight />
             </Button>
           </div>
         </Card>
 
-        <Card className="overflow-hidden border border-primary/10 bg-gradient-to-br from-secondary/70 to-card p-6 sm:p-7">
+        <Card className="overflow-hidden rounded-2xl border border-[#D5E2D1] bg-gradient-to-br from-[#E8EFE5] to-[#F5F3EA] p-6 shadow-[0_4px_16px_rgba(41,75,50,0.04)] sm:p-7">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary">
+              <div className="flex size-9 items-center justify-center rounded-xl bg-[#294B32] text-white">
                 <Activity className="size-4" />
               </div>
-              <h2 className="font-display text-xl font-semibold">
+              <h2 className="font-display text-xl font-semibold text-[#344238]">
                 Your programme
               </h2>
             </div>
 
-            <Badge className="bg-card">
+            <Badge className="border border-[#D5E2D1] bg-[#FAF9F4] text-[#34543A]">
               {state.completedDays.length}/15
             </Badge>
           </div>
 
           <div className="mt-7 flex items-end gap-2">
-            <span className="font-display text-5xl font-semibold tracking-tight text-primary">
+            <span className="font-display text-5xl font-semibold tracking-tight text-[#294B32]">
               {completion}%
             </span>
-            <span className="pb-2 text-xs text-muted-foreground">
+            <span className="pb-2 text-xs text-[#788578]">
               completed
             </span>
           </div>
@@ -268,19 +288,19 @@ function ProfilePage() {
             className="mt-4"
           />
 
-          <p className="mt-5 text-sm leading-6 text-muted-foreground">
+          <p className="mt-5 text-sm leading-6 text-[#68786A]">
             Every step counts. Continue at your own pace and return to previous
             lessons whenever you need them.
           </p>
 
-          <div className="mt-5 rounded-xl border border-border/60 bg-card/80 p-4">
-            <p className="text-xs text-muted-foreground">
+          <div className="mt-5 rounded-xl border border-[#D5E2D1] bg-[#FAF9F4]/80 p-4">
+            <p className="text-xs text-[#788578]">
               Previous programme attempts
             </p>
-            <p className="mt-1 text-xl font-semibold">
+            <p className="mt-1 text-xl font-semibold text-[#344238]">
               {state.programmeHistory.length}
             </p>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            <p className="mt-1 text-xs leading-5 text-[#788578]">
               Your previous activity and reflections are preserved when you
               restart.
             </p>
@@ -288,7 +308,7 @@ function ProfilePage() {
 
           <Button
             variant="outline"
-            className="mt-5 w-full"
+            className="mt-5 w-full border-[#B8CBB4] bg-[#FAF9F4] text-[#34543A] hover:bg-[#DCE8D8]"
             onClick={() => setRestartOpen(true)}
           >
             <RotateCcw />
@@ -298,13 +318,13 @@ function ProfilePage() {
       </div>
 
       {/* Preferences */}
-      <Card className="p-6 sm:p-7">
+      <Card className="rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 shadow-[0_4px_16px_rgba(41,75,50,0.04)] sm:p-7">
         <SectionHeading
           title="Preferences"
           description="Choose how you would like Mind Reliever to feel and work."
         />
 
-        <div className="mt-5 divide-y divide-border/70">
+        <div className="mt-5 divide-y divide-[#E2E8DE]">
           <SettingToggle
             title="Daily reminder preference"
             description="Save your preferred reminder setting. Notifications are not currently scheduled in this browser version."
@@ -317,10 +337,10 @@ function ProfilePage() {
           {state.preferences.notifications && (
             <div className="flex items-center justify-between gap-4 py-5">
               <div>
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-sm font-semibold text-[#344238]">
                   Preferred reminder time
                 </h3>
-                <p className="mt-1 text-xs text-muted-foreground">
+                <p className="mt-1 text-xs text-[#788578]">
                   Your preferred time for a daily reminder.
                 </p>
               </div>
@@ -332,7 +352,7 @@ function ProfilePage() {
                 onChange={(event) =>
                   updatePreferences({ reminderTime: event.target.value })
                 }
-                className="input-calm w-32 text-sm"
+                className="input-calm w-32 border border-[#D8E2D4] bg-[#F5F3EA] text-sm text-[#344238]"
               />
             </div>
           )}
@@ -358,28 +378,32 @@ function ProfilePage() {
       </Card>
 
       {/* Membership */}
-      <Card className="overflow-hidden border border-primary/15 p-6 sm:p-7">
+      <Card className="overflow-hidden rounded-2xl border border-[#D5E2D1] bg-[#FAF9F4] p-6 shadow-[0_4px_16px_rgba(41,75,50,0.04)] sm:p-7">
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-4">
-            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+            <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-[#456A49]">
               <Sparkles className="size-5" />
             </div>
             <div>
-              <h2 className="font-display text-xl font-semibold">
+              <h2 className="font-display text-xl font-semibold text-[#344238]">
                 Membership
               </h2>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-[#788578]">
                 Explore Mind Reliever membership options.
               </p>
               <div className="mt-3">
-                <Badge className="bg-secondary text-secondary-foreground">
+                <Badge className="border border-[#E5D8CD] bg-[#F3EAE2] text-[#956B52]">
                   Subscription not connected
                 </Badge>
               </div>
             </div>
           </div>
 
-          <Button asChild variant="outline">
+          <Button
+            asChild
+            variant="outline"
+            className="border-[#B8CBB4] bg-[#FAF9F4] text-[#34543A] hover:bg-[#E8EFE5]"
+          >
             <Link to="/subscription">
               View plans
               <ArrowRight />
@@ -387,8 +411,8 @@ function ProfilePage() {
           </Button>
         </div>
 
-        <div className="mt-5 rounded-xl bg-secondary/45 p-4">
-          <p className="text-xs leading-5 text-muted-foreground">
+        <div className="mt-5 rounded-xl border border-[#E2E8DE] bg-[#F5F3EA] p-4">
+          <p className="text-xs leading-5 text-[#788578]">
             Membership plans and payments are not yet connected in this
             version. No subscription or payment will be taken through this
             screen.
@@ -397,19 +421,19 @@ function ProfilePage() {
       </Card>
 
       {/* Information and support */}
-      <Card className="px-5 py-2 sm:px-7">
-        <div className="border-b border-border/70 py-5">
-          <h2 className="font-display text-xl font-semibold">
+      <Card className="rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] px-5 py-2 shadow-[0_4px_16px_rgba(41,75,50,0.04)] sm:px-7">
+        <div className="border-b border-[#E2E8DE] py-5">
+          <h2 className="font-display text-xl font-semibold text-[#344238]">
             Information and support
           </h2>
-          <p className="mt-1 text-sm text-muted-foreground">
+          <p className="mt-1 text-sm text-[#788578]">
             Important information about your app and personal data.
           </p>
         </div>
 
-        <SettingsDetail icon={<Building2 />} title="Company information">
+        <SettingsDetail icon={<FileText />} title="Company information">
           <div className="space-y-2">
-            <p className="font-semibold text-foreground">
+            <p className="font-semibold text-[#344238]">
               Mind Reliever is a trading name of Leadsopedia Limited.
             </p>
             <p>Company number: 13145058</p>
@@ -430,7 +454,7 @@ function ProfilePage() {
           <p className="mt-3">
             <Link
               to="/privacy"
-              className="font-semibold text-primary underline-offset-4 hover:underline"
+              className="font-semibold text-[#456A49] underline-offset-4 hover:underline"
             >
               Read the Privacy Policy <ArrowRight className="inline size-3.5" />
             </Link>
@@ -448,7 +472,7 @@ function ProfilePage() {
           <p className="mt-3">
             <Link
               to="/terms"
-              className="font-semibold text-primary underline-offset-4 hover:underline"
+              className="font-semibold text-[#456A49] underline-offset-4 hover:underline"
             >
               Read the Terms and Conditions{" "}
               <ArrowRight className="inline size-3.5" />
@@ -468,7 +492,7 @@ function ProfilePage() {
           <p className="mt-3">
             <Link
               to="/disclaimer"
-              className="font-semibold text-primary underline-offset-4 hover:underline"
+              className="font-semibold text-[#456A49] underline-offset-4 hover:underline"
             >
               Read the full disclaimer{" "}
               <ArrowRight className="inline size-3.5" />
@@ -487,7 +511,7 @@ function ProfilePage() {
             <p>For support enquiries, contact:</p>
             <a
               href="mailto:support@mindreliever.com"
-              className="inline-flex items-center gap-2 font-semibold text-primary underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-2 font-semibold text-[#456A49] underline-offset-4 hover:underline"
             >
               <Mail className="size-4" />
               support@mindreliever.com
@@ -495,7 +519,7 @@ function ProfilePage() {
             <p>
               <Link
                 to="/contact"
-                className="font-semibold text-primary underline-offset-4 hover:underline"
+                className="font-semibold text-[#456A49] underline-offset-4 hover:underline"
               >
                 Contact us <ArrowRight className="inline size-3.5" />
               </Link>
@@ -505,16 +529,16 @@ function ProfilePage() {
       </Card>
 
       {/* Data management */}
-      <Card className="border border-border/70 p-6 sm:p-7">
+      <Card className="rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 shadow-[0_4px_16px_rgba(41,75,50,0.04)] sm:p-7">
         <div className="flex items-start gap-3">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-foreground">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-[#456A49]">
             <LockKeyhole className="size-5" />
           </div>
           <div>
-            <h2 className="font-display text-xl font-semibold">
+            <h2 className="font-display text-xl font-semibold text-[#344238]">
               Your data
             </h2>
-            <p className="mt-1 text-sm leading-6 text-muted-foreground">
+            <p className="mt-1 text-sm leading-6 text-[#788578]">
               Take a copy of your personal wellbeing data or clear it from this
               browser.
             </p>
@@ -522,34 +546,34 @@ function ProfilePage() {
         </div>
 
         <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-border/70 p-4">
-            <Download className="size-5 text-primary" />
-            <h3 className="mt-3 text-sm font-semibold">
+          <div className="rounded-xl border border-[#DDE5D8] bg-[#F5F3EA] p-4">
+            <Download className="size-5 text-[#456A49]" />
+            <h3 className="mt-3 text-sm font-semibold text-[#344238]">
               Export your data
             </h3>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            <p className="mt-1 text-xs leading-5 text-[#788578]">
               Download a JSON copy of your locally stored data.
             </p>
             <Button
               variant="outline"
-              className="mt-4 w-full"
+              className="mt-4 w-full border-[#B8CBB4] bg-[#FAF9F4] text-[#34543A] hover:bg-[#E8EFE5]"
               onClick={exportData}
             >
               Export my data
             </Button>
           </div>
 
-          <div className="rounded-xl border border-destructive/15 p-4">
-            <Trash2 className="size-5 text-destructive" />
-            <h3 className="mt-3 text-sm font-semibold">
+          <div className="rounded-xl border border-[#E8D8CE] bg-[#F8F0EA] p-4">
+            <Trash2 className="size-5 text-[#A66F54]" />
+            <h3 className="mt-3 text-sm font-semibold text-[#344238]">
               Clear wellbeing data
             </h3>
-            <p className="mt-1 text-xs leading-5 text-muted-foreground">
+            <p className="mt-1 text-xs leading-5 text-[#788578]">
               Erase your activity and reflections while keeping your profile.
             </p>
             <Button
               variant="outline"
-              className="mt-4 w-full border-destructive/25 text-destructive hover:bg-destructive/5"
+              className="mt-4 w-full border-[#D8BBAA] bg-[#FAF9F4] text-[#956B52] hover:bg-[#F3EAE2]"
               onClick={() => setClearOpen(true)}
             >
               Clear my data
@@ -565,7 +589,7 @@ function ProfilePage() {
         title="Restart the 15-day programme?"
         description="This begins a new attempt from Day 1. Your completed days, activity history, assessments, check-ins and previous reflections are preserved."
       >
-        <div className="rounded-xl bg-secondary/55 p-4 text-sm leading-6 text-secondary-foreground">
+        <div className="rounded-xl border border-[#D5E2D1] bg-[#E8EFE5] p-4 text-sm leading-6 text-[#456A49]">
           Current progress: {state.completedDays.length}/15 days.
           <br />
           Previous attempts: {state.programmeHistory.length}.
@@ -605,7 +629,7 @@ function ProfilePage() {
         title="Clear your wellbeing data?"
         description="This permanently removes programme history, activity, check-ins, assessments and reflections from this browser. Your display name and email remain."
       >
-        <p className="text-sm leading-6 text-muted-foreground">
+        <p className="text-sm leading-6 text-[#788578]">
           Export your data first if you may want a copy later. This action
           cannot be undone.
         </p>
@@ -646,12 +670,12 @@ function OverviewStat({
 }) {
   return (
     <div className="flex items-center gap-3">
-      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+      <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-[#456A49]">
         {icon}
       </div>
       <div>
-        <p className="text-xs text-muted-foreground">{label}</p>
-        <p className="mt-0.5 text-sm font-semibold">{value}</p>
+        <p className="text-xs text-[#788578]">{label}</p>
+        <p className="mt-0.5 text-sm font-semibold text-[#344238]">{value}</p>
       </div>
     </div>
   );
@@ -671,8 +695,8 @@ function SettingToggle({
   return (
     <div className="flex items-center justify-between gap-5 py-5">
       <div className="min-w-0">
-        <h3 className="text-sm font-semibold">{title}</h3>
-        <p className="mt-1 max-w-xl text-xs leading-5 text-muted-foreground">
+        <h3 className="text-sm font-semibold text-[#344238]">{title}</h3>
+        <p className="mt-1 max-w-xl text-xs leading-5 text-[#788578]">
           {description}
         </p>
       </div>
@@ -684,11 +708,11 @@ function SettingToggle({
         aria-label={title}
         onClick={() => onChange(!checked)}
         className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
-          checked ? "bg-primary" : "bg-border"
+          checked ? "bg-[#294B32]" : "bg-[#D8E2D4]"
         }`}
       >
         <span
-          className={`absolute top-1 size-5 rounded-full bg-card shadow-sm transition-transform ${
+          className={`absolute top-1 size-5 rounded-full bg-white shadow-sm transition-transform ${
             checked ? "translate-x-6" : "translate-x-1"
           }`}
         />
@@ -707,16 +731,16 @@ function SettingsDetail({
   children: React.ReactNode;
 }) {
   return (
-    <details className="group border-b border-border/70 py-4 last:border-b-0">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary [&_svg]:size-4">
+    <details className="group border-b border-[#E2E8DE] py-4 last:border-b-0">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 text-sm font-semibold text-[#344238]">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-[#456A49] [&_svg]:size-4">
           {icon}
         </span>
         <span className="flex-1">{title}</span>
-        <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" />
+        <ChevronDown className="size-4 text-[#788578] transition-transform group-open:rotate-180" />
       </summary>
 
-      <div className="pb-2 pl-12 pt-3 text-xs leading-6 text-muted-foreground">
+      <div className="pb-2 pl-12 pt-3 text-xs leading-6 text-[#748075]">
         {children}
       </div>
     </details>
