@@ -50,27 +50,27 @@ export function CheckInCard() {
   }
 
   return (
-    <div className="text-white">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-teal-300">
+    <div className="text-[#263329]">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#667267]">
             A moment for you
           </p>
 
-          <h2 className="mt-2 font-display text-3xl font-semibold text-white">
+          <h2 className="mt-2 font-display text-2xl font-semibold leading-tight text-[#294B32]">
             How are you arriving today?
           </h2>
         </div>
 
         {today && (
-          <span className="rounded-full border border-teal-400/30 bg-teal-400/10 px-3 py-1 text-[10px] font-bold text-teal-200">
+          <span className="shrink-0 rounded-full border border-[#C8D8C4] bg-[#E5EDE1] px-3 py-1.5 text-xs font-semibold text-[#294B32]">
             Checked in
           </span>
         )}
       </div>
 
       <div
-        className="mt-6 grid grid-cols-5 gap-1.5 sm:gap-2"
+        className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-5"
         role="group"
         aria-label="Today's mood"
       >
@@ -84,10 +84,10 @@ export function CheckInCard() {
               onClick={() => setMood(value)}
               aria-pressed={selected}
               className={cn(
-                "flex min-h-[4.6rem] flex-col items-center justify-center gap-2 rounded-xl border px-1 text-[10px] font-semibold transition-all",
+                "flex min-h-[76px] flex-col items-center justify-center gap-2 rounded-xl border px-2 py-3 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#49694A] focus-visible:ring-offset-2",
                 selected
-                  ? "border-teal-300 bg-teal-100 text-[#10283a] shadow-md"
-                  : "border-white/15 bg-white text-[#24364b] hover:border-teal-300 hover:bg-teal-50",
+                  ? "border-[#294B32] bg-[#E5EDE1] text-[#294B32] shadow-sm"
+                  : "border-[#DEDCCF] bg-[#FFFDF7] text-[#344238] hover:border-[#82977D] hover:bg-[#F5F3EA]",
               )}
             >
               <Icon className="size-5" strokeWidth={1.8} />
@@ -98,17 +98,23 @@ export function CheckInCard() {
       </div>
 
       <div className="mt-6">
-        <div className="mb-2 flex items-center justify-between text-xs font-semibold">
-          <label htmlFor="home-stress" className="text-white">
+        <div className="mb-3 flex items-center justify-between gap-3">
+          <label
+            htmlFor="home-stress"
+            className="text-sm font-semibold text-[#344238]"
+          >
             Stress level
           </label>
 
-          <span className="font-bold text-teal-300">{stress}/10</span>
+          <span className="rounded-lg bg-[#E5EDE1] px-3 py-1 text-sm font-bold tabular-nums text-[#294B32]">
+            {stress} / 10
+          </span>
         </div>
 
         <input
           id="home-stress"
-          className="range-calm"
+          className="range-calm w-full"
+          style={{ accentColor: "#294B32" }}
           type="range"
           min="1"
           max="10"
@@ -116,35 +122,42 @@ export function CheckInCard() {
           onChange={(event) => setStress(Number(event.target.value))}
         />
 
-        <div className="flex justify-between text-[10px] text-slate-300">
+        <div className="mt-2 flex justify-between gap-3 text-xs text-[#667267]">
           <span>Very settled</span>
           <span>Very stretched</span>
         </div>
       </div>
 
-      <label
-        htmlFor="home-reflection"
-        className="mt-5 block text-xs font-semibold text-white"
+      <div className="mt-6">
+        <label
+          htmlFor="home-reflection"
+          className="block text-sm font-semibold text-[#344238]"
+        >
+          Anything you want to notice?
+          <span className="ml-1 font-normal text-[#788276]">
+            (Optional)
+          </span>
+        </label>
+
+        <textarea
+          id="home-reflection"
+          value={reflection}
+          onChange={(event) => setReflection(event.target.value)}
+          className="mt-2 min-h-24 w-full resize-y rounded-xl border border-[#DEDCCF] bg-[#FFFDF7] px-4 py-3 text-sm leading-relaxed text-[#263329] placeholder:text-[#899187] focus:border-[#49694A] focus:outline-none focus:ring-2 focus:ring-[#49694A]/20"
+          placeholder="A sentence is enough…"
+          maxLength={1200}
+        />
+      </div>
+
+      <Button
+        className="mt-4 w-full bg-[#294B32] text-white hover:bg-[#203C28]"
+        onClick={submit}
       >
-        Anything you want to notice?{" "}
-        <span className="font-normal text-slate-300">Optional</span>
-      </label>
-
-      <textarea
-        id="home-reflection"
-        value={reflection}
-        onChange={(event) => setReflection(event.target.value)}
-        className="mt-2 min-h-20 w-full resize-none rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-[#172b43] placeholder:text-slate-500 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500/20"
-        placeholder="A sentence is enough…"
-        maxLength={1200}
-      />
-
-      <Button className="mt-4 w-full" onClick={submit}>
         {today ? "Update today’s check-in" : "Save today’s check-in"}
       </Button>
 
-      <p className="mt-3 text-center text-[10px] leading-4 text-slate-300">
-        Private to this browser. Nothing is sent anywhere.
+      <p className="mt-3 text-center text-xs leading-relaxed text-[#788276]">
+        Take a moment for yourself. You can update your check-in at any time.
       </p>
     </div>
   );
