@@ -146,12 +146,25 @@ export const Route = createRootRouteWithContext<{
 });
 
 function RootShell({ children }: { children: ReactNode }) {
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
+  });
+
+  const isPublicRoute = publicRoutes.includes(pathname);
+
+  const documentStyle = isPublicRoute
+    ? undefined
+    : {
+        background: "#F5F3EA",
+        color: "#263329",
+      };
+
   return (
-    <html lang="en">
+    <html lang="en" style={documentStyle}>
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body style={documentStyle}>
         {children}
         <Scripts />
       </body>
@@ -171,18 +184,18 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AccountProvider>
-      <MembershipProvider>
-      <WellbeingProvider>
-        {isPublicRoute ? (
-          <Outlet />
-        ) : (
-          <AppShell>
-            <Outlet />
-          </AppShell>
-        )}
-        <Toaster position="top-center" closeButton />
-      </WellbeingProvider>
-      </MembershipProvider>
+        <MembershipProvider>
+          <WellbeingProvider>
+            {isPublicRoute ? (
+              <Outlet />
+            ) : (
+              <AppShell>
+                <Outlet />
+              </AppShell>
+            )}
+            <Toaster position="top-center" closeButton />
+          </WellbeingProvider>
+        </MembershipProvider>
       </AccountProvider>
     </QueryClientProvider>
   );
