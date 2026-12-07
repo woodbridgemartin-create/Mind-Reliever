@@ -25,7 +25,7 @@ import {
 } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
-export const Route = createFileRoute("/app")({
+export const Route = createFileRoute("/_authenticated/app")({
   head: () => ({
     meta: [
       { title: "Today · Mind Reliever" },
