@@ -12,9 +12,11 @@ import {
   Flower2,
   Sparkles,
   TimerReset,
+  Volume2,
   Wind,
   Zap,
 } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { CheckInCard } from "@/components/check-in-card";
 import {
   recommendedAreas,
@@ -24,6 +26,7 @@ import {
   isLegacyAssessment,
 } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
+import { useAccount } from "@/state/account";
 
 export const Route = createFileRoute("/_authenticated/app")({
   head: () => ({
@@ -48,6 +51,13 @@ export const Route = createFileRoute("/_authenticated/app")({
 
 function HomePage() {
   const { state } = useWellbeing();
+  const account = useAccount();
+
+  const [welcomeMessage, setWelcomeMessage] = useState(
+    "A little moment of calm, just for you."
+  );
+
+  const welcomeAttempted = useRef<string | null>(null);
 
   const completed = state.completedDays.length;
   const progress = Math.round((completed / 15) * 100);
@@ -60,6 +70,144 @@ function HomePage() {
       : [];
 
   const streak = activityStreak(state.activities);
+
+  const speakWelcome = useCallback(() => {
+    if (
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window)
+    ) {
+      setWelcomeMessage(
+        "Audio greetings are not supported by this browser."
+      );
+      return;
+    }
+
+    const name = state.profile.name?.trim() || "there";
+    const storageId = account.user?.id || "guest";
+    const today = new Date();
+    const dateKey = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    const storageKey = `mind-reliever.daily-welcome.${storageId}`;
+
+    const voices = window.speechSynthesis.getVoices();
+
+    const femaleVoiceHints =
+      /female|woman|samantha|victoria|karen|serena|zira|aria|jenny|susan|moira|tessa|ava|allison|emma|libby|sonia|natasha/i;
+
+    const englishVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().startsWith("en")
+    );
+
+    const preferredVoices = englishVoices.length
+      ? englishVoices
+      : voices;
+
+    const selectedVoice = [...preferredVoices].sort((a, b) => {
+      const score = (voice: SpeechSynthesisVoice) => {
+        let result = 0;
+
+        if (femaleVoiceHints.test(voice.name)) result += 10;
+        if (voice.lang.toLowerCase() === "en-gb") result += 5;
+        if (voice.lang.toLowerCase().startsWith("en")) result += 2;
+
+        return result;
+      };
+
+      return score(b) - score(a);
+    })[0];
+
+    const utterance = new SpeechSynthesisUtterance(
+      `Hello, ${name}. It's good to see you. How are you feeling today? Take a moment for yourself. There's no rush.`
+    );
+
+    if (selectedVoice) {
+      utterance.voice = selectedVoice;
+      utterance.lang = selectedVoice.lang;
+    } else {
+      utterance.lang = "en-GB";
+    }
+
+    utterance.rate = 0.92;
+    utterance.pitch = 1.05;
+    utterance.volume = 1;
+
+    utterance.onstart = () => {
+      try {
+        window.localStorage.setItem(storageKey, dateKey);
+      } catch {
+        // Audio can still play if local storage is unavailable.
+      }
+
+      setWelcomeMessage(
+        "Your daily moment of calm is playing."
+      );
+    };
+
+    utterance.onend = () => {
+      setWelcomeMessage(
+        "Your daily welcome is complete. Take today at your own pace."
+      );
+    };
+
+    utterance.onerror = () => {
+      setWelcomeMessage(
+        "Your browser may have blocked audio. Press Replay welcome to try again."
+      );
+    };
+
+    try {
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.speak(utterance);
+
+      setWelcomeMessage(
+        "Your daily welcome is ready."
+      );
+    } catch {
+      setWelcomeMessage(
+        "Audio could not start automatically. Press Replay welcome to try again."
+      );
+    }
+  }, [state.profile.name, account.user?.id]);
+
+  useEffect(() => {
+    if (account.loading) return;
+    if (!state.preferences.dailyWelcome) return;
+
+    const today = new Date();
+    const dateKey = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, "0"),
+      String(today.getDate()).padStart(2, "0"),
+    ].join("-");
+
+    const storageId = account.user?.id || "guest";
+    const storageKey = `mind-reliever.daily-welcome.${storageId}`;
+    const attemptKey = `${storageKey}:${dateKey}`;
+
+    if (welcomeAttempted.current === attemptKey) return;
+
+    let lastPlayed = "";
+
+    try {
+      lastPlayed = window.localStorage.getItem(storageKey) || "";
+    } catch {
+      // Continue without daily playback tracking if storage is unavailable.
+    }
+
+    if (lastPlayed === dateKey) return;
+
+    welcomeAttempted.current = attemptKey;
+    speakWelcome();
+  }, [
+    account.loading,
+    account.user?.id,
+    state.preferences.dailyWelcome,
+    speakWelcome,
+  ]);
 
   return (
     <div className="min-h-screen space-y-8 pb-8 sm:space-y-10">
@@ -103,6 +251,38 @@ function HomePage() {
           </div>
         </div>
       </section>
+
+      {/* Daily Welcome */}
+      {state.preferences.dailyWelcome && (
+        <section className="flex flex-col gap-4 rounded-2xl border border-[#DDE5D8] bg-gradient-to-r from-[#EAF0E5] to-[#FFFDF7] p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div className="flex items-center gap-4">
+            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#DCE8D5] text-[#45694A]">
+              <Volume2 className="size-5" />
+            </div>
+
+            <div>
+              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#58764F]">
+                Your Daily Welcome
+              </p>
+              <p className="mt-1 text-sm font-semibold text-[#294B32]">
+                A moment just for you.
+              </p>
+              <p className="mt-1 text-xs leading-5 text-[#718071]">
+                {welcomeMessage}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={speakWelcome}
+            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#B8CBB4] bg-[#FFFDF7] px-4 text-xs font-bold text-[#34543A] transition-colors hover:bg-[#DCE8D8]"
+          >
+            <Volume2 className="size-4" />
+            Replay welcome
+          </button>
+        </section>
+      )}
 
       {/* Main dashboard */}
       <div className="grid gap-6 xl:grid-cols-[1.45fr_0.85fr]">
