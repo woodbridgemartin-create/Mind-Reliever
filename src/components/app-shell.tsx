@@ -87,7 +87,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     exact ? pathname === to : pathname.startsWith(to);
 
   return (
-    <div className="min-h-screen bg-[#F5F3EA] text-[#344238]">
+    <div className="mind-reliever-app min-h-screen bg-[#F5F3EA] text-[#344238]">
       <a
         href="#main-content"
         className="fixed left-4 top-3 z-[70] -translate-y-24 rounded-xl bg-[#FFFDF7] px-5 py-3 text-sm font-bold text-[#294B32] shadow-xl transition-transform focus:translate-y-0"
