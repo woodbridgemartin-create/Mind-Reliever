@@ -1,5 +1,21 @@
-import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Check, CheckCircle2, Clock3, Lightbulb, LockKeyhole, PenLine } from "lucide-react";
+
+import {
+  createFileRoute,
+  Link,
+  notFound,
+  useNavigate,
+} from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  Clock3,
+  Lightbulb,
+  LockKeyhole,
+  PenLine,
+  Sparkles,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card } from "@/components/ui";
@@ -15,9 +31,22 @@ export const Route = createFileRoute("/programme/$day")({
   },
   head: ({ loaderData }) => {
     const lesson = loaderData ? getLesson(loaderData.day) : undefined;
-    const title = lesson ? `Day ${lesson.day}: ${lesson.title} · Mind Reliever` : "Guided lesson · Mind Reliever";
-    const description = lesson?.subtitle ?? "A guided Mind Reliever wellbeing lesson.";
-    return { meta: [{ title }, { name: "description", content: description }, { property: "og:title", content: title }, { property: "og:description", content: description }, { property: "og:type", content: "article" }, { name: "twitter:card", content: "summary" }] };
+    const title = lesson
+      ? `Day ${lesson.day}: ${lesson.title} · Mind Reliever`
+      : "Guided lesson · Mind Reliever";
+    const description =
+      lesson?.subtitle ?? "A guided Mind Reliever wellbeing lesson.";
+
+    return {
+      meta: [
+        { title },
+        { name: "description", content: description },
+        { property: "og:title", content: title },
+        { property: "og:description", content: description },
+        { property: "og:type", content: "article" },
+        { name: "twitter:card", content: "summary" },
+      ],
+    };
   },
   component: LessonPage,
 });
@@ -27,77 +56,258 @@ function LessonPage() {
   const lesson = getLesson(day)!;
   const { state, hydrated, completeDay, saveReflection } = useWellbeing();
   const navigate = useNavigate();
+
   const [reflection, setReflection] = useState(state.reflections[day] ?? "");
+
   const unlocked = isDayUnlocked(day, state.completedDays);
   const isComplete = state.completedDays.includes(day);
-  const recommended = state.assessments[0] ? recommendedAreas(state.assessments[0].areas).some((item) => item.lesson === day) : false;
+
+  const recommended = state.assessments[0]
+    ? recommendedAreas(state.assessments[0].areas).some(
+        (item) => item.lesson === day,
+      )
+    : false;
 
   useEffect(() => {
     if (hydrated) setReflection(state.reflections[day] ?? "");
-  }, [hydrated, day]); // Restore the saved reflection once the local profile is available.
+  }, [hydrated, day]);
 
   if (!unlocked) {
     return (
       <div className="mx-auto max-w-xl py-12 text-center">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-secondary text-primary"><LockKeyhole className="size-6" /></div>
-        <h1 className="mt-6 font-display text-4xl">This lesson will meet you later</h1>
-        <p className="mt-3 text-sm leading-6 text-muted-foreground">Complete day {day - 1} first. The programme builds gradually, with time to practise each idea.</p>
-        <Button asChild className="mt-7"><Link to="/programme/$day" params={{ day: String(day - 1) }}><ArrowLeft />Return to day {day - 1}</Link></Button>
+        <div className="mx-auto flex size-16 items-center justify-center rounded-2xl bg-[#E5EDE1] text-[#527B50]">
+          <LockKeyhole className="size-6" />
+        </div>
+
+        <h1 className="mt-6 font-display text-3xl font-semibold text-[#294B32] sm:text-4xl">
+          This lesson will meet you later
+        </h1>
+
+        <p className="mt-3 text-sm leading-7 text-[#69766A]">
+          Complete day {day - 1} first. The programme builds gradually, with
+          time to practise each idea.
+        </p>
+
+        <Button asChild className="mt-7">
+          <Link to="/programme/$day" params={{ day: String(day - 1) }}>
+            <ArrowLeft />
+            Return to day {day - 1}
+          </Link>
+        </Button>
       </div>
     );
   }
 
   function handleComplete() {
     completeDay(day, reflection.trim());
-    toast.success(isComplete ? "Your reflection has been updated." : `Day ${day} complete. Day ${Math.min(day + 1, 15)} is now ready.`);
+    toast.success(
+      isComplete
+        ? "Your reflection has been updated."
+        : `Day ${day} complete. Day ${Math.min(day + 1, 15)} is now ready.`,
+    );
     void navigate({ to: day === 15 ? "/programme/complete" : "/programme" });
   }
 
   return (
-    <article className="mx-auto max-w-3xl animate-enter">
-      <Link to="/programme" className="mb-7 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-muted-foreground hover:text-primary"><ArrowLeft className="size-4" />Your programme</Link>
-      <header className="border-b border-border pb-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <Badge>Day {day} of 15</Badge>
-          <Badge className="bg-card"><Clock3 className="size-3.5" />{lesson.duration} minutes</Badge>
-          {recommended && <Badge className="bg-sand text-sand-foreground">Suggested for you</Badge>}
-          {isComplete && <Badge className="bg-primary-soft text-primary"><Check className="size-3.5" />Completed</Badge>}
+    <article className="mx-auto max-w-3xl animate-enter text-[#344238]">
+      <Link
+        to="/programme"
+        className="mb-7 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-[#66805F] transition-colors hover:text-[#294B32]"
+      >
+        <ArrowLeft className="size-4" />
+        Your programme
+      </Link>
+
+      {/* LESSON HEADER */}
+      <header className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#294B32] to-[#3D6548] px-6 py-8 shadow-lg shadow-[#294B32]/10 sm:px-9 sm:py-10">
+        <div className="pointer-events-none absolute -right-16 -top-20 size-64 rounded-full bg-[#D8E6CF]/10 blur-3xl" />
+
+        <div className="relative">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className="border border-white/20 bg-white/10 text-white">
+              Day {day} of 15
+            </Badge>
+
+            <Badge className="border border-white/20 bg-white/10 text-white">
+              <Clock3 className="size-3.5" />
+              {lesson.duration} minutes
+            </Badge>
+
+            {recommended && (
+              <Badge className="border border-[#E8D5C8]/40 bg-[#F7EDE7] text-[#875B45]">
+                Suggested for you
+              </Badge>
+            )}
+
+            {isComplete && (
+              <Badge className="border border-white/20 bg-white/10 text-white">
+                <Check className="size-3.5" />
+                Completed
+              </Badge>
+            )}
+          </div>
+
+          <p className="mt-8 text-[10px] font-bold uppercase tracking-[0.2em] text-[#D8E6CF]">
+            Your guided learning journey
+          </p>
+
+          <h1 className="mt-3 font-display text-3xl font-semibold leading-tight tracking-tight text-white sm:text-5xl">
+            {lesson.title}
+          </h1>
+
+          <p className="mt-5 max-w-2xl text-sm leading-7 text-white/80 sm:text-base">
+            {lesson.introduction}
+          </p>
         </div>
-        <h1 className="mt-5 font-display text-4xl leading-[1.08] tracking-[-0.025em] sm:text-5xl">{lesson.title}</h1>
-        <p className="mt-4 text-base leading-7 text-muted-foreground">{lesson.introduction}</p>
       </header>
 
-      <div className="space-y-8 py-8">
+      {/* LESSON CONTENT */}
+      <div className="space-y-7 py-9">
         {lesson.education.map((section, index) => (
-          <section key={section.heading} className="grid gap-3 sm:grid-cols-[2rem_1fr] sm:gap-4">
-            <span className="hidden font-display text-lg text-primary/55 sm:block">0{index + 1}</span>
-            <div><h2 className="font-display text-2xl">{section.heading}</h2><p className="mt-2 text-sm leading-7 text-muted-foreground">{section.body}</p></div>
+          <section
+            key={section.heading}
+            className="grid gap-3 rounded-2xl border border-[#E1E7DD] bg-white/80 p-5 sm:grid-cols-[2.5rem_1fr] sm:gap-5 sm:p-7"
+          >
+            <span className="hidden font-display text-lg font-semibold text-[#9BB895] sm:block">
+              {String(index + 1).padStart(2, "0")}
+            </span>
+
+            <div>
+              <h2 className="font-display text-xl font-semibold text-[#294B32] sm:text-2xl">
+                {section.heading}
+              </h2>
+
+              <p className="mt-3 text-sm leading-7 text-[#69766A]">
+                {section.body}
+              </p>
+            </div>
           </section>
         ))}
       </div>
 
-      <Card className="bg-secondary/55 p-6 sm:p-7">
-        <div className="flex size-10 items-center justify-center rounded-full bg-primary-soft text-primary"><Lightbulb className="size-5" /></div>
-        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-primary">Put it into practice</p>
-        <h2 className="mt-2 font-display text-3xl">{lesson.exercise.title}</h2>
-        <ol className="mt-5 space-y-4">
-          {lesson.exercise.instructions.map((instruction, index) => <li key={instruction} className="flex gap-3 text-sm leading-6 text-secondary-foreground"><span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-card text-[10px] font-bold text-primary">{index + 1}</span>{instruction}</li>)}
+      {/* PRACTICAL EXERCISE */}
+      <Card className="border border-[#D5E1D0] bg-[#E8EFE5] p-6 shadow-sm sm:p-8">
+        <div className="flex size-11 items-center justify-center rounded-2xl bg-white text-[#527B50] shadow-sm">
+          <Lightbulb className="size-5" />
+        </div>
+
+        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.18em] text-[#66805F]">
+          Put it into practice
+        </p>
+
+        <h2 className="mt-2 font-display text-2xl font-semibold text-[#294B32] sm:text-3xl">
+          {lesson.exercise.title}
+        </h2>
+
+        <ol className="mt-6 space-y-4">
+          {lesson.exercise.instructions.map((instruction, index) => (
+            <li
+              key={instruction}
+              className="flex gap-3 text-sm leading-7 text-[#465A48]"
+            >
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#527B50] shadow-sm">
+                {index + 1}
+              </span>
+              <span>{instruction}</span>
+            </li>
+          ))}
         </ol>
       </Card>
 
-      <section className="mt-8">
-        <div className="flex items-center gap-3"><PenLine className="size-5 text-primary" /><h2 className="font-display text-2xl">Your private reflection</h2></div>
-        <label htmlFor="lesson-reflection" className="mt-4 block text-sm font-semibold leading-6">{lesson.reflection}</label>
-        <textarea id="lesson-reflection" value={reflection} onChange={(event) => setReflection(event.target.value)} className="input-calm mt-3 min-h-36 resize-y bg-card text-sm leading-6" onBlur={() => saveReflection(day, reflection.trim())} placeholder="Write as much or as little as feels useful…" maxLength={5000} />
-        <div className="mt-2 flex items-center justify-between gap-3"><p className="text-[10px] text-muted-foreground">Saved only on this device</p><Button variant="ghost" size="sm" onClick={() => { saveReflection(day, reflection.trim()); toast.success("Reflection saved."); }}>Save reflection</Button></div>
+      {/* PRIVATE REFLECTION */}
+      <section className="mt-9 rounded-2xl border border-[#E1E7DD] bg-white/80 p-5 sm:p-7">
+        <div className="flex items-center gap-3">
+          <div className="flex size-10 items-center justify-center rounded-xl bg-[#E5EDE1] text-[#527B50]">
+            <PenLine className="size-5" />
+          </div>
+
+          <div>
+            <h2 className="font-display text-xl font-semibold text-[#294B32] sm:text-2xl">
+              Your private reflection
+            </h2>
+            <p className="mt-1 text-xs text-[#788378]">
+              Take a moment to reflect on what you've learned.
+            </p>
+          </div>
+        </div>
+
+        <label
+          htmlFor="lesson-reflection"
+          className="mt-6 block text-sm font-semibold leading-6 text-[#465A48]"
+        >
+          {lesson.reflection}
+        </label>
+
+        <textarea
+          id="lesson-reflection"
+          value={reflection}
+          onChange={(event) => setReflection(event.target.value)}
+          className="input-calm mt-3 min-h-36 w-full resize-y rounded-xl border border-[#DCE4D7] bg-[#F9FAF6] p-4 text-sm leading-6 text-[#344238] placeholder:text-[#929B90] focus:border-[#789675] focus:outline-none focus:ring-2 focus:ring-[#9BB895]/25"
+          onBlur={() => saveReflection(day, reflection.trim())}
+          placeholder="Write as much or as little as feels useful…"
+          maxLength={5000}
+        />
+
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-[10px] text-[#788378]">
+            Saved only on this device
+          </p>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-[#527B50] hover:bg-[#E5EDE1] hover:text-[#294B32]"
+            onClick={() => {
+              saveReflection(day, reflection.trim());
+              toast.success("Reflection saved.");
+            }}
+          >
+            Save reflection
+          </Button>
+        </div>
       </section>
 
-      <Card className="mt-8 flex items-start gap-3 bg-sand/55 p-5"><CheckCircle2 className="mt-0.5 size-5 shrink-0 text-sand-foreground" /><p className="text-sm leading-6 text-sand-foreground"><span className="font-bold">Keep this with you:</span> {lesson.takeaway}</p></Card>
+      {/* KEY TAKEAWAY */}
+      <Card className="mt-8 flex items-start gap-3 border border-[#E8D5C8] bg-[#F7EDE7] p-5 sm:p-6">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-[#A66F52]">
+          <Sparkles className="size-4" />
+        </div>
 
-      <div className="mt-8 flex flex-col-reverse gap-3 border-t border-border pt-7 sm:flex-row sm:items-center sm:justify-between">
-        <Button variant="ghost" asChild><Link to="/programme">Back to all days</Link></Button>
-        <Button size="lg" onClick={handleComplete}>{isComplete ? "Save and return" : day === 15 ? "Complete programme" : "Mark complete and continue"}<ArrowRight /></Button>
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#A66F52]">
+            Remember this
+          </p>
+          <p className="mt-2 text-sm leading-7 text-[#795A49]">
+            <span className="font-bold">Keep this with you:</span>{" "}
+            {lesson.takeaway}
+          </p>
+        </div>
+      </Card>
+
+      {/* LESSON ACTIONS */}
+      <div className="mt-8 flex flex-col-reverse gap-3 border-t border-[#DCE4D7] pt-7 sm:flex-row sm:items-center sm:justify-between">
+        <Button
+          variant="ghost"
+          asChild
+          className="text-[#66805F] hover:bg-[#E5EDE1] hover:text-[#294B32]"
+        >
+          <Link to="/programme">Back to all days</Link>
+        </Button>
+
+        <Button
+          size="lg"
+          onClick={handleComplete}
+          className="bg-[#294B32] text-white hover:bg-[#365D3F]"
+        >
+          {isComplete
+            ? "Save and return"
+            : day === 15
+              ? "Complete programme"
+              : "Mark complete and continue"}
+          <ArrowRight />
+        </Button>
       </div>
     </article>
   );
 }
+
