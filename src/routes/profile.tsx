@@ -5,13 +5,18 @@ import {
   ArrowRight,
   CalendarDays,
   ChevronDown,
+  Clock,
   Download,
   FileText,
   HelpCircle,
   Info,
+  Loader2,
   LockKeyhole,
   Mail,
+  MessageSquare,
+  RefreshCw,
   RotateCcw,
+  Send,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -30,6 +35,11 @@ import {
 import { getStoredStateForExport, useWellbeing } from "@/state/wellbeing";
 import { useAccount } from "@/state/account";
 import { AccountPanel } from "@/components/account-panel";
+import {
+  getSupportReplies,
+  sendSupportReply,
+} from "@/lib/account/support.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/profile")({
   head: () => ({
@@ -55,6 +65,7 @@ export const Route = createFileRoute("/profile")({
 function ProfilePage() {
   const account = useAccount();
   const [saving, setSaving] = useState(false);
+
   const {
     state,
     updateProfile,
@@ -510,29 +521,47 @@ function ProfilePage() {
         </SettingsDetail>
 
         <SettingsDetail icon={<HelpCircle />} title="Help and support">
-          <div className="space-y-3">
+          <div className="space-y-4">
             <p>
-              Lessons unlock in order, and completed lessons remain available
-              to review. You can update your check-in on the same day, export
-              your local data, and restart the programme without intentionally
-              removing your previous history.
+              Need help with your account, membership or programme? You can
+              contact our support team and follow your requests directly from
+              here.
             </p>
-            <p>For support enquiries, contact:</p>
-            <a
-              href="mailto:support@mindreliever.com"
-              className="inline-flex items-center gap-2 font-semibold text-[#456A49] underline-offset-4 hover:underline"
-            >
-              <Mail className="size-4" />
-              support@mindreliever.com
-            </a>
-            <p>
+
+            <SupportRequestsPanel />
+
+            <div className="border-t border-[#E2E8DE] pt-4">
+              <p className="font-semibold text-[#344238]">
+                Need to send a new enquiry?
+              </p>
+
               <Link
-                to="/contact"
-                className="font-semibold text-[#456A49] underline-offset-4 hover:underline"
+                to="/support"
+                className="mt-2 inline-flex items-center gap-2 font-semibold text-[#456A49] underline-offset-4 hover:underline"
               >
-                Contact us <ArrowRight className="inline size-3.5" />
+                Submit a support request
+                <ArrowRight className="size-3.5" />
               </Link>
-            </p>
+
+              <p className="mt-3">You can also email our support team:</p>
+
+              <a
+                href="mailto:support@mindreliever.com"
+                className="mt-2 inline-flex items-center gap-2 font-semibold text-[#456A49] underline-offset-4 hover:underline"
+              >
+                <Mail className="size-4" />
+                support@mindreliever.com
+              </a>
+
+              <p className="mt-3">
+                <Link
+                  to="/contact"
+                  className="font-semibold text-[#456A49] underline-offset-4 hover:underline"
+                >
+                  Contact us <ArrowRight className="inline size-3.5" />
+                </Link>
+              </p>
+            </div>
           </div>
         </SettingsDetail>
       </Card>
@@ -753,6 +782,416 @@ function SettingsDetail({
         {children}
       </div>
     </details>
+  );
+}
+
+/* Customer support requests and conversations */
+
+type ProfileSupportStatus =
+  | "new"
+  | "in_progress"
+  | "resolved"
+  | "closed";
+
+type ProfileSupportTicket = {
+  id: string;
+  topic: string;
+  subject: string;
+  message: string;
+  status: ProfileSupportStatus;
+  created_at: string;
+};
+
+type SupportReply = {
+  id: string;
+  ticket_id: string;
+  sender_id: string;
+  sender_role: "admin" | "customer";
+  message: string;
+  created_at: string;
+};
+
+const supportStatusLabels: Record<ProfileSupportStatus, string> = {
+  new: "New",
+  in_progress: "In progress",
+  resolved: "Resolved",
+  closed: "Closed",
+};
+
+const supportTopicLabels: Record<string, string> = {
+  account: "Account and login",
+  membership: "Membership and billing",
+  technical: "Technical support",
+  programme: "Programme and wellbeing",
+  other: "Other",
+};
+
+function SupportRequestsPanel() {
+  const [tickets, setTickets] = useState<ProfileSupportTicket[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [openTicket, setOpenTicket] = useState<string | null>(null);
+  const [replies, setReplies] = useState<SupportReply[]>([]);
+  const [repliesLoading, setRepliesLoading] = useState(false);
+  const [replyText, setReplyText] = useState("");
+  const [sending, setSending] = useState(false);
+  const [replyError, setReplyError] = useState("");
+
+  async function loadTickets() {
+    setLoading(true);
+    setError("");
+
+    try {
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !userData.user) {
+        throw new Error("Please sign in to view your support requests.");
+      }
+
+      const db = supabase as any;
+
+      const { data, error: queryError } = await db
+        .from("support_requests")
+        .select("id, topic, subject, message, status, created_at")
+        .eq("user_id", userData.user.id)
+        .order("created_at", { ascending: false });
+
+      if (queryError) {
+        console.error("[Profile Support] Could not load tickets:", queryError);
+        throw new Error("Unable to load your support requests.");
+      }
+
+      setTickets((data ?? []) as ProfileSupportTicket[]);
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load your support requests.",
+      );
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function loadReplies(ticketId: string) {
+    setRepliesLoading(true);
+    setReplyError("");
+
+    try {
+      const result = await getSupportReplies({
+        data: { ticketId },
+      });
+
+      setReplies(result as SupportReply[]);
+    } catch (err) {
+      console.error("[Profile Support] Could not load replies:", err);
+      setReplyError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load this conversation.",
+      );
+    } finally {
+      setRepliesLoading(false);
+    }
+  }
+
+  async function toggleConversation(ticketId: string) {
+    if (openTicket === ticketId) {
+      setOpenTicket(null);
+      setReplies([]);
+      setReplyText("");
+      setReplyError("");
+      return;
+    }
+
+    setOpenTicket(ticketId);
+    setReplies([]);
+    setReplyText("");
+    setReplyError("");
+
+    await loadReplies(ticketId);
+  }
+
+  async function refreshConversation() {
+    await loadTickets();
+
+    if (openTicket) {
+      await loadReplies(openTicket);
+    }
+  }
+
+  async function handleSendReply() {
+    const message = replyText.trim();
+
+    if (!openTicket || !message || sending) return;
+
+    setSending(true);
+    setReplyError("");
+
+    try {
+      await sendSupportReply({
+        data: {
+          ticketId: openTicket,
+          message,
+        },
+      });
+
+      setReplyText("");
+      await loadReplies(openTicket);
+      await loadTickets();
+
+      toast.success("Your reply has been sent.");
+    } catch (err) {
+      console.error("[Profile Support] Could not send reply:", err);
+      setReplyError(
+        err instanceof Error
+          ? err.message
+          : "Your reply could not be sent. Please try again.",
+      );
+    } finally {
+      setSending(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadTickets();
+  }, []);
+
+  return (
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 className="font-semibold text-[#344238]">
+            Your support requests
+          </h3>
+          <p className="mt-1 text-xs text-[#788578]">
+            View your messages and replies from our support team.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={() => void refreshConversation()}
+          disabled={loading || repliesLoading}
+          className="inline-flex items-center gap-2 rounded-lg border border-[#D8E2D4] bg-[#F5F3EA] px-3 py-2 text-xs font-semibold text-[#456A49] hover:bg-[#E8EFE5] disabled:opacity-50"
+        >
+          <RefreshCw
+            className={`size-3.5 ${
+              loading || repliesLoading ? "animate-spin" : ""
+            }`}
+          />
+          Refresh
+        </button>
+      </div>
+
+      {loading ? (
+        <div className="flex items-center gap-2 rounded-xl border border-[#DDE5D8] p-4 text-sm text-[#788578]">
+          <Loader2 className="size-4 animate-spin" />
+          Loading your requests...
+        </div>
+      ) : error ? (
+        <div className="rounded-xl border border-[#E8D8CE] bg-[#F8F0EA] p-4 text-sm text-[#956B52]">
+          {error}
+          <button
+            type="button"
+            onClick={() => void loadTickets()}
+            className="ml-2 font-semibold underline"
+          >
+            Try again
+          </button>
+        </div>
+      ) : tickets.length === 0 ? (
+        <div className="rounded-xl border border-dashed border-[#DDE5D8] bg-[#F5F3EA] p-5 text-center">
+          <MessageSquare className="mx-auto size-6 text-[#788578]" />
+          <p className="mt-2 text-sm font-semibold text-[#344238]">
+            No support requests yet
+          </p>
+          <p className="mt-1 text-xs text-[#788578]">
+            Any requests you submit will appear here.
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3">
+          {tickets.map((ticket) => {
+            const isOpen = openTicket === ticket.id;
+
+            return (
+              <div
+                key={ticket.id}
+                className="overflow-hidden rounded-xl border border-[#DDE5D8] bg-[#F5F3EA]"
+              >
+                <div className="p-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-wide text-[#788578]">
+                        {supportTopicLabels[ticket.topic] ??
+                          "Support request"}
+                      </p>
+
+                      <h4 className="mt-1 break-words text-sm font-semibold text-[#344238]">
+                        {ticket.subject}
+                      </h4>
+
+                      <p className="mt-2 flex items-center gap-1.5 text-xs text-[#788578]">
+                        <Clock className="size-3" />
+                        {new Date(ticket.created_at).toLocaleString(
+                          "en-GB",
+                          {
+                            dateStyle: "medium",
+                            timeStyle: "short",
+                          },
+                        )}
+                      </p>
+                    </div>
+
+                    <span className="rounded-full border border-[#D5E2D1] bg-[#E8EFE5] px-3 py-1.5 text-xs font-semibold text-[#456A49]">
+                      {supportStatusLabels[ticket.status] ?? "Unknown"}
+                    </span>
+                  </div>
+
+                  <div className="mt-3 border-t border-[#DDE5D8] pt-3">
+                    <p className="text-[10px] text-[#788578]">
+                      Reference number
+                    </p>
+                    <p className="mt-1 break-all font-mono text-[11px] text-[#344238]">
+                      {ticket.id}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => void toggleConversation(ticket.id)}
+                    className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-[#456A49] hover:underline"
+                  >
+                    <MessageSquare className="size-4" />
+                    {isOpen ? "Hide conversation" : "View conversation"}
+                  </button>
+                </div>
+
+                {isOpen && (
+                  <div className="space-y-4 border-t border-[#DDE5D8] bg-[#FAF9F4] p-4">
+                    <div>
+                      <p className="text-xs font-semibold text-[#344238]">
+                        Original message
+                      </p>
+                      <div className="mt-2 whitespace-pre-wrap rounded-lg border border-[#DDE5D8] bg-white p-3 text-xs leading-6 text-[#566458]">
+                        {ticket.message}
+                      </div>
+                    </div>
+
+                    <div>
+                      <h5 className="text-xs font-semibold text-[#344238]">
+                        Conversation
+                      </h5>
+
+                      {repliesLoading ? (
+                        <div className="mt-3 flex items-center gap-2 text-xs text-[#788578]">
+                          <Loader2 className="size-4 animate-spin" />
+                          Loading replies...
+                        </div>
+                      ) : replyError ? (
+                        <div className="mt-3 rounded-lg border border-[#E8D8CE] bg-[#F8F0EA] p-3 text-xs text-[#956B52]">
+                          {replyError}
+                          <button
+                            type="button"
+                            onClick={() => void loadReplies(ticket.id)}
+                            className="ml-2 font-semibold underline"
+                          >
+                            Try again
+                          </button>
+                        </div>
+                      ) : replies.length === 0 ? (
+                        <p className="mt-2 rounded-lg border border-dashed border-[#DDE5D8] p-3 text-xs text-[#788578]">
+                          No replies yet. Your conversation will appear here
+                          when our team responds.
+                        </p>
+                      ) : (
+                        <div className="mt-3 space-y-3">
+                          {replies.map((reply) => (
+                            <div
+                              key={reply.id}
+                              className={`rounded-lg border p-3 ${
+                                reply.sender_role === "admin"
+                                  ? "border-[#D5E2D1] bg-[#E8EFE5]"
+                                  : "border-[#DDE5D8] bg-white"
+                              }`}
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs font-semibold text-[#344238]">
+                                  {reply.sender_role === "admin"
+                                    ? "Mind Reliever support"
+                                    : "You"}
+                                </p>
+                                <p className="text-[10px] text-[#788578]">
+                                  {new Date(
+                                    reply.created_at,
+                                  ).toLocaleString("en-GB", {
+                                    dateStyle: "medium",
+                                    timeStyle: "short",
+                                  })}
+                                </p>
+                              </div>
+
+                              <p className="mt-2 whitespace-pre-wrap text-xs leading-6 text-[#566458]">
+                                {reply.message}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+
+                    {ticket.status !== "closed" && (
+                      <div className="border-t border-[#DDE5D8] pt-4">
+                        <label
+                          htmlFor={`support-reply-${ticket.id}`}
+                          className="text-xs font-semibold text-[#344238]"
+                        >
+                          Your reply
+                        </label>
+
+                        <textarea
+                          id={`support-reply-${ticket.id}`}
+                          value={replyText}
+                          onChange={(event) =>
+                            setReplyText(event.target.value)
+                          }
+                          maxLength={5000}
+                          rows={4}
+                          placeholder="Write a message to our support team..."
+                          className="input-calm mt-2 w-full resize-y rounded-xl border border-[#D8E2D4] bg-white text-sm text-[#344238]"
+                        />
+
+                        <button
+                          type="button"
+                          onClick={() => void handleSendReply()}
+                          disabled={sending || !replyText.trim()}
+                          className="mt-3 inline-flex items-center gap-2 rounded-lg bg-[#294B32] px-4 py-2.5 text-xs font-semibold text-white transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                        >
+                          {sending ? (
+                            <Loader2 className="size-4 animate-spin" />
+                          ) : (
+                            <Send className="size-4" />
+                          )}
+                          {sending ? "Sending..." : "Send reply"}
+                        </button>
+
+                        {replyError && (
+                          <p className="mt-2 text-xs text-[#956B52]">
+                            {replyError}
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
   );
 }
 
