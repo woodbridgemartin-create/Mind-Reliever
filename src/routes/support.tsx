@@ -1,6 +1,6 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   LifeBuoy,
   ArrowLeft,
@@ -11,9 +11,12 @@ import {
   Mail,
   CheckCircle2,
   Loader2,
+  RefreshCw,
+  Clock,
 } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui";
 import { submitSupportRequest } from "@/lib/account/support.functions";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/support")({
   head: () => ({
@@ -36,6 +39,38 @@ export const Route = createFileRoute("/support")({
 });
 
 const SUPPORT_EMAIL = "support@mindreliever.com";
+
+type SupportStatus = "new" | "in_progress" | "resolved" | "closed";
+
+type CustomerSupportTicket = {
+  id: string;
+  topic: string;
+  subject: string;
+  status: SupportStatus;
+  created_at: string;
+};
+
+const statusLabels: Record<SupportStatus, string> = {
+  new: "New",
+  in_progress: "In progress",
+  resolved: "Resolved",
+  closed: "Closed",
+};
+
+const statusStyles: Record<SupportStatus, string> = {
+  new: "bg-[#edf3ed] text-[#52745a]",
+  in_progress: "bg-[#f5f0df] text-[#806b32]",
+  resolved: "bg-[#e8f2e8] text-[#456b53]",
+  closed: "bg-muted text-muted-foreground",
+};
+
+const topicLabels: Record<string, string> = {
+  account: "Account and login",
+  membership: "Membership and billing",
+  technical: "Technical issue",
+  programme: "Programme and wellbeing",
+  other: "Other",
+};
 
 const faqs = [
   {
@@ -78,6 +113,53 @@ function SupportPage() {
   const [error, setError] = useState("");
   const [ticketReference, setTicketReference] = useState("");
 
+  const [tickets, setTickets] = useState<CustomerSupportTicket[]>([]);
+  const [ticketsLoading, setTicketsLoading] = useState(true);
+  const [ticketsError, setTicketsError] = useState("");
+
+  async function loadMyTickets() {
+    setTicketsLoading(true);
+    setTicketsError("");
+
+    try {
+      const {
+        data: { user },
+        error: userError,
+      } = await supabase.auth.getUser();
+
+      if (userError || !user) {
+        throw new Error("Please sign in to view your support requests.");
+      }
+
+      const db = supabase as any;
+
+      const { data, error: queryError } = await db
+        .from("support_requests")
+        .select("id, topic, subject, status, created_at")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
+
+      if (queryError) {
+        console.error("[Support] Could not load customer tickets:", queryError);
+        throw new Error("Unable to load your support requests. Please try again.");
+      }
+
+      setTickets((data ?? []) as CustomerSupportTicket[]);
+    } catch (err) {
+      setTicketsError(
+        err instanceof Error
+          ? err.message
+          : "Unable to load your support requests.",
+      );
+    } finally {
+      setTicketsLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadMyTickets();
+  }, []);
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
@@ -98,6 +180,8 @@ function SupportPage() {
       setTicketReference(result.reference);
       setSubject("");
       setMessage("");
+
+      await loadMyTickets();
     } catch (err) {
       console.error("[Support] Submission error:", err);
       setError(
@@ -108,6 +192,16 @@ function SupportPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  function formatDate(date: string) {
+    return new Intl.DateTimeFormat("en-GB", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(date));
   }
 
   return (
@@ -169,6 +263,91 @@ function SupportPage() {
             </details>
           ))}
         </div>
+      </section>
+
+      <section className="mt-9">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold">Your support requests</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              View your previous messages and check their progress.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => void loadMyTickets()}
+            disabled={ticketsLoading}
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-50"
+          >
+            <RefreshCw
+              className={`size-4 ${ticketsLoading ? "animate-spin" : ""}`}
+            />
+            Refresh
+          </button>
+        </div>
+
+        {ticketsLoading ? (
+          <div className="mt-5 flex items-center gap-3 rounded-xl border border-border p-5 text-sm text-muted-foreground">
+            <Loader2 className="size-5 animate-spin" />
+            Loading your support requests...
+          </div>
+        ) : ticketsError ? (
+          <div
+            role="alert"
+            className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-5 text-sm text-destructive"
+          >
+            {ticketsError}
+            <button
+              type="button"
+              onClick={() => void loadMyTickets()}
+              className="ml-2 font-semibold underline underline-offset-4"
+            >
+              Try again
+            </button>
+          </div>
+        ) : tickets.length === 0 ? (
+          <div className="mt-5 rounded-xl border border-dashed border-border p-6 text-center">
+            <MessageSquare className="mx-auto size-7 text-muted-foreground" />
+            <h3 className="mt-3 font-semibold">No support requests yet</h3>
+            <p className="mt-1 text-sm text-muted-foreground">
+              When you contact our team, your requests will appear here.
+            </p>
+          </div>
+        ) : (
+          <div className="mt-5 space-y-3">
+            {tickets.map((ticket) => (
+              <Card key={ticket.id} className="p-5">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h3 className="font-semibold">{ticket.subject}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {topicLabels[ticket.topic] ?? "Other"}
+                    </p>
+                  </div>
+
+                  <span
+                    className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold ${
+                      statusStyles[ticket.status] ?? statusStyles.new
+                    }`}
+                  >
+                    {statusLabels[ticket.status] ?? "New"}
+                  </span>
+                </div>
+
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
+                  <span className="flex items-center gap-2">
+                    <Clock className="size-3.5" />
+                    {formatDate(ticket.created_at)}
+                  </span>
+                  <span className="break-all font-mono">
+                    Ref: {ticket.id}
+                  </span>
+                </div>
+              </Card>
+            ))}
+          </div>
+        )}
       </section>
 
       <section className="mt-9">
