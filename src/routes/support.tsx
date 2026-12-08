@@ -13,6 +13,7 @@ import {
   Loader2,
   RefreshCw,
   Clock,
+  FileText,
 } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui";
 import { submitSupportRequest } from "@/lib/account/support.functions";
@@ -58,7 +59,7 @@ const statusLabels: Record<SupportStatus, string> = {
 };
 
 const statusStyles: Record<SupportStatus, string> = {
-  new: "bg-[#edf3ed] text-[#52745a]",
+  new: "bg-muted text-foreground",
   in_progress: "bg-[#f5f0df] text-[#806b32]",
   resolved: "bg-[#e8f2e8] text-[#456b53]",
   closed: "bg-muted text-muted-foreground",
@@ -122,12 +123,10 @@ function SupportPage() {
     setTicketsError("");
 
     try {
-      const {
-        data: { user },
-        error: userError,
-      } = await supabase.auth.getUser();
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
 
-      if (userError || !user) {
+      if (userError || !userData.user) {
         throw new Error("Please sign in to view your support requests.");
       }
 
@@ -136,12 +135,14 @@ function SupportPage() {
       const { data, error: queryError } = await db
         .from("support_requests")
         .select("id, topic, subject, status, created_at")
-        .eq("user_id", user.id)
+        .eq("user_id", userData.user.id)
         .order("created_at", { ascending: false });
 
       if (queryError) {
         console.error("[Support] Could not load customer tickets:", queryError);
-        throw new Error("Unable to load your support requests. Please try again.");
+        throw new Error(
+          "Unable to load your support requests. Please try again.",
+        );
       }
 
       setTickets((data ?? []) as CustomerSupportTicket[]);
@@ -192,16 +193,6 @@ function SupportPage() {
     } finally {
       setSubmitting(false);
     }
-  }
-
-  function formatDate(date: string) {
-    return new Intl.DateTimeFormat("en-GB", {
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-    }).format(new Date(date));
   }
 
   return (
@@ -269,8 +260,8 @@ function SupportPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-xl font-bold">Your support requests</h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              View your previous messages and check their progress.
+            <p className="mt-2 text-sm text-muted-foreground">
+              View your previous messages and check their latest status.
             </p>
           </div>
 
@@ -278,7 +269,7 @@ function SupportPage() {
             type="button"
             onClick={() => void loadMyTickets()}
             disabled={ticketsLoading}
-            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-60"
           >
             <RefreshCw
               className={`size-4 ${ticketsLoading ? "animate-spin" : ""}`}
@@ -289,7 +280,7 @@ function SupportPage() {
 
         {ticketsLoading ? (
           <div className="mt-5 flex items-center gap-3 rounded-xl border border-border p-5 text-sm text-muted-foreground">
-            <Loader2 className="size-5 animate-spin" />
+            <Loader2 className="size-4 animate-spin" />
             Loading your support requests...
           </div>
         ) : ticketsError ? (
@@ -308,10 +299,12 @@ function SupportPage() {
           </div>
         ) : tickets.length === 0 ? (
           <div className="mt-5 rounded-xl border border-dashed border-border p-6 text-center">
-            <MessageSquare className="mx-auto size-7 text-muted-foreground" />
-            <h3 className="mt-3 font-semibold">No support requests yet</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              When you contact our team, your requests will appear here.
+            <FileText className="mx-auto size-7 text-muted-foreground" />
+            <h3 className="mt-3 text-sm font-semibold">
+              No support requests yet
+            </h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Any messages you send to our support team will appear here.
             </p>
           </div>
         ) : (
@@ -320,29 +313,39 @@ function SupportPage() {
               <Card key={ticket.id} className="p-5">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <h3 className="font-semibold">{ticket.subject}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground">
-                      {topicLabels[ticket.topic] ?? "Other"}
+                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                      {topicLabels[ticket.topic] ?? "Support request"}
+                    </p>
+
+                    <h3 className="mt-2 break-words text-base font-bold">
+                      {ticket.subject}
+                    </h3>
+
+                    <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                      <Clock className="size-3.5" />
+                      {new Date(ticket.created_at).toLocaleString("en-GB", {
+                        dateStyle: "medium",
+                        timeStyle: "short",
+                      })}
                     </p>
                   </div>
 
                   <span
-                    className={`inline-flex shrink-0 items-center rounded-full px-3 py-1 text-xs font-semibold ${
-                      statusStyles[ticket.status] ?? statusStyles.new
+                    className={`inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-semibold ${
+                      statusStyles[ticket.status] ?? "bg-muted text-foreground"
                     }`}
                   >
-                    {statusLabels[ticket.status] ?? "New"}
+                    {statusLabels[ticket.status] ?? "Unknown"}
                   </span>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-                  <span className="flex items-center gap-2">
-                    <Clock className="size-3.5" />
-                    {formatDate(ticket.created_at)}
-                  </span>
-                  <span className="break-all font-mono">
-                    Ref: {ticket.id}
-                  </span>
+                <div className="mt-4 border-t border-border pt-3">
+                  <p className="text-xs text-muted-foreground">
+                    Reference number
+                  </p>
+                  <p className="mt-1 break-all font-mono text-xs text-foreground">
+                    {ticket.id}
+                  </p>
                 </div>
               </Card>
             ))}
