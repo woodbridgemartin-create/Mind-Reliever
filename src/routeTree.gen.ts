@@ -10,7 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppRouteImport } from './routes/app'
+import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AssessmentRouteImport } from './routes/assessment'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ContactRouteImport } from './routes/contact'
@@ -23,6 +23,7 @@ import { Route as SubscriptionRouteImport } from './routes/subscription'
 import { Route as SupportRouteImport } from './routes/support'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as AuthenticatedAppRouteImport } from './routes/_authenticated.app'
 import { Route as ProgrammeIndexRouteImport } from './routes/programme.index'
 import { Route as ProgrammeDayRouteImport } from './routes/programme.$day'
 import { Route as ProgrammeCompleteRouteImport } from './routes/programme.complete'
@@ -37,9 +38,8 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/app',
-  path: '/app',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AssessmentRoute = AssessmentRouteImport.update({
@@ -102,6 +102,11 @@ const ToolsRoute = ToolsRouteImport.update({
   path: '/tools',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAppRoute = AuthenticatedAppRouteImport.update({
+  id: '/app',
+  path: '/app',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const ProgrammeIndexRoute = ProgrammeIndexRouteImport.update({
   id: '/programme/',
   path: '/programme/',
@@ -145,7 +150,6 @@ const ToolsRelaxationRoute = ToolsRelaxationRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/app': typeof AppRoute
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
@@ -158,6 +162,7 @@ export interface FileRoutesByFullPath {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
+  '/app': typeof AuthenticatedAppRoute
   '/programme/$day': typeof ProgrammeDayRoute
   '/programme/complete': typeof ProgrammeCompleteRoute
   '/tools/audio': typeof ToolsAudioRoute
@@ -169,7 +174,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/app': typeof AppRoute
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
@@ -181,6 +185,7 @@ export interface FileRoutesByTo {
   '/subscription': typeof SubscriptionRoute
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
+  '/app': typeof AuthenticatedAppRoute
   '/programme/$day': typeof ProgrammeDayRoute
   '/programme/complete': typeof ProgrammeCompleteRoute
   '/tools/audio': typeof ToolsAudioRoute
@@ -193,7 +198,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/app': typeof AppRoute
+  '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/assessment': typeof AssessmentRoute
   '/auth': typeof AuthRoute
   '/contact': typeof ContactRoute
@@ -206,6 +211,7 @@ export interface FileRoutesById {
   '/support': typeof SupportRoute
   '/terms': typeof TermsRoute
   '/tools': typeof ToolsRouteWithChildren
+  '/_authenticated/app': typeof AuthenticatedAppRoute
   '/programme/$day': typeof ProgrammeDayRoute
   '/programme/complete': typeof ProgrammeCompleteRoute
   '/tools/audio': typeof ToolsAudioRoute
@@ -219,7 +225,6 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/app'
     | '/assessment'
     | '/auth'
     | '/contact'
@@ -232,6 +237,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/tools'
+    | '/app'
     | '/programme/$day'
     | '/programme/complete'
     | '/tools/audio'
@@ -243,7 +249,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/app'
     | '/assessment'
     | '/auth'
     | '/contact'
@@ -255,6 +260,7 @@ export interface FileRouteTypes {
     | '/subscription'
     | '/support'
     | '/terms'
+    | '/app'
     | '/programme/$day'
     | '/programme/complete'
     | '/tools/audio'
@@ -266,7 +272,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
-    | '/app'
+    | '/_authenticated'
     | '/assessment'
     | '/auth'
     | '/contact'
@@ -279,6 +285,7 @@ export interface FileRouteTypes {
     | '/support'
     | '/terms'
     | '/tools'
+    | '/_authenticated/app'
     | '/programme/$day'
     | '/programme/complete'
     | '/tools/audio'
@@ -291,7 +298,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AppRoute: typeof AppRoute
+  AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AssessmentRoute: typeof AssessmentRoute
   AuthRoute: typeof AuthRoute
   ContactRoute: typeof ContactRoute
@@ -318,11 +325,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/app': {
-      id: '/app'
-      path: '/app'
-      fullPath: '/app'
-      preLoaderRoute: typeof AppRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/assessment': {
@@ -409,6 +416,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/app': {
+      id: '/_authenticated/app'
+      path: '/app'
+      fullPath: '/app'
+      preLoaderRoute: typeof AuthenticatedAppRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/programme/': {
       id: '/programme/'
       path: '/programme'
@@ -468,6 +482,18 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedRouteChildren {
+  AuthenticatedAppRoute: typeof AuthenticatedAppRoute
+}
+
+const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAppRoute: AuthenticatedAppRoute,
+}
+
+const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
+  AuthenticatedRouteChildren,
+)
+
 interface ToolsRouteChildren {
   ToolsAudioRoute: typeof ToolsAudioRoute
   ToolsBreathingRoute: typeof ToolsBreathingRoute
@@ -488,7 +514,7 @@ const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AppRoute: AppRoute,
+  AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AssessmentRoute: AssessmentRoute,
   AuthRoute: AuthRoute,
   ContactRoute: ContactRoute,
