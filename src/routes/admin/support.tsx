@@ -12,10 +12,7 @@ import {
   ShieldCheck,
   XCircle,
 } from 'lucide-react';
-import {
-  getSupportRequests,
-  updateSupportRequestStatus,
-} from '@/lib/account/support.functions';
+import { supabase } from '@/integrations/supabase/client';
 
 type SupportStatus = 'new' | 'in_progress' | 'resolved' | 'closed';
 
@@ -47,8 +44,43 @@ function AdminSupportPage() {
     setNotice('');
 
     try {
-      const result = await getSupportRequests();
-      setTickets(result as SupportTicket[]);
+      // Check the current signed-in user.
+      const { data: userData, error: userError } =
+        await supabase.auth.getUser();
+
+      if (userError || !userData.user) {
+        throw new Error('Please sign in to access the support inbox.');
+      }
+
+      // Confirm this account is an administrator.
+      const db = supabase as any;
+
+      const { data: admin, error: adminError } = await db
+        .from('admin_users')
+        .select('user_id')
+        .eq('user_id', userData.user.id)
+        .maybeSingle();
+
+      if (adminError || !admin) {
+        throw new Error(
+          'You are not authorised to access the support inbox.',
+        );
+      }
+
+      // Load tickets. Database RLS policies enforce administrator access.
+      const { data, error } = await db
+        .from('support_requests')
+        .select(
+          'id, user_id, email, topic, subject, message, status, created_at',
+        )
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('[Support Admin] Could not load tickets:', error);
+        throw new Error('Unable to load support requests. Please try again.');
+      }
+
+      setTickets((data ?? []) as SupportTicket[]);
     } catch (error) {
       setLoadError(
         error instanceof Error
@@ -69,13 +101,25 @@ function AdminSupportPage() {
     setLoadError('');
 
     try {
-      await updateSupportRequestStatus({
-        data: { ticketId, status },
-      });
+      const db = supabase as any;
+
+      const { data, error } = await db
+        .from('support_requests')
+        .update({ status })
+        .eq('id', ticketId)
+        .select('id, status')
+        .single();
+
+      if (error || !data) {
+        console.error('[Support Admin] Could not update ticket:', error);
+        throw new Error('Unable to update this support request.');
+      }
 
       setTickets((current) =>
         current.map((ticket) =>
-          ticket.id === ticketId ? { ...ticket, status } : ticket,
+          ticket.id === ticketId
+            ? { ...ticket, status: data.status as SupportStatus }
+            : ticket,
         ),
       );
 
@@ -261,6 +305,7 @@ function AdminSupportPage() {
                       >
                         Ticket status
                       </label>
+
                       <select
                         id={`status-${ticket.id}`}
                         value={ticket.status}
