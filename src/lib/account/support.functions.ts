@@ -25,7 +25,7 @@ const supportStatusSchema = z.object({
   ]),
 });
 
-// Shared server-side administrator verification
+// Verify administrator access on the server
 async function requireSupportAdmin(context: {
   userId: string;
   supabase: unknown;
@@ -39,13 +39,16 @@ async function requireSupportAdmin(context: {
     .maybeSingle();
 
   if (error || !admin) {
-    throw new Error('You are not authorised to access the support inbox.');
+    console.error('[Support Admin] Administrator check failed:', error);
+    throw new Error(
+      'You are not authorised to access the support inbox.',
+    );
   }
 
   return db;
 }
 
-// Customer support request submission
+// Customer: submit a support request
 export const submitSupportRequest = createServerFn({ method: 'POST' })
   .inputValidator(supportRequestSchema)
   .middleware([requireSupabaseAuth])
@@ -88,7 +91,7 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
   });
 
 // Administrator: retrieve all support tickets
-export const getSupportRequests = createServerFn({ method: 'GET' })
+export const getSupportRequests = createServerFn({ method: 'POST' })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const db = await requireSupportAdmin(context);
@@ -134,4 +137,3 @@ export const updateSupportRequestStatus = createServerFn({
       status: ticket.status,
     };
   });
-
