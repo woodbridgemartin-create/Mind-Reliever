@@ -1,4 +1,5 @@
 
+
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -23,6 +24,11 @@ const supportStatusSchema = z.object({
     'resolved',
     'closed',
   ]),
+});
+
+const supportReplySchema = z.object({
+  ticketId: z.string().uuid(),
+  message: z.string().trim().min(1).max(5000),
 });
 
 // Verify administrator access on the server
@@ -136,4 +142,104 @@ export const updateSupportRequestStatus = createServerFn({
       id: ticket.id,
       status: ticket.status,
     };
+  });
+
+// Retrieve replies for a ticket.
+// Customers can only access their own ticket; administrators can access all.
+export const getSupportReplies = createServerFn({ method: 'POST' })
+  .inputValidator(z.object({
+    ticketId: z.string().uuid(),
+  }))
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context, data }) => {
+    const db = context.supabase as any;
+
+    const { data: ticket, error: ticketError } = await db
+      .from('support_requests')
+      .select('id, user_id')
+      .eq('id', data.ticketId)
+      .maybeSingle();
+
+    if (ticketError || !ticket) {
+      throw new Error('Support request not found.');
+    }
+
+    const isAdmin = await db
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', context.userId)
+      .maybeSingle();
+
+    if (isAdmin.error) {
+      throw new Error('Unable to verify support access.');
+    }
+
+    if (!isAdmin.data && ticket.user_id !== context.userId) {
+      throw new Error('You are not authorised to view this conversation.');
+    }
+
+    const { data: replies, error } = await db
+      .from('support_replies')
+      .select('id, ticket_id, sender_id, sender_role, message, created_at')
+      .eq('ticket_id', data.ticketId)
+      .order('created_at', { ascending: true });
+
+    if (error) {
+      console.error('[Support] Could not load replies:', error);
+      throw new Error('Unable to load this conversation.');
+    }
+
+    return replies ?? [];
+  });
+
+// Send a reply as an administrator or the owner of the ticket.
+export const sendSupportReply = createServerFn({ method: 'POST' })
+  .inputValidator(supportReplySchema)
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context, data }) => {
+    const db = context.supabase as any;
+
+    const { data: ticket, error: ticketError } = await db
+      .from('support_requests')
+      .select('id, user_id')
+      .eq('id', data.ticketId)
+      .maybeSingle();
+
+    if (ticketError || !ticket) {
+      throw new Error('Support request not found.');
+    }
+
+    const { data: admin, error: adminError } = await db
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', context.userId)
+      .maybeSingle();
+
+    if (adminError) {
+      throw new Error('Unable to verify support permissions.');
+    }
+
+    const senderRole = admin ? 'admin' : 'customer';
+
+    if (!admin && ticket.user_id !== context.userId) {
+      throw new Error('You are not authorised to reply to this request.');
+    }
+
+    const { data: reply, error } = await db
+      .from('support_replies')
+      .insert({
+        ticket_id: data.ticketId,
+        sender_id: context.userId,
+        sender_role: senderRole,
+        message: data.message,
+      })
+      .select('id, ticket_id, sender_id, sender_role, message, created_at')
+      .single();
+
+    if (error || !reply) {
+      console.error('[Support] Could not send reply:', error);
+      throw new Error('Your reply could not be sent. Please try again.');
+    }
+
+    return reply;
   });
