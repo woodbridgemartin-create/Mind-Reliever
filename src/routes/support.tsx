@@ -14,9 +14,15 @@ import {
   RefreshCw,
   Clock,
   FileText,
+  ChevronDown,
+  Send,
 } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui";
-import { submitSupportRequest } from "@/lib/account/support.functions";
+import {
+  submitSupportRequest,
+  getSupportReplies,
+  sendSupportReply,
+} from "@/lib/account/support.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/support")({
@@ -47,7 +53,17 @@ type CustomerSupportTicket = {
   id: string;
   topic: string;
   subject: string;
+  message: string;
   status: SupportStatus;
+  created_at: string;
+};
+
+type SupportReply = {
+  id: string;
+  ticket_id: string;
+  sender_id: string;
+  sender_role: "admin" | "customer";
+  message: string;
   created_at: string;
 };
 
@@ -106,6 +122,13 @@ const faqs = [
   },
 ];
 
+function formatDate(date: string) {
+  return new Date(date).toLocaleString("en-GB", {
+    dateStyle: "medium",
+    timeStyle: "short",
+  });
+}
+
 function SupportPage() {
   const [topic, setTopic] = useState("account");
   const [subject, setSubject] = useState("");
@@ -117,6 +140,15 @@ function SupportPage() {
   const [tickets, setTickets] = useState<CustomerSupportTicket[]>([]);
   const [ticketsLoading, setTicketsLoading] = useState(true);
   const [ticketsError, setTicketsError] = useState("");
+
+  const [expandedTicketId, setExpandedTicketId] = useState<string | null>(null);
+  const [repliesByTicket, setRepliesByTicket] = useState<
+    Record<string, SupportReply[]>
+  >({});
+  const [repliesLoading, setRepliesLoading] = useState<string | null>(null);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [replySending, setReplySending] = useState<string | null>(null);
+  const [replyErrors, setReplyErrors] = useState<Record<string, string>>({});
 
   async function loadMyTickets() {
     setTicketsLoading(true);
@@ -134,7 +166,7 @@ function SupportPage() {
 
       const { data, error: queryError } = await db
         .from("support_requests")
-        .select("id, topic, subject, status, created_at")
+        .select("id, topic, subject, message, status, created_at")
         .eq("user_id", userData.user.id)
         .order("created_at", { ascending: false });
 
@@ -154,6 +186,89 @@ function SupportPage() {
       );
     } finally {
       setTicketsLoading(false);
+    }
+  }
+
+  async function loadTicketReplies(ticketId: string) {
+    setRepliesLoading(ticketId);
+    setReplyErrors((current) => ({ ...current, [ticketId]: "" }));
+
+    try {
+      const replies = await getSupportReplies({
+        data: { ticketId },
+      });
+
+      setRepliesByTicket((current) => ({
+        ...current,
+        [ticketId]: replies as SupportReply[],
+      }));
+    } catch (err) {
+      console.error("[Support] Could not load conversation:", err);
+
+      setReplyErrors((current) => ({
+        ...current,
+        [ticketId]:
+          err instanceof Error
+            ? err.message
+            : "Unable to load this conversation. Please try again.",
+      }));
+    } finally {
+      setRepliesLoading(null);
+    }
+  }
+
+  async function toggleConversation(ticketId: string) {
+    if (expandedTicketId === ticketId) {
+      setExpandedTicketId(null);
+      return;
+    }
+
+    setExpandedTicketId(ticketId);
+
+    if (!repliesByTicket[ticketId]) {
+      await loadTicketReplies(ticketId);
+    }
+  }
+
+  async function handleSendReply(
+    event: FormEvent<HTMLFormElement>,
+    ticketId: string,
+  ) {
+    event.preventDefault();
+
+    const replyMessage = (replyDrafts[ticketId] ?? "").trim();
+
+    if (!replyMessage || replySending) return;
+
+    setReplySending(ticketId);
+    setReplyErrors((current) => ({ ...current, [ticketId]: "" }));
+
+    try {
+      await sendSupportReply({
+        data: {
+          ticketId,
+          message: replyMessage,
+        },
+      });
+
+      setReplyDrafts((current) => ({
+        ...current,
+        [ticketId]: "",
+      }));
+
+      await loadTicketReplies(ticketId);
+    } catch (err) {
+      console.error("[Support] Could not send reply:", err);
+
+      setReplyErrors((current) => ({
+        ...current,
+        [ticketId]:
+          err instanceof Error
+            ? err.message
+            : "Your reply could not be sent. Please try again.",
+      }));
+    } finally {
+      setReplySending(null);
     }
   }
 
@@ -261,7 +376,7 @@ function SupportPage() {
           <div>
             <h2 className="text-xl font-bold">Your support requests</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              View your previous messages and check their latest status.
+              View your previous messages, read replies and respond to our team.
             </p>
           </div>
 
@@ -309,46 +424,215 @@ function SupportPage() {
           </div>
         ) : (
           <div className="mt-5 space-y-3">
-            {tickets.map((ticket) => (
-              <Card key={ticket.id} className="p-5">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                      {topicLabels[ticket.topic] ?? "Support request"}
+            {tickets.map((ticket) => {
+              const isExpanded = expandedTicketId === ticket.id;
+              const replies = repliesByTicket[ticket.id] ?? [];
+
+              return (
+                <Card key={ticket.id} className="p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                        {topicLabels[ticket.topic] ?? "Support request"}
+                      </p>
+
+                      <h3 className="mt-2 break-words text-base font-bold">
+                        {ticket.subject}
+                      </h3>
+
+                      <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
+                        <Clock className="size-3.5" />
+                        {formatDate(ticket.created_at)}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-semibold ${
+                        statusStyles[ticket.status] ?? "bg-muted text-foreground"
+                      }`}
+                    >
+                      {statusLabels[ticket.status] ?? "Unknown"}
+                    </span>
+                  </div>
+
+                  <div className="mt-4 border-t border-border pt-3">
+                    <p className="text-xs text-muted-foreground">
+                      Reference number
                     </p>
-
-                    <h3 className="mt-2 break-words text-base font-bold">
-                      {ticket.subject}
-                    </h3>
-
-                    <p className="mt-2 flex items-center gap-2 text-xs text-muted-foreground">
-                      <Clock className="size-3.5" />
-                      {new Date(ticket.created_at).toLocaleString("en-GB", {
-                        dateStyle: "medium",
-                        timeStyle: "short",
-                      })}
+                    <p className="mt-1 break-all font-mono text-xs text-foreground">
+                      {ticket.id}
                     </p>
                   </div>
 
-                  <span
-                    className={`inline-flex shrink-0 items-center rounded-full px-3 py-1.5 text-xs font-semibold ${
-                      statusStyles[ticket.status] ?? "bg-muted text-foreground"
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => void toggleConversation(ticket.id)}
+                    className="mt-4 inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-muted"
                   >
-                    {statusLabels[ticket.status] ?? "Unknown"}
-                  </span>
-                </div>
+                    <MessageSquare className="size-4" />
+                    {isExpanded ? "Hide conversation" : "View conversation"}
+                    <ChevronDown
+                      className={`size-4 transition-transform ${
+                        isExpanded ? "rotate-180" : ""
+                      }`}
+                    />
+                  </button>
 
-                <div className="mt-4 border-t border-border pt-3">
-                  <p className="text-xs text-muted-foreground">
-                    Reference number
-                  </p>
-                  <p className="mt-1 break-all font-mono text-xs text-foreground">
-                    {ticket.id}
-                  </p>
-                </div>
-              </Card>
-            ))}
+                  {isExpanded && (
+                    <div className="mt-5 border-t border-border pt-5">
+                      <h4 className="text-sm font-bold">Conversation</h4>
+
+                      <div className="mt-4 space-y-4">
+                        <div className="rounded-xl bg-muted/60 p-4">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <p className="text-sm font-semibold">You</p>
+                            <p className="text-xs text-muted-foreground">
+                              {formatDate(ticket.created_at)}
+                            </p>
+                          </div>
+                          <p className="mt-3 whitespace-pre-wrap text-sm leading-6">
+                            {ticket.message}
+                          </p>
+                        </div>
+
+                        {repliesLoading === ticket.id ? (
+                          <div className="flex items-center gap-2 py-3 text-sm text-muted-foreground">
+                            <Loader2 className="size-4 animate-spin" />
+                            Loading conversation...
+                          </div>
+                        ) : replyErrors[ticket.id] &&
+                          !repliesByTicket[ticket.id] ? (
+                          <div
+                            role="alert"
+                            className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+                          >
+                            {replyErrors[ticket.id]}
+                            <button
+                              type="button"
+                              onClick={() => void loadTicketReplies(ticket.id)}
+                              className="ml-2 font-semibold underline underline-offset-4"
+                            >
+                              Try again
+                            </button>
+                          </div>
+                        ) : (
+                          <>
+                            {replies.map((reply) => (
+                              <div
+                                key={reply.id}
+                                className={`rounded-xl p-4 ${
+                                  reply.sender_role === "admin"
+                                    ? "border border-primary/20 bg-primary/5"
+                                    : "bg-muted/60"
+                                }`}
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <p className="text-sm font-semibold">
+                                    {reply.sender_role === "admin"
+                                      ? "Mind Reliever support"
+                                      : "You"}
+                                  </p>
+                                  <p className="text-xs text-muted-foreground">
+                                    {formatDate(reply.created_at)}
+                                  </p>
+                                </div>
+                                <p className="mt-3 whitespace-pre-wrap text-sm leading-6">
+                                  {reply.message}
+                                </p>
+                              </div>
+                            ))}
+
+                            {replies.length === 0 && (
+                              <p className="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground">
+                                No replies yet. When our support team responds,
+                                their message will appear here.
+                              </p>
+                            )}
+                          </>
+                        )}
+                      </div>
+
+                      <form
+                        onSubmit={(event) =>
+                          void handleSendReply(event, ticket.id)
+                        }
+                        className="mt-5 space-y-3"
+                      >
+                        <label
+                          htmlFor={`reply-${ticket.id}`}
+                          className="block text-sm font-semibold"
+                        >
+                          Your reply
+                        </label>
+
+                        <textarea
+                          id={`reply-${ticket.id}`}
+                          value={replyDrafts[ticket.id] ?? ""}
+                          onChange={(event) =>
+                            setReplyDrafts((current) => ({
+                              ...current,
+                              [ticket.id]: event.target.value,
+                            }))
+                          }
+                          className="input-calm min-h-28 w-full"
+                          placeholder="Write a message to our support team..."
+                          maxLength={5000}
+                          required
+                        />
+
+                        {replyErrors[ticket.id] && (
+                          <div
+                            role="alert"
+                            className="rounded-lg border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive"
+                          >
+                            {replyErrors[ticket.id]}
+                          </div>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-3">
+                          <button
+                            type="button"
+                            onClick={() => void loadTicketReplies(ticket.id)}
+                            disabled={repliesLoading === ticket.id}
+                            className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
+                          >
+                            <RefreshCw
+                              className={`size-4 ${
+                                repliesLoading === ticket.id
+                                  ? "animate-spin"
+                                  : ""
+                              }`}
+                            />
+                            Refresh conversation
+                          </button>
+
+                          <button
+                            type="submit"
+                            disabled={
+                              replySending === ticket.id ||
+                              !(replyDrafts[ticket.id] ?? "").trim()
+                            }
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            {replySending === ticket.id ? (
+                              <>
+                                <Loader2 className="size-4 animate-spin" />
+                                Sending...
+                              </>
+                            ) : (
+                              <>
+                                <Send className="size-4" />
+                                Send reply
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
           </div>
         )}
       </section>
