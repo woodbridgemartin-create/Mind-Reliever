@@ -1,4 +1,5 @@
 
+ 
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -16,12 +17,15 @@ import {
   FileText,
   ChevronDown,
   Send,
+  Bell,
 } from "lucide-react";
 import { Card, PageHeader } from "@/components/ui";
 import {
   submitSupportRequest,
   getSupportReplies,
   sendSupportReply,
+  getSupportUnreadCounts,
+  markSupportRepliesRead,
 } from "@/lib/account/support.functions";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -149,6 +153,16 @@ function SupportPage() {
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [replySending, setReplySending] = useState<string | null>(null);
   const [replyErrors, setReplyErrors] = useState<Record<string, string>>({});
+  const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
+
+  async function loadUnreadCounts() {
+    try {
+      const counts = await getSupportUnreadCounts();
+      setUnreadCounts(counts ?? {});
+    } catch (err) {
+      console.error("[Support] Could not load unread counts:", err);
+    }
+  }
 
   async function loadMyTickets() {
     setTicketsLoading(true);
@@ -178,6 +192,7 @@ function SupportPage() {
       }
 
       setTickets((data ?? []) as CustomerSupportTicket[]);
+      await loadUnreadCounts();
     } catch (err) {
       setTicketsError(
         err instanceof Error
@@ -202,6 +217,8 @@ function SupportPage() {
         ...current,
         [ticketId]: replies as SupportReply[],
       }));
+
+      await loadUnreadCounts();
     } catch (err) {
       console.error("[Support] Could not load conversation:", err);
 
@@ -224,9 +241,36 @@ function SupportPage() {
     }
 
     setExpandedTicketId(ticketId);
+    setRepliesLoading(ticketId);
+    setReplyErrors((current) => ({ ...current, [ticketId]: "" }));
 
-    if (!repliesByTicket[ticketId]) {
-      await loadTicketReplies(ticketId);
+    try {
+      await markSupportRepliesRead({
+        data: { ticketId },
+      });
+
+      const replies = await getSupportReplies({
+        data: { ticketId },
+      });
+
+      setRepliesByTicket((current) => ({
+        ...current,
+        [ticketId]: replies as SupportReply[],
+      }));
+
+      await loadUnreadCounts();
+    } catch (err) {
+      console.error("[Support] Could not open conversation:", err);
+
+      setReplyErrors((current) => ({
+        ...current,
+        [ticketId]:
+          err instanceof Error
+            ? err.message
+            : "Unable to load this conversation. Please try again.",
+      }));
+    } finally {
+      setRepliesLoading(null);
     }
   }
 
@@ -257,6 +301,7 @@ function SupportPage() {
       }));
 
       await loadTicketReplies(ticketId);
+      await loadUnreadCounts();
     } catch (err) {
       console.error("[Support] Could not send reply:", err);
 
@@ -309,6 +354,11 @@ function SupportPage() {
       setSubmitting(false);
     }
   }
+
+  const totalUnread = Object.values(unreadCounts).reduce(
+    (total, count) => total + count,
+    0,
+  );
 
   return (
     <div className="mx-auto max-w-5xl">
@@ -380,17 +430,26 @@ function SupportPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void loadMyTickets()}
-            disabled={ticketsLoading}
-            className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`size-4 ${ticketsLoading ? "animate-spin" : ""}`}
-            />
-            Refresh
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            {totalUnread > 0 && (
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#e8f2e8] px-3 py-2 text-xs font-semibold text-[#456b53]">
+                <Bell className="size-3.5" />
+                {totalUnread} unread {totalUnread === 1 ? "reply" : "replies"}
+              </span>
+            )}
+
+            <button
+              type="button"
+              onClick={() => void loadMyTickets()}
+              disabled={ticketsLoading}
+              className="inline-flex items-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`size-4 ${ticketsLoading ? "animate-spin" : ""}`}
+              />
+              Refresh
+            </button>
+          </div>
         </div>
 
         {ticketsLoading ? (
@@ -427,14 +486,24 @@ function SupportPage() {
             {tickets.map((ticket) => {
               const isExpanded = expandedTicketId === ticket.id;
               const replies = repliesByTicket[ticket.id] ?? [];
+              const unread = unreadCounts[ticket.id] ?? 0;
 
               return (
                 <Card key={ticket.id} className="p-5">
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                        {topicLabels[ticket.topic] ?? "Support request"}
-                      </p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                          {topicLabels[ticket.topic] ?? "Support request"}
+                        </p>
+
+                        {unread > 0 && (
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#355746] px-2.5 py-1 text-xs font-semibold text-white">
+                            <Bell className="size-3" />
+                            {unread} unread
+                          </span>
+                        )}
+                      </div>
 
                       <h3 className="mt-2 break-words text-base font-bold">
                         {ticket.subject}
@@ -509,7 +578,7 @@ function SupportPage() {
                             {replyErrors[ticket.id]}
                             <button
                               type="button"
-                              onClick={() => void loadTicketReplies(ticket.id)}
+                              onClick={() => void toggleConversation(ticket.id)}
                               className="ml-2 font-semibold underline underline-offset-4"
                             >
                               Try again
@@ -797,4 +866,4 @@ function SupportPage() {
     </div>
   );
 }
- 
+
