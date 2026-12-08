@@ -6,9 +6,9 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 const supportRequestSchema = z.object({
   topic: z.enum([
     'account',
-    'programme',
     'membership',
     'technical',
+    'programme',
     'other',
   ]),
   subject: z.string().trim().min(3).max(150),
