@@ -1,6 +1,6 @@
 
 import { createFileRoute } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertCircle,
   ArrowLeft,
@@ -91,10 +91,9 @@ function AdminSupportPage() {
     }
   }
 
-  useState(() => {
+  useEffect(() => {
     void loadTickets();
-    return undefined;
-  });
+  }, []);
 
   const counts = {
     new: tickets.filter((ticket) => ticket.status === 'new').length,
@@ -112,19 +111,6 @@ function AdminSupportPage() {
       dateStyle: 'medium',
       timeStyle: 'short',
     });
-
-  const statusLabel = (status: SupportStatus) => {
-    switch (status) {
-      case 'new':
-        return 'New';
-      case 'in_progress':
-        return 'In progress';
-      case 'resolved':
-        return 'Resolved';
-      case 'closed':
-        return 'Closed';
-    }
-  };
 
   return (
     <main className="min-h-screen bg-[#f7f5ef] px-4 py-8 text-[#263c32] sm:px-8">
