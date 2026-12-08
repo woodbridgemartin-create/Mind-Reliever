@@ -15,6 +15,37 @@ const supportRequestSchema = z.object({
   message: z.string().trim().min(10).max(5000),
 });
 
+const supportStatusSchema = z.object({
+  ticketId: z.string().uuid(),
+  status: z.enum([
+    'new',
+    'in_progress',
+    'resolved',
+    'closed',
+  ]),
+});
+
+// Shared server-side administrator verification
+async function requireSupportAdmin(context: {
+  userId: string;
+  supabase: unknown;
+}) {
+  const db = context.supabase as any;
+
+  const { data: admin, error } = await db
+    .from('admin_users')
+    .select('user_id')
+    .eq('user_id', context.userId)
+    .maybeSingle();
+
+  if (error || !admin) {
+    throw new Error('You are not authorised to access the support inbox.');
+  }
+
+  return db;
+}
+
+// Customer support request submission
 export const submitSupportRequest = createServerFn({ method: 'POST' })
   .inputValidator(supportRequestSchema)
   .middleware([requireSupabaseAuth])
@@ -55,3 +86,52 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
       status: ticket.status,
     };
   });
+
+// Administrator: retrieve all support tickets
+export const getSupportRequests = createServerFn({ method: 'GET' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const db = await requireSupportAdmin(context);
+
+    const { data: tickets, error } = await db
+      .from('support_requests')
+      .select(
+        'id, user_id, email, topic, subject, message, status, created_at',
+      )
+      .order('created_at', { ascending: false });
+
+    if (error) {
+      console.error('[Support Admin] Could not load tickets:', error);
+      throw new Error('Unable to load support requests. Please try again.');
+    }
+
+    return tickets ?? [];
+  });
+
+// Administrator: update a ticket's status
+export const updateSupportRequestStatus = createServerFn({
+  method: 'POST',
+})
+  .inputValidator(supportStatusSchema)
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context, data }) => {
+    const db = await requireSupportAdmin(context);
+
+    const { data: ticket, error } = await db
+      .from('support_requests')
+      .update({ status: data.status })
+      .eq('id', data.ticketId)
+      .select('id, status')
+      .single();
+
+    if (error || !ticket) {
+      console.error('[Support Admin] Could not update ticket:', error);
+      throw new Error('Unable to update this support request.');
+    }
+
+    return {
+      id: ticket.id,
+      status: ticket.status,
+    };
+  });
+
