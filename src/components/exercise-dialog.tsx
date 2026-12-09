@@ -1,5 +1,4 @@
 
-
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -19,6 +18,64 @@ import { useWellbeing } from "@/state/wellbeing";
 
 type SpeechState = "idle" | "playing" | "paused";
 
+function getPreferredVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return null;
+  }
+
+  const voices = window.speechSynthesis.getVoices();
+
+  if (!voices.length) return null;
+
+  const englishVoices = voices.filter((voice) =>
+    voice.lang.toLowerCase().startsWith("en")
+  );
+
+  if (!englishVoices.length) return null;
+
+  const britishVoices = englishVoices.filter((voice) =>
+    voice.lang.toLowerCase().startsWith("en-gb")
+  );
+
+  const femaleNameHints = [
+    "female",
+    "woman",
+    "samantha",
+    "victoria",
+    "karen",
+    "moira",
+    "fiona",
+    "serena",
+    "kate",
+    "susan",
+    "zira",
+    "tessa",
+    "veena",
+    "ava",
+    "jenny",
+    "aria",
+    "libby",
+    "sonia",
+    "hazel",
+    "siri",
+  ];
+
+  const findLikelyFemaleVoice = (list: SpeechSynthesisVoice[]) =>
+    list.find((voice) =>
+      femaleNameHints.some((hint) =>
+        voice.name.toLowerCase().includes(hint)
+      )
+    );
+
+  return (
+    findLikelyFemaleVoice(britishVoices) ??
+    findLikelyFemaleVoice(englishVoices) ??
+    britishVoices[0] ??
+    englishVoices[0] ??
+    null
+  );
+}
+
 export function ExerciseDialog({
   exercise,
   open,
@@ -31,11 +88,16 @@ export function ExerciseDialog({
   kind?: ActivityKind;
 }) {
   const { state, completeExercise } = useWellbeing();
+
   const [speechState, setSpeechState] = useState<SpeechState>("idle");
+
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const stopSpeaking = useCallback(() => {
-    if ("speechSynthesis" in window) {
+    if (
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window
+    ) {
       window.speechSynthesis.cancel();
     }
 
@@ -47,7 +109,10 @@ export function ExerciseDialog({
     stopSpeaking();
 
     return () => {
-      if ("speechSynthesis" in window) {
+      if (
+        typeof window !== "undefined" &&
+        "speechSynthesis" in window
+      ) {
         window.speechSynthesis.cancel();
       }
 
@@ -62,7 +127,10 @@ export function ExerciseDialog({
   function startSpeaking() {
     if (!exercise) return;
 
-    if (!("speechSynthesis" in window)) {
+    if (
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window)
+    ) {
       toast.error("Spoken audio is not supported by this browser.");
       return;
     }
@@ -77,9 +145,18 @@ export function ExerciseDialog({
 
     const utterance = new SpeechSynthesisUtterance(text);
 
-    utterance.rate = 0.72;
-    utterance.pitch = 0.85;
-    utterance.volume = 0.8;
+    const preferredVoice = getPreferredVoice();
+
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+      utterance.lang = preferredVoice.lang;
+    } else {
+      utterance.lang = "en-GB";
+    }
+
+    utterance.rate = 0.88;
+    utterance.pitch = 1.02;
+    utterance.volume = 1;
 
     utterance.onstart = () => {
       setSpeechState("playing");
@@ -94,16 +171,27 @@ export function ExerciseDialog({
       utteranceRef.current = null;
       setSpeechState("idle");
 
-      if (event.error !== "canceled" && event.error !== "interrupted") {
+      if (
+        event.error !== "canceled" &&
+        event.error !== "interrupted"
+      ) {
         toast.error("Unable to play the spoken instructions.");
       }
     };
 
     utteranceRef.current = utterance;
+
     window.speechSynthesis.speak(utterance);
   }
 
   function togglePause() {
+    if (
+      typeof window === "undefined" ||
+      !("speechSynthesis" in window)
+    ) {
+      return;
+    }
+
     if (speechState === "playing") {
       window.speechSynthesis.pause();
       setSpeechState("paused");
@@ -122,7 +210,7 @@ export function ExerciseDialog({
       exercise.id,
       exercise.name,
       exercise.duration,
-      kind,
+      kind
     );
 
     toast.success(`${exercise.name} added to your progress.`);
@@ -160,13 +248,16 @@ export function ExerciseDialog({
       <div className="mt-5 rounded-xl border border-[#DEDCCF] bg-[#FFFDF7] p-4">
         <div className="flex items-center gap-2">
           <Volume2 className="size-4 text-[#45694C]" />
+
           <h3 className="text-sm font-semibold text-[#263329]">
             Listen to this practice
           </h3>
         </div>
 
         <p className="mt-1 text-xs leading-5 text-[#68766A]">
-          Listen to the instructions read aloud by your device.
+          Listen to your practice with the best available English voice
+          on your device. A British English voice is preferred where
+          available.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -181,7 +272,8 @@ export function ExerciseDialog({
             </Button>
           )}
 
-          {(speechState === "playing" || speechState === "paused") && (
+          {(speechState === "playing" ||
+            speechState === "paused") && (
             <>
               <Button
                 onClick={togglePause}
@@ -193,6 +285,7 @@ export function ExerciseDialog({
                 ) : (
                   <Pause className="size-4" />
                 )}
+
                 {speechState === "paused" ? "Resume" : "Pause"}
               </Button>
 
@@ -213,6 +306,7 @@ export function ExerciseDialog({
       <div className="mt-6 rounded-xl border border-[#DCE5D8] bg-[#F0F3EB] p-5">
         <div className="flex items-center gap-2">
           <ListChecks className="size-4 text-[#294B32]" />
+
           <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#294B32]">
             Your practice
           </h3>
@@ -227,6 +321,7 @@ export function ExerciseDialog({
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[#D5E2D1] bg-white text-[10px] font-bold text-[#294B32]">
                 {index + 1}
               </span>
+
               <span>{instruction}</span>
             </li>
           ))}
@@ -234,8 +329,8 @@ export function ExerciseDialog({
       </div>
 
       <p className="mt-4 text-[10px] leading-5 text-[#68766A]">
-        Take your time. You can pause or stop whenever you need; there is no
-        perfect way to complete a practice.
+        Take your time. You can pause or stop whenever you need;
+        there is no perfect way to complete a practice.
       </p>
 
       <Button
@@ -249,4 +344,5 @@ export function ExerciseDialog({
     </Modal>
   );
 }
+
 
