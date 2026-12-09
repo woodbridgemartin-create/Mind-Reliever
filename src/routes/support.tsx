@@ -689,5 +689,203 @@ function SupportPage() {
                             className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground disabled:opacity-60"
                           >
                             <RefreshCw
-                             
+                              className={`size-4 ${
+                                repliesLoading === ticket.id
+                                  ? "animate-spin"
+                                  : ""
+                              }`}
+                            />
+                            Refresh conversation
+                          </button>
 
+                          <button
+                            type="submit"
+                            disabled={
+                              replySending === ticket.id ||
+                              !(replyDrafts[ticket.id] ?? "").trim()
+                            }
+                            className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+                          >
+                            {replySending === ticket.id ? (
+                              <>
+                                <Loader2 className="size-4 animate-spin" />
+                                Sending...
+                              </>
+                            ) : (
+                              <>
+                                <Send className="size-4" />
+                                Send reply
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  )}
+                </Card>
+              );
+            })}
+          </div>
+        )}
+      </section>
+
+      <section className="mt-9">
+        <h2 className="flex items-center gap-2 text-xl font-bold">
+          <MessageSquare className="size-5 text-primary" />
+          Contact support
+        </h2>
+
+        <p className="mt-3 text-sm leading-6 text-muted-foreground">
+          Send your message directly to our support system. Your request will
+          be securely associated with your Mind Reliever account.
+        </p>
+
+        <a
+          href={`mailto:${SUPPORT_EMAIL}`}
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-primary underline underline-offset-4"
+        >
+          <Mail className="size-4" />
+          {SUPPORT_EMAIL}
+        </a>
+
+        {ticketReference ? (
+          <Card className="mt-6 border border-primary/20 p-6">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="mt-0.5 size-6 shrink-0 text-primary" />
+
+              <div className="min-w-0">
+                <h3 className="text-lg font-bold">
+                  Your support request has been received
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                  Your message has been saved. Keep your reference number if
+                  you need to contact us about this request.
+                </p>
+
+                <p className="mt-4 break-all rounded-lg bg-muted p-3 font-mono text-sm">
+                  {ticketReference}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={() => setTicketReference("")}
+                  className="mt-5 text-sm font-semibold text-primary underline underline-offset-4"
+                >
+                  Send another request
+                </button>
+              </div>
+            </div>
+          </Card>
+        ) : (
+          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+            <div>
+              <label
+                htmlFor="support-category"
+                className="text-sm font-semibold"
+              >
+                Topic
+              </label>
+
+              <select
+                id="support-category"
+                name="topic"
+                className="input-calm mt-2 w-full"
+                value={topic}
+                onChange={(event) => setTopic(event.target.value)}
+                required
+              >
+                <option value="account">Account and login</option>
+                <option value="membership">Membership and billing</option>
+                <option value="technical">Technical issue</option>
+                <option value="programme">Programme and wellbeing</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div>
+              <label
+                htmlFor="support-subject"
+                className="text-sm font-semibold"
+              >
+                Subject
+              </label>
+
+              <input
+                id="support-subject"
+                name="subject"
+                className="input-calm mt-2 w-full"
+                value={subject}
+                onChange={(event) => setSubject(event.target.value)}
+                placeholder="How can we help?"
+                maxLength={150}
+                minLength={3}
+                required
+              />
+            </div>
+
+            <div>
+              <label
+                htmlFor="support-message"
+                className="text-sm font-semibold"
+              >
+                Message
+              </label>
+
+              <textarea
+                id="support-message"
+                name="message"
+                className="input-calm mt-2 min-h-36 w-full"
+                value={message}
+                onChange={(event) => setMessage(event.target.value)}
+                placeholder="Tell us what happened and how we can help..."
+                maxLength={5000}
+                minLength={10}
+                required
+              />
+            </div>
+
+            {error && (
+              <div
+                role="alert"
+                className="rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive"
+              >
+                {error}
+              </div>
+            )}
+
+            <div className="flex flex-wrap items-center gap-4">
+              <button
+                type="submit"
+                disabled={submitting}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-primary px-5 py-3 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    <MessageSquare className="size-4" />
+                    Submit support request
+                  </>
+                )}
+              </button>
+
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
+                <ShieldCheck className="size-4 shrink-0" />
+                Do not include passwords or payment card details.
+              </p>
+            </div>
+
+            <p className="text-xs leading-5 text-muted-foreground">
+              Your request is saved to Mind Reliever. Email notifications are
+              not yet enabled, so please keep your reference number.
+            </p>
+          </form>
+        )}
+      </section>
+    </div>
+  );
+}
