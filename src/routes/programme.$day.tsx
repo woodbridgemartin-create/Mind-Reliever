@@ -1,4 +1,5 @@
 
+
 import {
   createFileRoute,
   Link,
@@ -13,9 +14,13 @@ import {
   Lightbulb,
   LockKeyhole,
   PenLine,
+  Play,
+  Pause,
+  Square,
+  Volume2,
   Sparkles,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card } from "@/components/ui";
 import { getLesson } from "@/data/programme";
@@ -83,6 +88,64 @@ export const Route = createFileRoute("/programme/$day")({
   component: LessonPage,
 });
 
+type PlaybackStatus = "idle" | "playing" | "paused";
+
+function getPreferredLessonVoice(): SpeechSynthesisVoice | null {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return null;
+  }
+
+  const voices = window.speechSynthesis.getVoices();
+
+  if (!voices.length) return null;
+
+  const englishVoices = voices.filter((voice) =>
+    voice.lang.toLowerCase().startsWith("en")
+  );
+
+  const britishVoices = englishVoices.filter((voice) =>
+    voice.lang.toLowerCase().startsWith("en-gb")
+  );
+
+  const femaleHints = [
+    "female",
+    "woman",
+    "samantha",
+    "victoria",
+    "karen",
+    "moira",
+    "fiona",
+    "serena",
+    "kate",
+    "susan",
+    "zira",
+    "tessa",
+    "veena",
+    "ava",
+    "jenny",
+    "aria",
+    "libby",
+    "sonia",
+    "hazel",
+    "siri",
+  ];
+
+  const findLikelyFemale = (available: SpeechSynthesisVoice[]) =>
+    available.find((voice) =>
+      femaleHints.some((hint) =>
+        voice.name.toLowerCase().includes(hint)
+      )
+    );
+
+  return (
+    findLikelyFemale(britishVoices) ??
+    findLikelyFemale(englishVoices) ??
+    britishVoices[0] ??
+    englishVoices[0] ??
+    voices[0]
+  );
+}
+
 function LessonPage() {
   const { day, lesson, accessRequired } = Route.useLoaderData();
 
@@ -92,6 +155,17 @@ function LessonPage() {
   const [reflection, setReflection] = useState(
     state.reflections[day] ?? ""
   );
+
+  const [playbackStatus, setPlaybackStatus] =
+    useState<PlaybackStatus>("idle");
+
+  const [audioSupported, setAudioSupported] = useState(false);
+
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const lessonSectionsRef = useRef<string[]>([]);
+  const sectionIndexRef = useRef(0);
+  const playbackSessionRef = useRef(0);
+  const mountedRef = useRef(true);
 
   const unlocked = isDayUnlocked(day, state.completedDays);
   const isComplete = state.completedDays.includes(day);
@@ -107,6 +181,150 @@ function LessonPage() {
       setReflection(state.reflections[day] ?? "");
     }
   }, [hydrated, day, state.reflections]);
+
+  const stopLessonAudio = useCallback(() => {
+    playbackSessionRef.current += 1;
+
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+    }
+
+    utteranceRef.current = null;
+    sectionIndexRef.current = 0;
+
+    if (mountedRef.current) {
+      setPlaybackStatus("idle");
+    }
+  }, []);
+
+  const speakNextSection = useCallback(
+    (session: number) => {
+      if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+        setPlaybackStatus("idle");
+        return;
+      }
+
+      if (session !== playbackSessionRef.current) return;
+
+      const sections = lessonSectionsRef.current;
+      const index = sectionIndexRef.current;
+
+      if (index >= sections.length) {
+        utteranceRef.current = null;
+        setPlaybackStatus("idle");
+        sectionIndexRef.current = 0;
+        return;
+      }
+
+      const utterance = new SpeechSynthesisUtterance(sections[index]);
+      utterance.lang = "en-GB";
+      utterance.rate = 0.88;
+      utterance.pitch = 1.02;
+      utterance.volume = 1;
+
+      const voice = getPreferredLessonVoice();
+
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      }
+
+      utterance.onend = () => {
+        if (session !== playbackSessionRef.current) return;
+
+        sectionIndexRef.current += 1;
+        speakNextSection(session);
+      };
+
+      utterance.onerror = (event) => {
+        if (session !== playbackSessionRef.current) return;
+
+        if (event.error !== "canceled" && event.error !== "interrupted") {
+          toast.error("Audio playback could not continue. Please try again.");
+        }
+
+        utteranceRef.current = null;
+        setPlaybackStatus("idle");
+      };
+
+      utteranceRef.current = utterance;
+      window.speechSynthesis.speak(utterance);
+    },
+    []
+  );
+
+  const startLessonAudio = useCallback(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      toast.error("Spoken lessons are not supported by this browser.");
+      return;
+    }
+
+    stopLessonAudio();
+
+    const sections = [
+      `Day ${day}. ${lesson.title}. ${lesson.subtitle}.`,
+      "Introduction.",
+      lesson.introduction,
+      ...lesson.education.flatMap((section) => [
+        section.heading + ".",
+        section.body,
+      ]),
+      `Practical exercise. ${lesson.exercise.title}.`,
+      ...lesson.exercise.instructions.map(
+        (instruction, index) =>
+          `Step ${index + 1}. ${instruction}`
+      ),
+      `Your reflection. ${lesson.reflection}`,
+      `Remember this. ${lesson.takeaway}`,
+      "That is the end of this lesson. Take a moment before continuing.",
+    ];
+
+    lessonSectionsRef.current = sections;
+    sectionIndexRef.current = 0;
+
+    const session = playbackSessionRef.current;
+
+    setPlaybackStatus("playing");
+    speakNextSection(session);
+  }, [day, lesson, speakNextSection, stopLessonAudio]);
+
+  const pauseLessonAudio = useCallback(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      return;
+    }
+
+    window.speechSynthesis.pause();
+    setPlaybackStatus("paused");
+  }, []);
+
+  const resumeLessonAudio = useCallback(() => {
+    if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+      return;
+    }
+
+    window.speechSynthesis.resume();
+    setPlaybackStatus("playing");
+  }, []);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    setAudioSupported(
+      typeof window !== "undefined" &&
+        "speechSynthesis" in window &&
+        "SpeechSynthesisUtterance" in window
+    );
+
+    return () => {
+      mountedRef.current = false;
+      playbackSessionRef.current += 1;
+
+      if (typeof window !== "undefined" && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      utteranceRef.current = null;
+    };
+  }, []);
 
   // MEMBERSHIP OR FREE TRIAL REQUIRED
   if (accessRequired) {
@@ -203,6 +421,8 @@ function LessonPage() {
   }
 
   function handleComplete() {
+    stopLessonAudio();
+
     completeDay(day, reflection.trim());
 
     toast.success(
@@ -220,6 +440,7 @@ function LessonPage() {
     <article className="mx-auto max-w-3xl animate-enter text-[#344238]">
       <Link
         to="/programme"
+        onClick={stopLessonAudio}
         className="mb-7 inline-flex min-h-10 items-center gap-2 text-xs font-bold text-[#66805F] transition-colors hover:text-[#294B32]"
       >
         <ArrowLeft className="size-4" />
@@ -268,6 +489,77 @@ function LessonPage() {
           </p>
         </div>
       </header>
+
+      {/* SPOKEN LESSON PLAYER */}
+      <Card className="mt-6 border border-[#D5E1D0] bg-[#F4F7F0] p-5 shadow-sm sm:p-6">
+        <div className="flex items-start gap-3">
+          <div className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-white text-[#527B50] shadow-sm">
+            <Volume2 className="size-5" />
+          </div>
+
+          <div className="min-w-0 flex-1">
+            <h2 className="font-display text-xl font-semibold text-[#294B32]">
+              Listen to this lesson
+            </h2>
+            <p className="mt-1 text-xs leading-6 text-[#69766A]">
+              Listen to the full lesson, including the exercise and reflection.
+              You can pause or stop whenever you need.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {playbackStatus === "idle" ? (
+            <Button
+              onClick={startLessonAudio}
+              disabled={!audioSupported}
+              className="bg-[#294B32] text-white hover:bg-[#365D3F]"
+            >
+              <Play className="size-4" />
+              Listen to lesson
+            </Button>
+          ) : (
+            <>
+              {playbackStatus === "playing" ? (
+                <Button
+                  onClick={pauseLessonAudio}
+                  className="bg-[#294B32] text-white hover:bg-[#365D3F]"
+                >
+                  <Pause className="size-4" />
+                  Pause
+                </Button>
+              ) : (
+                <Button
+                  onClick={resumeLessonAudio}
+                  className="bg-[#294B32] text-white hover:bg-[#365D3F]"
+                >
+                  <Play className="size-4" />
+                  Resume
+                </Button>
+              )}
+
+              <Button
+                variant="outline"
+                onClick={stopLessonAudio}
+                className="border-[#C9D8C5] bg-white text-[#527B50] hover:bg-[#E8EFE5]"
+              >
+                <Square className="size-3.5" />
+                Stop
+              </Button>
+            </>
+          )}
+        </div>
+
+        <p className="mt-3 text-[10px] leading-5 text-[#788378]">
+          {playbackStatus === "playing"
+            ? "Your lesson is being read aloud."
+            : playbackStatus === "paused"
+              ? "Your lesson is paused. Resume whenever you are ready."
+              : audioSupported
+                ? "Uses your device's available English voice. British English is preferred where available."
+                : "Spoken lessons are not supported by this browser."}
+        </p>
+      </Card>
 
       {/* LESSON CONTENT */}
       <div className="space-y-7 py-9">
@@ -402,7 +694,9 @@ function LessonPage() {
           asChild
           className="text-[#66805F] hover:bg-[#E5EDE1] hover:text-[#294B32]"
         >
-          <Link to="/programme">Back to all days</Link>
+          <Link to="/programme" onClick={stopLessonAudio}>
+            Back to all days
+          </Link>
         </Button>
 
         <Button
@@ -421,4 +715,3 @@ function LessonPage() {
     </article>
   );
 }
-
