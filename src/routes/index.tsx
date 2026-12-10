@@ -364,6 +364,9 @@ function HomePage() {
             >
               How it works
             </a>
+            <a href="#our-story" className="transition hover:text-[#203e31]">
+              Our story
+            </a>
             <a href="#faqs" className="transition hover:text-[#203e31]">
               Questions
             </a>
@@ -660,6 +663,90 @@ function HomePage() {
         </div>
       </section>
 
+      {/* Our story */}
+      <section
+        id="our-story"
+        className="scroll-mt-20 bg-[#e8ece3] px-5 py-24 sm:px-8 lg:px-14 lg:py-32"
+      >
+        <div className="mx-auto grid max-w-[1200px] items-start gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-24">
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[2.3px] text-[#73876f]">
+              The reason behind Mind Reliever
+            </p>
+            <h2 className="mt-5 text-[43px] font-medium leading-[1.04] tracking-[-2px] text-[#293b2e] sm:text-[59px]">
+              Our
+              <br />
+              <span className="font-serif font-normal italic text-[#718b70]">
+                story.
+              </span>
+            </h2>
+            <p className="mt-6 max-w-[360px] text-[14px] leading-7 text-[#6e7c70]">
+              Created from personal experience, with a bigger purpose: to help
+              people make space for their everyday wellbeing.
+            </p>
+          </div>
+
+          <div className="max-w-[720px]">
+            <p className="text-[15px] leading-8 text-[#526454]">
+              Mental health and anxiety can affect every part of life. Sometimes
+              the hardest struggles are the ones other people cannot see.
+            </p>
+            <p className="mt-5 text-[15px] leading-8 text-[#526454]">
+              Mind Reliever was born from a personal understanding of those
+              struggles. For over 30 years, since my teenage years, I have lived
+              with anxiety. I know that everyday life is not always easy. Some
+              days are harder than others, and even when things appear fine on
+              the outside, the challenges going on inside can be difficult to
+              explain.
+            </p>
+            <p className="mt-5 text-[15px] leading-8 text-[#526454]">
+              I have also witnessed the devastating impact that mental health
+              difficulties can have on others. Friends and family members have
+              suffered deeply, and I have experienced the heartbreak of losing
+              people I cared about to suicide. Those experiences have never
+              left me. They have strengthened my belief that more needs to be
+              done to help people feel understood, supported and less alone.
+            </p>
+
+            <h3 className="mt-9 text-[24px] font-medium tracking-[-0.8px] text-[#2b3e30]">
+              Why Mind Reliever exists
+            </h3>
+            <p className="mt-4 text-[14px] leading-8 text-[#6e7c70]">
+              I wanted to create something positive from experiences that have
+              been difficult, both personally and for people close to me. Mind
+              Reliever aims to give people a welcoming place to focus on their
+              everyday wellbeing, understand how they are feeling and explore
+              simple, practical ways to support themselves.
+            </p>
+            <p className="mt-5 text-[14px] leading-8 text-[#6e7c70]">
+              It is about taking small steps, building positive habits and
+              making time for yourself, without pressure, judgement or
+              unrealistic expectations. An app cannot solve every problem or
+              replace professional help, but small steps, encouragement and
+              the right support can make a difference to how people approach
+              each day.
+            </p>
+
+            <h3 className="mt-9 text-[24px] font-medium tracking-[-0.8px] text-[#2b3e30]">
+              A purpose beyond the app
+            </h3>
+            <p className="mt-4 text-[14px] leading-8 text-[#6e7c70]">
+              The ambition for Mind Reliever is to reach as many people as
+              possible and make a meaningful, positive contribution to
+              everyday mental wellbeing. As Mind Reliever grows, we also hope
+              to support mental health charities through donations,
+              contributing to the important work they do for people and
+              families affected by mental health difficulties.
+            </p>
+            <p className="mt-7 border-l-2 border-[#91a58a] pl-5 font-serif text-[22px] italic leading-9 text-[#405b45]">
+              Mind Reliever exists because mental wellbeing matters. Because
+              people matter. And because everyone deserves the opportunity to
+              feel a little better, one day at a time.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Download */}
       <section
         id="download"
@@ -770,6 +857,9 @@ function HomePage() {
                   <a href="#download" className="transition hover:text-white">
                     Download
                   </a>
+                  <a href="#our-story" className="transition hover:text-white">
+                    Our Story
+                  </a>
                   <a href="#faqs" className="transition hover:text-white">
                     Questions
                   </a>
@@ -817,4 +907,3 @@ function HomePage() {
     </main>
   );
 }
-
