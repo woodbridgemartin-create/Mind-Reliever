@@ -1,4 +1,3 @@
-
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -50,7 +49,7 @@ export const Route = createFileRoute("/_authenticated/app")({
 });
 
 function HomePage() {
-  const { state } = useWellbeing();
+  const { state, updatePreferences } = useWellbeing();
   const account = useAccount();
 
   const [welcomeMessage, setWelcomeMessage] = useState(
@@ -97,11 +96,9 @@ function HomePage() {
 
     const voices = window.speechSynthesis.getVoices();
 
-    // Recognise common female voice names across devices.
     const femaleVoiceHints =
       /\b(female|woman|samantha|victoria|karen|serena|zira|aria|jenny|susan|moira|tessa|ava|allison|emma|libby|sonia|natasha|hazel|heather|catherine|kate|amelia|olivia|sarah|sophie|lucy|amy|linda|michelle|joanna|kendra|kimberly|ivy|mary|rebecca|alice|fiona|grace|maisie|june|monica|tina|eva|ellen|cortana)\b/i;
 
-    // Avoid voices commonly identified as male.
     const maleVoiceHints =
       /\b(male|man|david|daniel|james|george|oliver|thomas|arthur|brian|guy|eric|andrew|richard|william|fred|aaron|christopher|matthew|mark|paul|peter|tom|graham|stephen|jack|john|alexander|lee|ryan|rishi|steve|michael|jason|robert)\b/i;
 
@@ -120,7 +117,6 @@ function HomePage() {
       );
     });
 
-    // Female identification takes priority over accent.
     const selectedVoice = [...femaleVoices].sort((a, b) => {
       const score = (voice: SpeechSynthesisVoice) => {
         let result = 0;
@@ -149,8 +145,6 @@ function HomePage() {
       utterance.voice = selectedVoice;
       utterance.lang = selectedVoice.lang;
     } else {
-      // No identifiable female voice was found.
-      // Use the browser default, but tell the user.
       const defaultEnglishVoice = availableVoices.find(
         (voice) => voice.lang.toLowerCase() === "en-gb"
       );
@@ -163,7 +157,7 @@ function HomePage() {
       }
     }
 
-    utterance.rate = 0.90;
+    utterance.rate = 0.9;
     utterance.pitch = selectedVoice ? 1.08 : 1.16;
     utterance.volume = 1;
 
@@ -206,6 +200,38 @@ function HomePage() {
       );
     }
   }, [state.profile.name, account.user?.id]);
+
+  // Dashboard toggle uses the same saved preference as the Profile page.
+  const toggleDailyWelcome = useCallback(
+    (enabled: boolean) => {
+      if (
+        !enabled &&
+        typeof window !== "undefined" &&
+        "speechSynthesis" in window
+      ) {
+        window.speechSynthesis.cancel();
+        setWelcomeMessage("Your Daily Welcome is turned off.");
+      } else if (enabled) {
+        setWelcomeMessage(
+          "Your Daily Welcome is on. Your greeting will play once a day."
+        );
+      }
+
+      updatePreferences({ dailyWelcome: enabled });
+    },
+    [updatePreferences]
+  );
+
+  // Stop audio if the preference is switched off elsewhere.
+  useEffect(() => {
+    if (
+      !state.preferences.dailyWelcome &&
+      typeof window !== "undefined" &&
+      "speechSynthesis" in window
+    ) {
+      window.speechSynthesis.cancel();
+    }
+  }, [state.preferences.dailyWelcome]);
 
   // Play once per day when the dashboard opens.
   useEffect(() => {
@@ -289,36 +315,67 @@ function HomePage() {
       </section>
 
       {/* Daily Welcome */}
-      {state.preferences.dailyWelcome && (
-        <section className="flex flex-col gap-4 rounded-2xl border border-[#DDE5D8] bg-gradient-to-r from-[#EAF0E5] to-[#FFFDF7] p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-4">
-            <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#DCE8D5] text-[#45694A]">
-              <Volume2 className="size-5" />
-            </div>
-
-            <div>
-              <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#58764F]">
-                Your Daily Welcome
-              </p>
-              <p className="mt-1 text-sm font-semibold text-[#294B32]">
-                A moment just for you.
-              </p>
-              <p className="mt-1 text-xs leading-5 text-[#718071]">
-                {welcomeMessage}
-              </p>
-            </div>
+      <section className="flex flex-col gap-4 rounded-2xl border border-[#DDE5D8] bg-gradient-to-r from-[#EAF0E5] to-[#FFFDF7] p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:px-6">
+        <div className="flex items-center gap-4">
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#DCE8D5] text-[#45694A]">
+            <Volume2 className="size-5" />
           </div>
 
-          <button
-            type="button"
-            onClick={speakWelcome}
-            className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#B8CBB4] bg-[#FFFDF7] px-4 text-xs font-bold text-[#34543A] transition-colors hover:bg-[#DCE8D8]"
-          >
-            <Volume2 className="size-4" />
-            Replay welcome
-          </button>
-        </section>
-      )}
+          <div>
+            <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#58764F]">
+              Your Daily Welcome
+            </p>
+            <p className="mt-1 text-sm font-semibold text-[#294B32]">
+              A moment just for you.
+            </p>
+            <p className="mt-1 text-xs leading-5 text-[#718071]">
+              {welcomeMessage}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-[#526453]">
+              {state.preferences.dailyWelcome ? "On" : "Off"}
+            </span>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={state.preferences.dailyWelcome}
+              aria-label="Daily Welcome"
+              onClick={() =>
+                toggleDailyWelcome(!state.preferences.dailyWelcome)
+              }
+              className={`relative inline-flex h-7 w-12 shrink-0 items-center rounded-full border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#66845A] focus-visible:ring-offset-2 ${
+                state.preferences.dailyWelcome
+                  ? "border-[#45694A] bg-[#45694A]"
+                  : "border-[#B8CBB4] bg-[#D9DED4]"
+              }`}
+            >
+              <span
+                className={`inline-block size-5 rounded-full bg-white shadow-sm transition-transform ${
+                  state.preferences.dailyWelcome
+                    ? "translate-x-6"
+                    : "translate-x-1"
+                }`}
+              />
+            </button>
+          </div>
+
+          {state.preferences.dailyWelcome && (
+            <button
+              type="button"
+              onClick={speakWelcome}
+              className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-[#B8CBB4] bg-[#FFFDF7] px-4 text-xs font-bold text-[#34543A] transition-colors hover:bg-[#DCE8D8]"
+            >
+              <Volume2 className="size-4" />
+              Replay welcome
+            </button>
+          )}
+        </div>
+      </section>
 
       {/* Main dashboard */}
       <div className="grid gap-6 xl:grid-cols-[1.45fr_0.85fr]">
@@ -778,5 +835,4 @@ function StatCard({
     </div>
   );
 }
-
 
