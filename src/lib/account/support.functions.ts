@@ -6,72 +6,6 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 const SUPPORT_EMAIL = 'support@mindreliever.com';
 const EMAIL_FROM = 'Mind Reliever <support@mindreliever.com>';
 
-function escapeHtml(value: string): string {
-  return value.replace(/[&<>"']/g, (character) => {
-    const entities: Record<string, string> = {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;',
-    };
-
-    return entities[character];
-  });
-}
-
-async function sendSupportEmail(options: {
-  to: string;
-  subject: string;
-  html: string;
-  text: string;
-  idempotencyKey: string;
-}) {
-  const apiKey = process.env['RESEND_API_KEY'];
-
-  if (!apiKey) {
-    console.error('[Support Email] RESEND_API_KEY is not configured.');
-    return;
-  }
-
-  try {
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'Idempotency-Key': options.idempotencyKey,
-      },
-      body: JSON.stringify({
-        from: EMAIL_FROM,
-        to: [options.to],
-        reply_to: SUPPORT_EMAIL,
-        subject: options.subject,
-        html: options.html,
-        text: options.text,
-      }),
-    });
-
-    if (!response.ok) {
-      const errorDetails = await response.text();
-
-      console.error(
-        '[Support Email] Resend rejected an email:',
-        response.status,
-        errorDetails,
-      );
-
-      return;
-    }
-
-    const result = await response.json();
-
-    console.info('[Support Email] Email accepted by Resend:', result);
-  } catch (error) {
-    console.error('[Support Email] Email delivery request failed:', error);
-  }
-}
-
 const supportRequestSchema = z.object({
   topic: z.enum([
     'account',
@@ -86,12 +20,7 @@ const supportRequestSchema = z.object({
 
 const supportStatusSchema = z.object({
   ticketId: z.string().uuid(),
-  status: z.enum([
-    'new',
-    'in_progress',
-    'resolved',
-    'closed',
-  ]),
+  status: z.enum(['new', 'in_progress', 'resolved', 'closed']),
 });
 
 const supportReplySchema = z.object({
@@ -102,6 +31,49 @@ const supportReplySchema = z.object({
 const supportTicketIdSchema = z.object({
   ticketId: z.string().uuid(),
 });
+
+// Send an email through Resend.
+// Email errors are logged but never prevent a support ticket being saved.
+async function sendSupportEmail(options: {
+  to: string;
+  subject: string;
+  text: string;
+}) {
+  const apiKey = process.env['RESEND_API_KEY'];
+
+  if (!apiKey) {
+    console.error('[Resend] RESEND_API_KEY is missing.');
+    return;
+  }
+
+  try {
+    const response = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: EMAIL_FROM,
+        to: [options.to],
+        reply_to: SUPPORT_EMAIL,
+        subject: options.subject,
+        text: options.text,
+      }),
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      console.error('[Resend] Email sending failed:', result);
+      return;
+    }
+
+    console.info('[Resend] Email accepted:', result);
+  } catch (error) {
+    console.error('[Resend] Email request failed:', error);
+  }
+}
 
 // Verify administrator access on the server.
 async function requireSupportAdmin(context: {
@@ -157,7 +129,9 @@ async function getAuthorisedSupportTicket(
   }
 
   if (!admin && ticket.user_id !== context.userId) {
-    throw new Error('You are not authorised to access this conversation.');
+    throw new Error(
+      'You are not authorised to access this conversation.',
+    );
   }
 
   return {
@@ -202,90 +176,46 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
       );
     }
 
-    const ticketReference = ticket.id;
-    const safeEmail = escapeHtml(email);
-    const safeSubject = escapeHtml(data.subject);
-    const safeMessage = escapeHtml(data.message).replace(/\n/g, '<br />');
-    const safeTopic = escapeHtml(data.topic);
+    // Notify the Mind Reliever support inbox.
+    await sendSupportEmail({
+      to: SUPPORT_EMAIL,
+      subject: `New support request: ${data.subject}`,
+      text: [
+        'A new support request has been submitted.',
+        '',
+        `Reference: ${ticket.id}`,
+        `Customer: ${email}`,
+        `Topic: ${data.topic}`,
+        `Subject: ${data.subject}`,
+        '',
+        'Message:',
+        data.message,
+        '',
+        'Please sign in to the Mind Reliever support dashboard to respond.',
+      ].join('\n'),
+    });
 
-    const customerHtml = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #263329; line-height: 1.6;">
-        <h1 style="color: #345d4b;">We've received your message</h1>
-        <p>Hello,</p>
-        <p>Thank you for contacting Mind Reliever. Your support request has been received successfully.</p>
-        <p><strong>Your ticket reference:</strong><br />${ticketReference}</p>
-        <p><strong>Subject:</strong> ${safeSubject}</p>
-        <p>Our team will review your message and respond through your Mind Reliever support conversation.</p>
-        <p>You can reply to this email if you need to contact us further.</p>
-        <p>Kind regards,<br /><strong>Mind Reliever Support</strong></p>
-        <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 24px 0;" />
-        <p style="font-size: 12px; color: #777;">Mind Reliever is a trading name of Leadsopedia Limited.</p>
-      </div>
-    `;
-
-    const adminHtml = `
-      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #263329; line-height: 1.6;">
-        <h1 style="color: #345d4b;">New support ticket received</h1>
-        <p>A customer has submitted a new support request through Mind Reliever.</p>
-        <p><strong>Ticket reference:</strong><br />${ticketReference}</p>
-        <p><strong>Customer email:</strong> ${safeEmail}</p>
-        <p><strong>Topic:</strong> ${safeTopic}</p>
-        <p><strong>Subject:</strong> ${safeSubject}</p>
-        <p><strong>Message:</strong></p>
-        <div style="background: #f5f3ea; padding: 16px; border-radius: 8px;">
-          ${safeMessage}
-        </div>
-        <p>Sign in to the Mind Reliever support dashboard to manage this ticket and reply to the customer.</p>
-      </div>
-    `;
-
-    const customerText = [
-      'Hello,',
-      '',
-      'Thank you for contacting Mind Reliever.',
-      'Your support request has been received successfully.',
-      '',
-      `Ticket reference: ${ticketReference}`,
-      `Subject: ${data.subject}`,
-      '',
-      'Our team will review your message and respond through your Mind Reliever support conversation.',
-      '',
-      'Kind regards,',
-      'Mind Reliever Support',
-    ].join('\n');
-
-    const adminText = [
-      'New Mind Reliever support ticket',
-      '',
-      `Ticket reference: ${ticketReference}`,
-      `Customer email: ${email}`,
-      `Topic: ${data.topic}`,
-      `Subject: ${data.subject}`,
-      '',
-      'Message:',
-      data.message,
-      '',
-      'Sign in to the Mind Reliever support dashboard to manage this ticket.',
-    ].join('\n');
-
-    // Send both emails independently. Email failures must not undo
-    // a support ticket that has already been saved successfully.
-    await Promise.all([
-      sendSupportEmail({
-        to: SUPPORT_EMAIL,
-        subject: `New support ticket: ${data.subject}`,
-        html: adminHtml,
-        text: adminText,
-        idempotencyKey: `support-admin-${ticketReference}`,
-      }),
-      sendSupportEmail({
-        to: email,
-        subject: 'We've received your Mind Reliever support request',
-        html: customerHtml,
-        text: customerText,
-        idempotencyKey: `support-customer-${ticketReference}`,
-      }),
-    ]);
+    // Confirm receipt to the customer.
+    await sendSupportEmail({
+      to: email,
+      subject: 'We have received your support request',
+      text: [
+        'Hello,',
+        '',
+        'Thank you for contacting Mind Reliever.',
+        'We have received your support request and our team will review it.',
+        '',
+        `Your reference number is: ${ticket.id}`,
+        '',
+        `Subject: ${data.subject}`,
+        '',
+        'You can follow the conversation through the Support area in your account.',
+        '',
+        'Kind regards,',
+        'Mind Reliever Support',
+        SUPPORT_EMAIL,
+      ].join('\n'),
+    });
 
     return {
       reference: ticket.id,
@@ -489,7 +419,7 @@ export const getSupportUnreadCounts = createServerFn({
     const { data: tickets, error: ticketError } = await ticketQuery;
 
     if (ticketError) {
-      console.error('[Support Admin] Could not load ticket list:', ticketError);
+      console.error('[Support] Could not load ticket list:', ticketError);
       throw new Error('Unable to load unread support messages.');
     }
 
@@ -508,7 +438,7 @@ export const getSupportUnreadCounts = createServerFn({
       .in('ticket_id', ticketIds);
 
     if (readsError) {
-      console.error('[Support Admin] Could not load read status:', readsError);
+      console.error('[Support] Could not load read status:', readsError);
       throw new Error('Unable to load unread support messages.');
     }
 
@@ -530,7 +460,7 @@ export const getSupportUnreadCounts = createServerFn({
       .eq('sender_role', senderRole);
 
     if (repliesError) {
-      console.error('[Support Admin] Could not load unread replies:', repliesError);
+      console.error('[Support] Could not load unread replies:', repliesError);
       throw new Error('Unable to load unread support messages.');
     }
 
