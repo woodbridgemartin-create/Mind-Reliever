@@ -1,4 +1,5 @@
 
+
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
@@ -32,18 +33,88 @@ const supportTicketIdSchema = z.object({
   ticketId: z.string().uuid(),
 });
 
+function escapeHtml(value: string) {
+  return value.replace(/[&<>"']/g, (character) => {
+    const entities: Record<string, string> = {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;',
+    };
+
+    return entities[character];
+  });
+}
+
+// The standard Mind Reliever email signature.
+// Keep this consistent with the Havito Mail signature.
+function emailSignatureHtml() {
+  return `
+    <table role="presentation" cellpadding="0" cellspacing="0"
+      style="margin-top:32px;border-collapse:collapse;font-family:Arial,sans-serif;color:#111827;">
+      <tr>
+        <td style="padding-right:18px;vertical-align:top;">
+          <div style="width:52px;height:52px;border-radius:50%;background:#111827;
+            color:#ffffff;text-align:center;line-height:52px;font-size:18px;
+            font-weight:bold;">MR</div>
+        </td>
+        <td style="vertical-align:top;">
+          <div style="font-size:14px;font-weight:bold;">Mind Reliever Support</div>
+          <div style="font-size:13px;margin-top:3px;">Mindreliever</div>
+          <div style="font-size:13px;margin-top:7px;">
+            <a href="mailto:support@mindreliever.com"
+              style="color:#173b68;text-decoration:none;">support@mindreliever.com</a>
+            &nbsp;|&nbsp;
+            <a href="https://mindreliever.com"
+              style="color:#173b68;text-decoration:none;">mindreliever.com</a>
+          </div>
+        </td>
+      </tr>
+    </table>
+    <div style="margin-top:34px;font-size:13px;line-height:1.7;color:#173b68;">
+      Mind Reliever is a trading name of <strong>Leadsopedia Limited.</strong>
+      <br><br>
+      Registered in England and Wales. Company No. 13145058.
+      <br>
+      Registered office: Suite 9, 2 Bicycle Mews, London SW4 6FE.
+    </div>
+  `;
+}
+
+function emailLayoutHtml(content: string) {
+  return `
+    <!DOCTYPE html>
+    <html>
+      <body style="margin:0;padding:30px 15px;background:#f5f3ea;
+        font-family:Arial,sans-serif;color:#294536;">
+        <div style="max-width:600px;margin:0 auto;padding:36px 32px;
+          background:#ffffff;border-radius:14px;">
+          <div style="font-size:22px;font-weight:bold;color:#294536;
+            margin-bottom:28px;">Mind Reliever</div>
+          <div style="font-size:15px;line-height:1.8;color:#425447;">
+            ${content}
+          </div>
+          ${emailSignatureHtml()}
+        </div>
+      </body>
+    </html>
+  `;
+}
+
 // Send an email through Resend.
-// Email errors are logged but never prevent a support ticket being saved.
+// A failed email never prevents the underlying app action from succeeding.
 async function sendSupportEmail(options: {
   to: string;
   subject: string;
   text: string;
-}) {
+  html?: string;
+}): Promise<boolean> {
   const apiKey = process.env['RESEND_API_KEY'];
 
   if (!apiKey) {
     console.error('[Resend] RESEND_API_KEY is missing.');
-    return;
+    return false;
   }
 
   try {
@@ -59,6 +130,7 @@ async function sendSupportEmail(options: {
         reply_to: SUPPORT_EMAIL,
         subject: options.subject,
         text: options.text,
+        ...(options.html ? { html: options.html } : {}),
       }),
     });
 
@@ -66,12 +138,14 @@ async function sendSupportEmail(options: {
 
     if (!response.ok) {
       console.error('[Resend] Email sending failed:', result);
-      return;
+      return false;
     }
 
     console.info('[Resend] Email accepted:', result);
+    return true;
   } catch (error) {
     console.error('[Resend] Email request failed:', error);
+    return false;
   }
 }
 
@@ -110,7 +184,7 @@ async function getAuthorisedSupportTicket(
 
   const { data: ticket, error: ticketError } = await db
     .from('support_requests')
-    .select('id, user_id')
+    .select('id, user_id, email, subject')
     .eq('id', ticketId)
     .maybeSingle();
 
@@ -140,6 +214,114 @@ async function getAuthorisedSupportTicket(
     isAdmin: Boolean(admin),
   };
 }
+
+// Send a welcome email once, after the customer's first successful sign-in.
+export const sendWelcomeEmail = createServerFn({ method: 'POST' })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const email =
+      typeof context.claims.email === 'string'
+        ? context.claims.email.trim().toLowerCase()
+        : '';
+
+    if (!email) {
+      return { sent: false, reason: 'missing_email' };
+    }
+
+    const db = context.supabase as any;
+
+    const { data: profile, error: profileError } = await db
+      .from('profiles')
+      .select('display_name, welcome_email_sent_at')
+      .eq('id', context.userId)
+      .maybeSingle();
+
+    if (profileError || !profile) {
+      console.error('[Welcome Email] Could not load profile:', profileError);
+      return { sent: false, reason: 'profile_unavailable' };
+    }
+
+    if (profile.welcome_email_sent_at) {
+      return { sent: false, reason: 'already_sent' };
+    }
+
+    // Claim the welcome email so simultaneous requests cannot send duplicates.
+    const sentAt = new Date().toISOString();
+
+    const { data: claimed, error: claimError } = await db
+      .from('profiles')
+      .update({ welcome_email_sent_at: sentAt })
+      .eq('id', context.userId)
+      .is('welcome_email_sent_at', null)
+      .select('id')
+      .maybeSingle();
+
+    if (claimError || !claimed) {
+      if (claimError) {
+        console.error('[Welcome Email] Could not claim email:', claimError);
+      }
+
+      return { sent: false, reason: 'already_claimed' };
+    }
+
+    const displayName =
+      typeof profile.display_name === 'string'
+        ? profile.display_name.trim()
+        : '';
+
+    const greeting = displayName
+      ? `Hello ${escapeHtml(displayName)},`
+      : 'Hello,';
+
+    const sent = await sendSupportEmail({
+      to: email,
+      subject: 'Welcome to Mind Reliever',
+      text: [
+        displayName ? `Hello ${displayName},` : 'Hello,',
+        '',
+        'Welcome to Mind Reliever. We are pleased to have you with us.',
+        '',
+        'Your personal space is ready. You can sign in whenever you are ready to explore your programme and wellbeing tools.',
+        '',
+        'There is no rush. Take things one step at a time.',
+        '',
+        'Visit https://mindreliever.com to access your account.',
+        '',
+        'Mind Reliever Support',
+        SUPPORT_EMAIL,
+      ].join('\n'),
+      html: emailLayoutHtml(`
+        <p>${greeting}</p>
+        <p>Welcome to Mind Reliever. We're pleased to have you with us.</p>
+        <p>Your personal space is ready. You can sign in whenever you're ready to explore your programme and wellbeing tools.</p>
+        <p>There is no rush. Take things one step at a time.</p>
+        <p style="margin-top:26px;">
+          <a href="https://mindreliever.com"
+            style="display:inline-block;padding:13px 22px;background:#315840;
+            color:#ffffff;text-decoration:none;border-radius:8px;font-weight:bold;">
+            Visit Mind Reliever
+          </a>
+        </p>
+      `),
+    });
+
+    if (!sent) {
+      // Allow a later sign-in to retry if Resend did not accept the email.
+      const { error: resetError } = await db
+        .from('profiles')
+        .update({ welcome_email_sent_at: null })
+        .eq('id', context.userId)
+        .eq('welcome_email_sent_at', sentAt);
+
+      if (resetError) {
+        console.error('[Welcome Email] Could not reset send status:', resetError);
+      }
+
+      return { sent: false, reason: 'email_failed' };
+    }
+
+    return { sent: true };
+  });
 
 // Customer: submit a support request.
 export const submitSupportRequest = createServerFn({ method: 'POST' })
@@ -176,7 +358,6 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
       );
     }
 
-    // Notify the Mind Reliever support inbox.
     await sendSupportEmail({
       to: SUPPORT_EMAIL,
       subject: `New support request: ${data.subject}`,
@@ -193,9 +374,18 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
         '',
         'Please sign in to the Mind Reliever support dashboard to respond.',
       ].join('\n'),
+      html: emailLayoutHtml(`
+        <h2 style="color:#294536;">New support request</h2>
+        <p><strong>Reference:</strong> ${escapeHtml(ticket.id)}</p>
+        <p><strong>Customer:</strong> ${escapeHtml(email)}</p>
+        <p><strong>Topic:</strong> ${escapeHtml(data.topic)}</p>
+        <p><strong>Subject:</strong> ${escapeHtml(data.subject)}</p>
+        <p><strong>Message:</strong></p>
+        <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
+        <p>Please sign in to the Mind Reliever support dashboard to respond.</p>
+      `),
     });
 
-    // Confirm receipt to the customer.
     await sendSupportEmail({
       to: email,
       subject: 'We have received your support request',
@@ -211,10 +401,16 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
         '',
         'You can follow the conversation through the Support area in your account.',
         '',
-        'Kind regards,',
         'Mind Reliever Support',
         SUPPORT_EMAIL,
       ].join('\n'),
+      html: emailLayoutHtml(`
+        <p>Hello,</p>
+        <p>Thank you for contacting Mind Reliever. We have received your support request and our team will review it.</p>
+        <p><strong>Your reference number:</strong> ${escapeHtml(ticket.id)}</p>
+        <p><strong>Subject:</strong> ${escapeHtml(data.subject)}</p>
+        <p>You can follow the conversation through the Support area in your account.</p>
+      `),
     });
 
     return {
@@ -325,6 +521,69 @@ export const sendSupportReply = createServerFn({ method: 'POST' })
     if (error || !reply) {
       console.error('[Support] Could not send reply:', error);
       throw new Error('Your reply could not be sent. Please try again.');
+    }
+
+    // Notify the customer when an administrator replies.
+    if (isAdmin && ticket.email) {
+      await sendSupportEmail({
+        to: ticket.email,
+        subject: `New reply to your support request: ${ticket.subject}`,
+        text: [
+          'Hello,',
+          '',
+          'There is a new reply to your Mind Reliever support request.',
+          '',
+          `Subject: ${ticket.subject}`,
+          '',
+          'Reply:',
+          data.message,
+          '',
+          'Please sign in to your Mind Reliever account to view the conversation.',
+        ].join('\n'),
+        html: emailLayoutHtml(`
+          <p>Hello,</p>
+          <p>There is a new reply to your Mind Reliever support request.</p>
+          <p><strong>Subject:</strong> ${escapeHtml(ticket.subject ?? '')}</p>
+          <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
+          <p>Please sign in to your Mind Reliever account to view the conversation.</p>
+          <p><a href="https://mindreliever.com"
+            style="color:#315840;font-weight:bold;">Open Mind Reliever</a></p>
+        `),
+      });
+    }
+
+    // Notify the support inbox when a customer replies.
+    if (!isAdmin) {
+      const customerEmail =
+        typeof context.claims.email === 'string'
+          ? context.claims.email.trim().toLowerCase()
+          : 'Not available';
+
+      await sendSupportEmail({
+        to: SUPPORT_EMAIL,
+        subject: `Customer reply: ${ticket.subject}`,
+        text: [
+          'A customer has replied to a support request.',
+          '',
+          `Reference: ${ticket.id}`,
+          `Customer: ${customerEmail}`,
+          `Subject: ${ticket.subject}`,
+          '',
+          'Reply:',
+          data.message,
+          '',
+          'Please sign in to the Mind Reliever support dashboard to respond.',
+        ].join('\n'),
+        html: emailLayoutHtml(`
+          <h2 style="color:#294536;">Customer support reply</h2>
+          <p><strong>Reference:</strong> ${escapeHtml(ticket.id)}</p>
+          <p><strong>Customer:</strong> ${escapeHtml(customerEmail)}</p>
+          <p><strong>Subject:</strong> ${escapeHtml(ticket.subject ?? '')}</p>
+          <p><strong>Reply:</strong></p>
+          <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
+          <p>Please sign in to the Mind Reliever support dashboard to respond.</p>
+        `),
+      });
     }
 
     return reply;
