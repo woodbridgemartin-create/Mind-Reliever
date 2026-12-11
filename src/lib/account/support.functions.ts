@@ -1,11 +1,21 @@
 
-
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 const SUPPORT_EMAIL = 'support@mindreliever.com';
 const EMAIL_FROM = 'Mind Reliever <support@mindreliever.com>';
+
+const EMAIL_SIGNATURE_TEXT = [
+  'Mind Reliever Support',
+  'Mindreliever',
+  'support@mindreliever.com | mindreliever.com',
+  '',
+  'Mind Reliever is a trading name of Leadsopedia Limited.',
+  '',
+  'Registered in England and Wales. Company No. 13145058.',
+  'Registered office: Suite 9, 2 Bicycle Mews, London SW4 6FE.',
+].join('\n');
 
 const supportRequestSchema = z.object({
   topic: z.enum([
@@ -47,8 +57,6 @@ function escapeHtml(value: string) {
   });
 }
 
-// The standard Mind Reliever email signature.
-// Keep this consistent with the Havito Mail signature.
 function emailSignatureHtml() {
   return `
     <table role="presentation" cellpadding="0" cellspacing="0"
@@ -102,8 +110,8 @@ function emailLayoutHtml(content: string) {
   `;
 }
 
-// Send an email through Resend.
-// A failed email never prevents the underlying app action from succeeding.
+// All application emails are sent through Resend.
+// Email failure does not prevent the underlying support action from succeeding.
 async function sendSupportEmail(options: {
   to: string;
   subject: string;
@@ -129,8 +137,10 @@ async function sendSupportEmail(options: {
         to: [options.to],
         reply_to: SUPPORT_EMAIL,
         subject: options.subject,
-        text: options.text,
-        ...(options.html ? { html: options.html } : {}),
+        text: `${options.text.trim()}\n\n${EMAIL_SIGNATURE_TEXT}`,
+        ...(options.html
+          ? { html: emailLayoutHtml(options.html) }
+          : {}),
       }),
     });
 
@@ -141,7 +151,7 @@ async function sendSupportEmail(options: {
       return false;
     }
 
-    console.info('[Resend] Email accepted:', result);
+    console.info('[Resend] Email accepted by Resend.');
     return true;
   } catch (error) {
     console.error('[Resend] Email request failed:', error);
@@ -237,7 +247,10 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
       .maybeSingle();
 
     if (profileError || !profile) {
-      console.error('[Welcome Email] Could not load profile:', profileError);
+      console.error(
+        '[Welcome Email] Could not load profile:',
+        profileError,
+      );
       return { sent: false, reason: 'profile_unavailable' };
     }
 
@@ -245,7 +258,8 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
       return { sent: false, reason: 'already_sent' };
     }
 
-    // Claim the welcome email so simultaneous requests cannot send duplicates.
+    // Claim the email before sending to prevent simultaneous requests
+    // from sending duplicate welcome emails.
     const sentAt = new Date().toISOString();
 
     const { data: claimed, error: claimError } = await db
@@ -258,7 +272,10 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
 
     if (claimError || !claimed) {
       if (claimError) {
-        console.error('[Welcome Email] Could not claim email:', claimError);
+        console.error(
+          '[Welcome Email] Could not claim email:',
+          claimError,
+        );
       }
 
       return { sent: false, reason: 'already_claimed' };
@@ -286,11 +303,8 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
         'There is no rush. Take things one step at a time.',
         '',
         'Visit https://mindreliever.com to access your account.',
-        '',
-        'Mind Reliever Support',
-        SUPPORT_EMAIL,
       ].join('\n'),
-      html: emailLayoutHtml(`
+      html: `
         <p>${greeting}</p>
         <p>Welcome to Mind Reliever. We're pleased to have you with us.</p>
         <p>Your personal space is ready. You can sign in whenever you're ready to explore your programme and wellbeing tools.</p>
@@ -302,11 +316,11 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
             Visit Mind Reliever
           </a>
         </p>
-      `),
+      `,
     });
 
     if (!sent) {
-      // Allow a later sign-in to retry if Resend did not accept the email.
+      // Reset the claim so a later sign-in can retry.
       const { error: resetError } = await db
         .from('profiles')
         .update({ welcome_email_sent_at: null })
@@ -314,7 +328,10 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
         .eq('welcome_email_sent_at', sentAt);
 
       if (resetError) {
-        console.error('[Welcome Email] Could not reset send status:', resetError);
+        console.error(
+          '[Welcome Email] Could not reset send status:',
+          resetError,
+        );
       }
 
       return { sent: false, reason: 'email_failed' };
@@ -374,7 +391,7 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
         '',
         'Please sign in to the Mind Reliever support dashboard to respond.',
       ].join('\n'),
-      html: emailLayoutHtml(`
+      html: `
         <h2 style="color:#294536;">New support request</h2>
         <p><strong>Reference:</strong> ${escapeHtml(ticket.id)}</p>
         <p><strong>Customer:</strong> ${escapeHtml(email)}</p>
@@ -383,7 +400,7 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
         <p><strong>Message:</strong></p>
         <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
         <p>Please sign in to the Mind Reliever support dashboard to respond.</p>
-      `),
+      `,
     });
 
     await sendSupportEmail({
@@ -400,17 +417,14 @@ export const submitSupportRequest = createServerFn({ method: 'POST' })
         `Subject: ${data.subject}`,
         '',
         'You can follow the conversation through the Support area in your account.',
-        '',
-        'Mind Reliever Support',
-        SUPPORT_EMAIL,
       ].join('\n'),
-      html: emailLayoutHtml(`
+      html: `
         <p>Hello,</p>
         <p>Thank you for contacting Mind Reliever. We have received your support request and our team will review it.</p>
         <p><strong>Your reference number:</strong> ${escapeHtml(ticket.id)}</p>
         <p><strong>Subject:</strong> ${escapeHtml(data.subject)}</p>
         <p>You can follow the conversation through the Support area in your account.</p>
-      `),
+      `,
     });
 
     return {
@@ -540,7 +554,7 @@ export const sendSupportReply = createServerFn({ method: 'POST' })
           '',
           'Please sign in to your Mind Reliever account to view the conversation.',
         ].join('\n'),
-        html: emailLayoutHtml(`
+        html: `
           <p>Hello,</p>
           <p>There is a new reply to your Mind Reliever support request.</p>
           <p><strong>Subject:</strong> ${escapeHtml(ticket.subject ?? '')}</p>
@@ -548,7 +562,7 @@ export const sendSupportReply = createServerFn({ method: 'POST' })
           <p>Please sign in to your Mind Reliever account to view the conversation.</p>
           <p><a href="https://mindreliever.com"
             style="color:#315840;font-weight:bold;">Open Mind Reliever</a></p>
-        `),
+        `,
       });
     }
 
@@ -574,7 +588,7 @@ export const sendSupportReply = createServerFn({ method: 'POST' })
           '',
           'Please sign in to the Mind Reliever support dashboard to respond.',
         ].join('\n'),
-        html: emailLayoutHtml(`
+        html: `
           <h2 style="color:#294536;">Customer support reply</h2>
           <p><strong>Reference:</strong> ${escapeHtml(ticket.id)}</p>
           <p><strong>Customer:</strong> ${escapeHtml(customerEmail)}</p>
@@ -582,7 +596,7 @@ export const sendSupportReply = createServerFn({ method: 'POST' })
           <p><strong>Reply:</strong></p>
           <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
           <p>Please sign in to the Mind Reliever support dashboard to respond.</p>
-        `),
+        `,
       });
     }
 
