@@ -18,6 +18,7 @@ import { Button } from '@/components/ui';
 import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { useAccount } from '@/state/account';
+import { sendWelcomeEmail } from '@/lib/account/support.functions';
 
 export const Route = createFileRoute('/auth')({
   head: () => ({
@@ -51,9 +52,15 @@ function AuthPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    if (user && !loading) {
-      void navigate({ to: '/profile', replace: true });
-    }
+    if (!user || loading) return;
+
+    // This is safe to call on subsequent visits:
+    // the server checks welcome_email_sent_at before sending.
+    void sendWelcomeEmail().catch((cause) => {
+      console.error('[Welcome Email] Could not complete request:', cause);
+    });
+
+    void navigate({ to: '/profile', replace: true });
   }, [user, loading, navigate]);
 
   async function submit(event: FormEvent) {
@@ -99,6 +106,8 @@ function AuthPage() {
 
         if (result.error) throw result.error;
 
+        // The authenticated account state will trigger the welcome-email
+        // check above. The server prevents duplicate messages.
         await navigate({ to: '/profile', replace: true });
       }
     } catch (cause) {
@@ -124,7 +133,6 @@ function AuthPage() {
       if (result.error) throw result.error;
     } catch {
       setError('Sign-in could not be completed. Please retry.');
-    } finally {
       setBusy(false);
     }
   }
