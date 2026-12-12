@@ -75,6 +75,13 @@ async function verifySignature(
 export const Route = createFileRoute("/api/signup-notification")({
   server: {
     handlers: {
+      GET: async () => {
+        return Response.json(
+          { status: "Signup notification endpoint is online" },
+          { status: 200 },
+        );
+      },
+
       POST: async ({ request }) => {
         try {
           const rawBody = await request.text();
@@ -235,3 +242,4 @@ export const Route = createFileRoute("/api/signup-notification")({
     },
   },
 });
+
