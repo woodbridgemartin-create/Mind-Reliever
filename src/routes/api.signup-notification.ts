@@ -76,10 +76,29 @@ export const Route = createFileRoute("/api/signup-notification")({
   server: {
     handlers: {
       GET: async () => {
-        return Response.json(
-          { status: "Signup notification endpoint is online" },
-          { status: 200 },
+        const secret = process.env.SIGNUP_HMAC_SECRET;
+
+        if (!secret) {
+          return Response.json({
+            configured: false,
+            error: "HMAC secret unavailable",
+          });
+        }
+
+        const digest = await crypto.subtle.digest(
+          "SHA-256",
+          new TextEncoder().encode(secret),
         );
+
+        const fingerprint = Array.from(new Uint8Array(digest))
+          .map((byte) => byte.toString(16).padStart(2, "0"))
+          .join("")
+          .slice(0, 12);
+
+        return Response.json({
+          configured: true,
+          fingerprint,
+        });
       },
 
       POST: async ({ request }) => {
