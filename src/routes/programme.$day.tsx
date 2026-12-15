@@ -1,5 +1,3 @@
-
-
 import {
   createFileRoute,
   Link,
@@ -90,60 +88,76 @@ export const Route = createFileRoute("/programme/$day")({
 
 type PlaybackStatus = "idle" | "playing" | "paused";
 
-function getPreferredLessonVoice(): SpeechSynthesisVoice | null {
+function getPreferredLessonVoice(): Promise<SpeechSynthesisVoice | null> {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return null;
+    return Promise.resolve(null);
   }
 
-  const voices = window.speechSynthesis.getVoices();
+  const synthesis = window.speechSynthesis;
 
-  if (!voices.length) return null;
+  const findVoice = () => {
+    const voices = synthesis.getVoices();
 
-  const englishVoices = voices.filter((voice) =>
-    voice.lang.toLowerCase().startsWith("en")
-  );
+    const femaleHints = [
+      "female", "woman", "samantha", "victoria", "karen",
+      "moira", "fiona", "serena", "kate", "susan", "zira",
+      "tessa", "veena", "ava", "jenny", "aria", "libby",
+      "sonia", "hazel", "siri",
+    ];
 
-  const britishVoices = englishVoices.filter((voice) =>
-    voice.lang.toLowerCase().startsWith("en-gb")
-  );
+    const maleHints = [
+      "male", "man", "daniel", "george", "ryan", "arthur",
+      "oliver", "thomas", "james", "fred", "lee", "guy",
+      "tom", "aaron", "andrew", "david", "mark", "stephen",
+      "matthew", "liam", "noah",
+    ];
 
-  const femaleHints = [
-    "female",
-    "woman",
-    "samantha",
-    "victoria",
-    "karen",
-    "moira",
-    "fiona",
-    "serena",
-    "kate",
-    "susan",
-    "zira",
-    "tessa",
-    "veena",
-    "ava",
-    "jenny",
-    "aria",
-    "libby",
-    "sonia",
-    "hazel",
-    "siri",
-  ];
-
-  const findLikelyFemale = (available: SpeechSynthesisVoice[]) =>
-    available.find((voice) =>
-      femaleHints.some((hint) =>
-        voice.name.toLowerCase().includes(hint)
-      )
+    const britishVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().startsWith("en-gb")
     );
 
-  return (
-    findLikelyFemale(britishVoices) ??
-    findLikelyFemale(englishVoices) ??
-    britishVoices[0] ??
-    englishVoices[0] ??
-    voices[0]
-  );
+    const englishVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().startsWith("en")
+    );
+
+    const isFemale = (voice: SpeechSynthesisVoice) =>
+      femaleHints.some((hint) => voice.name.toLowerCase().includes(hint));
+
+    const isMale = (voice: SpeechSynthesisVoice) =>
+      maleHints.some((hint) => voice.name.toLowerCase().includes(hint));
+
+    return (
+      britishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
+      englishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
+      null
+    );
+  };
+
+  const existingVoice = findVoice();
+  if (existingVoice) return Promise.resolve(existingVoice);
+
+  return new Promise((resolve) => {
+    let finished = false;
+
+    const finish = (voice: SpeechSynthesisVoice | null) => {
+      if (finished) return;
+      finished = true;
+      synthesis.removeEventListener("voiceschanged", checkVoices);
+      window.clearTimeout(timeout);
+      resolve(voice);
+    };
+
+    const checkVoices = () => {
+      const voice = findVoice();
+      if (voice) finish(voice);
+    };
+
+    const timeout = window.setTimeout(() => {
+      finish(findVoice());
+    }, 2000);
+
+    synthesis.addEventListener("voiceschanged", checkVoices);
+  });
 }
 
 function LessonPage() {
@@ -162,6 +176,7 @@ function LessonPage() {
   const [audioSupported, setAudioSupported] = useState(false);
 
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const lessonVoiceRef = useRef<SpeechSynthesisVoice | null>(null);
   const lessonSectionsRef = useRef<string[]>([]);
   const sectionIndexRef = useRef(0);
   const playbackSessionRef = useRef(0);
@@ -217,17 +232,19 @@ function LessonPage() {
       }
 
       const utterance = new SpeechSynthesisUtterance(sections[index]);
-      utterance.lang = "en-GB";
-      utterance.rate = 0.88;
-      utterance.pitch = 1.02;
-      utterance.volume = 1;
+      const voice = lessonVoiceRef.current;
 
-      const voice = getPreferredLessonVoice();
-
-      if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang;
+      if (!voice) {
+        setPlaybackStatus("idle");
+        toast.error("A British male voice is not available on this device.");
+        return;
       }
+
+      utterance.voice = voice;
+      utterance.lang = voice.lang;
+      utterance.rate = 0.88;
+      utterance.pitch = 0.95;
+      utterance.volume = 1;
 
       utterance.onend = () => {
         if (session !== playbackSessionRef.current) return;
@@ -253,13 +270,31 @@ function LessonPage() {
     []
   );
 
-  const startLessonAudio = useCallback(() => {
+  const startLessonAudio = useCallback(async () => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       toast.error("Spoken lessons are not supported by this browser.");
       return;
     }
 
     stopLessonAudio();
+
+    const session = playbackSessionRef.current;
+
+    toast.info("Finding a British male voice...");
+
+    const voice = await getPreferredLessonVoice();
+
+    if (session !== playbackSessionRef.current) return;
+
+    if (!voice) {
+      setPlaybackStatus("idle");
+      toast.error(
+        "A British male voice could not be found on this device. Please check its installed speech voices."
+      );
+      return;
+    }
+
+    lessonVoiceRef.current = voice;
 
     const sections = [
       `Day ${day}. ${lesson.title}. ${lesson.subtitle}.`,
@@ -281,8 +316,6 @@ function LessonPage() {
 
     lessonSectionsRef.current = sections;
     sectionIndexRef.current = 0;
-
-    const session = playbackSessionRef.current;
 
     setPlaybackStatus("playing");
     speakNextSection(session);
@@ -556,7 +589,7 @@ function LessonPage() {
             : playbackStatus === "paused"
               ? "Your lesson is paused. Resume whenever you are ready."
               : audioSupported
-                ? "Uses your device's available English voice. British English is preferred where available."
+                ? "Uses a British male voice where one is available on your device."
                 : "Spoken lessons are not supported by this browser."}
         </p>
       </Card>
