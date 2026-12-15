@@ -761,8 +761,8 @@ const partnerApplicationSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
   platforms: z.string().trim().min(2).max(300),
-  profiles: z.string().trim().min(3).max(1000),
-  location: z.string().trim().min(2).max(150),
+  profiles: z.string().trim().max(1000).optional().default(''),
+  location: z.string().trim().max(150).optional().default(''),
   audienceSize: z.string().trim().min(1).max(100),
   message: z.string().trim().min(10).max(3000),
   website: z.string().max(200).optional().default(''),
@@ -778,14 +778,17 @@ export const submitPartnerApplication = createServerFn({
       return { success: true };
     }
 
+    const profiles = data.profiles || 'Not provided';
+    const location = data.location || 'Not provided';
+
     const applicationText = [
       'A new Mind Reliever Creator Partner application has been received.',
       '',
       `Name: ${data.name}`,
       `Email: ${data.email}`,
       `Social platforms: ${data.platforms}`,
-      `Profile links: ${data.profiles}`,
-      `Location / main audience: ${data.location}`,
+      `Profile links: ${profiles}`,
+      `Location / main audience: ${location}`,
       `Approximate audience size: ${data.audienceSize}`,
       '',
       'Why they want to partner with Mind Reliever:',
@@ -800,8 +803,8 @@ export const submitPartnerApplication = createServerFn({
       <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
       <p><strong>Social platforms:</strong> ${escapeHtml(data.platforms)}</p>
       <p><strong>Profile links:</strong></p>
-      <div style="white-space:pre-wrap;">${escapeHtml(data.profiles)}</div>
-      <p><strong>Location / main audience:</strong> ${escapeHtml(data.location)}</p>
+      <div style="white-space:pre-wrap;">${escapeHtml(profiles)}</div>
+      <p><strong>Location / main audience:</strong> ${escapeHtml(location)}</p>
       <p><strong>Approximate audience size:</strong> ${escapeHtml(data.audienceSize)}</p>
       <p><strong>Why they want to partner with Mind Reliever:</strong></p>
       <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
