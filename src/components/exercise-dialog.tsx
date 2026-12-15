@@ -25,57 +25,8 @@ function getPreferredVoice(): Promise<SpeechSynthesisVoice | null> {
 
   const synthesis = window.speechSynthesis;
 
-  const findMaleBritishVoice = () => {
+  const findBestVoice = (): SpeechSynthesisVoice | null => {
     const voices = synthesis.getVoices();
-
-    const femaleNameHints = [
-      "female",
-      "woman",
-      "samantha",
-      "victoria",
-      "karen",
-      "moira",
-      "fiona",
-      "serena",
-      "kate",
-      "susan",
-      "zira",
-      "tessa",
-      "veena",
-      "ava",
-      "jenny",
-      "aria",
-      "libby",
-      "sonia",
-      "hazel",
-      "siri",
-      "google uk english female",
-    ];
-
-    const maleNameHints = [
-      "male",
-      "man",
-      "daniel",
-      "george",
-      "ryan",
-      "arthur",
-      "oliver",
-      "thomas",
-      "james",
-      "fred",
-      "lee",
-      "guy",
-      "tom",
-      "aaron",
-      "andrew",
-      "david",
-      "mark",
-      "stephen",
-      "matthew",
-      "liam",
-      "noah",
-      "google uk english male",
-    ];
 
     const britishVoices = voices.filter((voice) =>
       voice.lang.toLowerCase().startsWith("en-gb")
@@ -85,24 +36,26 @@ function getPreferredVoice(): Promise<SpeechSynthesisVoice | null> {
       voice.lang.toLowerCase().startsWith("en")
     );
 
-    const isFemale = (voice: SpeechSynthesisVoice) => {
-      const name = voice.name.toLowerCase();
-      return femaleNameHints.some((hint) => name.includes(hint));
-    };
+    const maleHints = [
+      "male", "man", "daniel", "george", "ryan", "arthur",
+      "oliver", "thomas", "james", "fred", "lee", "guy",
+      "tom", "aaron", "andrew", "david", "mark", "stephen",
+      "matthew", "liam", "noah"
+    ];
 
-    const isMale = (voice: SpeechSynthesisVoice) => {
-      const name = voice.name.toLowerCase();
-      return maleNameHints.some((hint) => name.includes(hint));
-    };
+    const isMale = (voice: SpeechSynthesisVoice) =>
+      maleHints.some((hint) => voice.name.toLowerCase().includes(hint));
 
     return (
-      britishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
-      englishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
+      britishVoices.find(isMale) ??
+      britishVoices[0] ??
+      englishVoices[0] ??
+      voices[0] ??
       null
     );
   };
 
-  const existingVoice = findMaleBritishVoice();
+  const existingVoice = findBestVoice();
 
   if (existingVoice) {
     return Promise.resolve(existingVoice);
@@ -111,24 +64,19 @@ function getPreferredVoice(): Promise<SpeechSynthesisVoice | null> {
   return new Promise((resolve) => {
     let finished = false;
 
-    const finish = (voice: SpeechSynthesisVoice | null) => {
+    const finish = () => {
       if (finished) return;
-
       finished = true;
       synthesis.removeEventListener("voiceschanged", checkVoices);
       window.clearTimeout(timeout);
-      resolve(voice);
+      resolve(findBestVoice());
     };
 
     const checkVoices = () => {
-      const voice = findMaleBritishVoice();
-
-      if (voice) finish(voice);
+      if (synthesis.getVoices().length > 0) finish();
     };
 
-    const timeout = window.setTimeout(() => {
-      finish(findMaleBritishVoice());
-    }, 2000);
+    const timeout = window.setTimeout(finish, 1500);
 
     synthesis.addEventListener("voiceschanged", checkVoices);
   });
@@ -197,13 +145,6 @@ export function ExerciseDialog({
 
     const preferredVoice = await getPreferredVoice();
 
-    if (!preferredVoice) {
-      toast.error(
-        "A British male voice could not be found on this device. Please check its installed speech voices."
-      );
-      return;
-    }
-
     const text = [
       exercise.name,
       exercise.description,
@@ -212,8 +153,13 @@ export function ExerciseDialog({
 
     const utterance = new SpeechSynthesisUtterance(text);
 
-    utterance.voice = preferredVoice;
-    utterance.lang = preferredVoice.lang;
+    if (preferredVoice) {
+      utterance.voice = preferredVoice;
+      utterance.lang = preferredVoice.lang;
+    } else {
+      utterance.lang = "en-GB";
+    }
+
     utterance.rate = 0.88;
     utterance.pitch = 0.95;
     utterance.volume = 1;
@@ -316,7 +262,7 @@ export function ExerciseDialog({
 
         <p className="mt-1 text-xs leading-5 text-[#68766A]">
           This practice uses a British male voice where one is
-          available on your device.
+          available on your device, with a suitable fallback if not.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -403,5 +349,4 @@ export function ExerciseDialog({
     </Modal>
   );
 }
-
 
