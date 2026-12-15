@@ -1,3 +1,4 @@
+
 import {
   createFileRoute,
   Link,
@@ -95,7 +96,7 @@ function getPreferredLessonVoice(): Promise<SpeechSynthesisVoice | null> {
 
   const synthesis = window.speechSynthesis;
 
-  const findVoice = () => {
+  const findVoice = (): SpeechSynthesisVoice | null => {
     const voices = synthesis.getVoices();
 
     const femaleHints = [
@@ -129,18 +130,28 @@ function getPreferredLessonVoice(): Promise<SpeechSynthesisVoice | null> {
     return (
       britishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
       englishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
+      britishVoices.find((voice) => !isFemale(voice)) ??
+      englishVoices.find((voice) => !isFemale(voice)) ??
+      britishVoices[0] ??
+      englishVoices[0] ??
+      voices[0] ??
       null
     );
   };
 
   const existingVoice = findVoice();
-  if (existingVoice) return Promise.resolve(existingVoice);
+
+  if (existingVoice) {
+    return Promise.resolve(existingVoice);
+  }
 
   return new Promise((resolve) => {
     let finished = false;
+    let timeout: number;
 
     const finish = (voice: SpeechSynthesisVoice | null) => {
       if (finished) return;
+
       finished = true;
       synthesis.removeEventListener("voiceschanged", checkVoices);
       window.clearTimeout(timeout);
@@ -149,12 +160,15 @@ function getPreferredLessonVoice(): Promise<SpeechSynthesisVoice | null> {
 
     const checkVoices = () => {
       const voice = findVoice();
-      if (voice) finish(voice);
+
+      if (voice) {
+        finish(voice);
+      }
     };
 
-    const timeout = window.setTimeout(() => {
+    timeout = window.setTimeout(() => {
       finish(findVoice());
-    }, 2000);
+    }, 1000);
 
     synthesis.addEventListener("voiceschanged", checkVoices);
   });
@@ -234,14 +248,14 @@ function LessonPage() {
       const utterance = new SpeechSynthesisUtterance(sections[index]);
       const voice = lessonVoiceRef.current;
 
-      if (!voice) {
-        setPlaybackStatus("idle");
-        toast.error("A British male voice is not available on this device.");
-        return;
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      } else {
+        // Allow the browser or device to use its own default voice.
+        utterance.lang = "en-GB";
       }
 
-      utterance.voice = voice;
-      utterance.lang = voice.lang;
       utterance.rate = 0.88;
       utterance.pitch = 0.95;
       utterance.volume = 1;
@@ -280,20 +294,14 @@ function LessonPage() {
 
     const session = playbackSessionRef.current;
 
-    toast.info("Finding a British male voice...");
+    toast.info("Preparing your lesson audio...");
 
     const voice = await getPreferredLessonVoice();
 
     if (session !== playbackSessionRef.current) return;
 
-    if (!voice) {
-      setPlaybackStatus("idle");
-      toast.error(
-        "A British male voice could not be found on this device. Please check its installed speech voices."
-      );
-      return;
-    }
-
+    // A missing preferred voice must not prevent the lesson from playing.
+    // A null voice tells the browser to use its default voice.
     lessonVoiceRef.current = voice;
 
     const sections = [
@@ -341,6 +349,7 @@ function LessonPage() {
 
   useEffect(() => {
     mountedRef.current = true;
+
     setAudioSupported(
       typeof window !== "undefined" &&
         "speechSynthesis" in window &&
@@ -589,7 +598,7 @@ function LessonPage() {
             : playbackStatus === "paused"
               ? "Your lesson is paused. Resume whenever you are ready."
               : audioSupported
-                ? "Uses a British male voice where one is available on your device."
+                ? "Uses a British male voice where available, with your device's default voice as a fallback."
                 : "Spoken lessons are not supported by this browser."}
         </p>
       </Card>
@@ -748,3 +757,4 @@ function LessonPage() {
     </article>
   );
 }
+
