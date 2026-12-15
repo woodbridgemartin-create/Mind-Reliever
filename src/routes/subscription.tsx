@@ -332,6 +332,16 @@ function SubscriptionPage() {
                 </li>
               </ul>
 
+              <div className="mb-5 border-t border-[#E2E8DE] pt-4">
+                <Link
+                  to="/refunds"
+                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#456A49] underline underline-offset-4 hover:text-[#294B32]"
+                >
+                  14-day refund policy and cancellations
+                  <ArrowRight className="size-4" />
+                </Link>
+              </div>
+
               <Badge className="w-fit border border-[#E5D8CD] bg-[#F3EAE2] text-[#956B52]">
                 Payments not connected
               </Badge>
@@ -381,6 +391,17 @@ function SubscriptionPage() {
             </p>
           </div>
         </div>
+
+        <p className="mt-5 border-t border-[#E2E8DE] pt-4 text-sm text-[#788578]">
+          Please read our{" "}
+          <Link
+            to="/refunds"
+            className="font-semibold text-[#456A49] underline underline-offset-4 hover:text-[#294B32]"
+          >
+            refund and cancellation policy
+          </Link>{" "}
+          before purchasing a membership.
+        </p>
       </section>
 
       {/* PAYMENT STATUS */}
@@ -409,3 +430,4 @@ function SubscriptionPage() {
     </div>
   );
 }
+
