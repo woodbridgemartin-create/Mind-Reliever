@@ -1,3 +1,4 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -48,6 +49,76 @@ export const Route = createFileRoute("/_authenticated/app")({
   component: HomePage,
 });
 
+function getPreferredWelcomeVoice(): Promise<SpeechSynthesisVoice | null> {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    return Promise.resolve(null);
+  }
+
+  const synthesis = window.speechSynthesis;
+
+  const findVoice = () => {
+    const voices = synthesis.getVoices();
+
+    const femaleHints = [
+      "female", "woman", "samantha", "victoria", "karen", "moira",
+      "fiona", "serena", "kate", "susan", "zira", "tessa", "veena",
+      "ava", "jenny", "aria", "libby", "sonia", "hazel", "siri",
+      "emma", "olivia", "sarah", "sophie", "lucy", "amy",
+    ];
+
+    const maleHints = [
+      "male", "man", "daniel", "george", "ryan", "arthur", "oliver",
+      "thomas", "james", "fred", "guy", "tom", "aaron", "andrew",
+      "david", "mark", "stephen", "matthew", "liam", "noah",
+      "graham", "jack", "john", "richard", "william",
+    ];
+
+    const britishVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().startsWith("en-gb")
+    );
+
+    const englishVoices = voices.filter((voice) =>
+      voice.lang.toLowerCase().startsWith("en")
+    );
+
+    const isFemale = (voice: SpeechSynthesisVoice) =>
+      femaleHints.some((hint) => voice.name.toLowerCase().includes(hint));
+
+    const isMale = (voice: SpeechSynthesisVoice) =>
+      maleHints.some((hint) => voice.name.toLowerCase().includes(hint));
+
+    return (
+      britishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
+      englishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
+      null
+    );
+  };
+
+  const availableVoice = findVoice();
+  if (availableVoice) return Promise.resolve(availableVoice);
+
+  return new Promise((resolve) => {
+    let finished = false;
+    let timeout = 0;
+
+    const finish = (voice: SpeechSynthesisVoice | null) => {
+      if (finished) return;
+      finished = true;
+      synthesis.removeEventListener("voiceschanged", checkVoices);
+      window.clearTimeout(timeout);
+      resolve(voice);
+    };
+
+    const checkVoices = () => {
+      const voice = findVoice();
+      if (voice) finish(voice);
+    };
+
+    timeout = window.setTimeout(() => finish(findVoice()), 2000);
+    synthesis.addEventListener("voiceschanged", checkVoices);
+  });
+}
+
 function HomePage() {
   const { state, updatePreferences } = useWellbeing();
   const account = useAccount();
@@ -57,6 +128,7 @@ function HomePage() {
   );
 
   const welcomeAttempted = useRef<string | null>(null);
+  const welcomeSessionRef = useRef(0);
 
   const completed = state.completedDays.length;
   const progress = Math.round((completed / 15) * 100);
@@ -70,14 +142,30 @@ function HomePage() {
 
   const streak = activityStreak(state.activities);
 
-  // Daily Welcome speech
-  const speakWelcome = useCallback(() => {
+  // Daily Welcome speech uses the same British male voice preference as the lessons.
+  const speakWelcome = useCallback(async () => {
     if (
       typeof window === "undefined" ||
       !("speechSynthesis" in window)
     ) {
       setWelcomeMessage(
         "Audio greetings are not supported by this browser."
+      );
+      return;
+    }
+
+    const session = ++welcomeSessionRef.current;
+    window.speechSynthesis.cancel();
+
+    setWelcomeMessage("Finding a British male voice...");
+
+    const selectedVoice = await getPreferredWelcomeVoice();
+
+    if (session !== welcomeSessionRef.current) return;
+
+    if (!selectedVoice) {
+      setWelcomeMessage(
+        "A British male voice is not available on this device. Please check its installed speech voices."
       );
       return;
     }
@@ -94,105 +182,46 @@ function HomePage() {
 
     const storageKey = `mind-reliever.daily-welcome.${storageId}`;
 
-    const voices = window.speechSynthesis.getVoices();
-
-    const femaleVoiceHints =
-      /\b(female|woman|samantha|victoria|karen|serena|zira|aria|jenny|susan|moira|tessa|ava|allison|emma|libby|sonia|natasha|hazel|heather|catherine|kate|amelia|olivia|sarah|sophie|lucy|amy|linda|michelle|joanna|kendra|kimberly|ivy|mary|rebecca|alice|fiona|grace|maisie|june|monica|tina|eva|ellen|cortana)\b/i;
-
-    const maleVoiceHints =
-      /\b(male|man|david|daniel|james|george|oliver|thomas|arthur|brian|guy|eric|andrew|richard|william|fred|aaron|christopher|matthew|mark|paul|peter|tom|graham|stephen|jack|john|alexander|lee|ryan|rishi|steve|michael|jason|robert)\b/i;
-
-    const englishVoices = voices.filter((voice) =>
-      voice.lang.toLowerCase().startsWith("en")
-    );
-
-    const availableVoices = englishVoices.length
-      ? englishVoices
-      : voices;
-
-    const femaleVoices = availableVoices.filter((voice) => {
-      return (
-        femaleVoiceHints.test(voice.name) &&
-        !maleVoiceHints.test(voice.name)
-      );
-    });
-
-    const selectedVoice = [...femaleVoices].sort((a, b) => {
-      const score = (voice: SpeechSynthesisVoice) => {
-        let result = 0;
-        const lang = voice.lang.toLowerCase();
-        const voiceName = voice.name.toLowerCase();
-
-        if (femaleVoiceHints.test(voiceName)) result += 100;
-        if (lang === "en-gb") result += 20;
-        if (lang.startsWith("en")) result += 10;
-
-        if (/natural|online|enhanced|premium/.test(voiceName)) {
-          result += 5;
-        }
-
-        return result;
-      };
-
-      return score(b) - score(a);
-    })[0];
-
     const utterance = new SpeechSynthesisUtterance(
       `Hello, ${name}. It's good to see you. How are you feeling today? Take a moment for yourself. There's no rush.`
     );
 
-    if (selectedVoice) {
-      utterance.voice = selectedVoice;
-      utterance.lang = selectedVoice.lang;
-    } else {
-      const defaultEnglishVoice = availableVoices.find(
-        (voice) => voice.lang.toLowerCase() === "en-gb"
-      );
-
-      if (defaultEnglishVoice) {
-        utterance.voice = defaultEnglishVoice;
-        utterance.lang = defaultEnglishVoice.lang;
-      } else {
-        utterance.lang = "en-GB";
-      }
-    }
-
+    utterance.voice = selectedVoice;
+    utterance.lang = selectedVoice.lang;
     utterance.rate = 0.9;
-    utterance.pitch = selectedVoice ? 1.08 : 1.16;
+    utterance.pitch = 0.95;
     utterance.volume = 1;
 
     utterance.onstart = () => {
+      if (session !== welcomeSessionRef.current) return;
+
       try {
         window.localStorage.setItem(storageKey, dateKey);
       } catch {
         // Audio can still play if local storage is unavailable.
       }
 
-      setWelcomeMessage(
-        selectedVoice
-          ? "Your female voice welcome is playing."
-          : "Your browser has not identified a female voice. Its default voice is being used."
-      );
+      setWelcomeMessage("Your British male voice welcome is playing.");
     };
 
     utterance.onend = () => {
+      if (session !== welcomeSessionRef.current) return;
+
       setWelcomeMessage(
-        selectedVoice
-          ? "Your daily welcome is complete. Take today at your own pace."
-          : "Your welcome is complete. You may be able to select a female voice in your device settings."
+        "Your daily welcome is complete. Take today at your own pace."
       );
     };
 
     utterance.onerror = () => {
+      if (session !== welcomeSessionRef.current) return;
+
       setWelcomeMessage(
         "Your browser may have blocked audio. Press Replay welcome to try again."
       );
     };
 
     try {
-      window.speechSynthesis.cancel();
       window.speechSynthesis.speak(utterance);
-
       setWelcomeMessage("Your daily welcome is ready.");
     } catch {
       setWelcomeMessage(
@@ -209,6 +238,7 @@ function HomePage() {
         typeof window !== "undefined" &&
         "speechSynthesis" in window
       ) {
+        welcomeSessionRef.current += 1;
         window.speechSynthesis.cancel();
         setWelcomeMessage("Your Daily Welcome is turned off.");
       } else if (enabled) {
@@ -229,6 +259,7 @@ function HomePage() {
       typeof window !== "undefined" &&
       "speechSynthesis" in window
     ) {
+      welcomeSessionRef.current += 1;
       window.speechSynthesis.cancel();
     }
   }, [state.preferences.dailyWelcome]);
@@ -835,4 +866,5 @@ function StatCard({
     </div>
   );
 }
+
 
