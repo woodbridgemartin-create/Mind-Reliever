@@ -36,19 +36,32 @@ function getPreferredVoice(): Promise<SpeechSynthesisVoice | null> {
       voice.lang.toLowerCase().startsWith("en")
     );
 
-    const maleHints = [
-      "male", "man", "daniel", "george", "ryan", "arthur",
-      "oliver", "thomas", "james", "fred", "lee", "guy",
-      "tom", "aaron", "andrew", "david", "mark", "stephen",
-      "matthew", "liam", "noah"
+    const femaleHints = [
+      "female", "woman", "girl", "susan", "kate",
+      "serena", "moira", "sonia", "amelia", "libby",
+      "hazel", "heather", "victoria"
     ];
+
+    const maleHints = [
+      "male", "man", "daniel", "george", "ryan",
+      "arthur", "oliver", "thomas", "james", "fred",
+      "lee", "guy", "tom", "aaron", "andrew",
+      "david", "mark", "stephen", "matthew", "liam",
+      "noah"
+    ];
+
+    const isFemale = (voice: SpeechSynthesisVoice) =>
+      femaleHints.some((hint) => voice.name.toLowerCase().includes(hint));
 
     const isMale = (voice: SpeechSynthesisVoice) =>
       maleHints.some((hint) => voice.name.toLowerCase().includes(hint));
 
     return (
       britishVoices.find(isMale) ??
+      britishVoices.find(isFemale) ??
       britishVoices[0] ??
+      englishVoices.find(isMale) ??
+      englishVoices.find(isFemale) ??
       englishVoices[0] ??
       voices[0] ??
       null
@@ -160,7 +173,7 @@ export function ExerciseDialog({
       utterance.lang = "en-GB";
     }
 
-    utterance.rate = 0.88;
+    utterance.rate = 0.75;
     utterance.pitch = 0.95;
     utterance.volume = 1;
 
@@ -254,15 +267,13 @@ export function ExerciseDialog({
       <div className="mt-5 rounded-xl border border-[#DEDCCF] bg-[#FFFDF7] p-4">
         <div className="flex items-center gap-2">
           <Volume2 className="size-4 text-[#45694C]" />
-
           <h3 className="text-sm font-semibold text-[#263329]">
             Listen to this practice
           </h3>
         </div>
 
         <p className="mt-1 text-xs leading-5 text-[#68766A]">
-          This practice uses a British male voice where one is
-          available on your device, with a suitable fallback if not.
+          This practice prefers a British male voice, followed by a British female voice, where available on your device.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
@@ -290,7 +301,6 @@ export function ExerciseDialog({
                 ) : (
                   <Pause className="size-4" />
                 )}
-
                 {speechState === "paused" ? "Resume" : "Pause"}
               </Button>
 
@@ -311,7 +321,6 @@ export function ExerciseDialog({
       <div className="mt-6 rounded-xl border border-[#DCE5D8] bg-[#F0F3EB] p-5">
         <div className="flex items-center gap-2">
           <ListChecks className="size-4 text-[#294B32]" />
-
           <h3 className="text-xs font-bold uppercase tracking-[0.15em] text-[#294B32]">
             Your practice
           </h3>
@@ -326,7 +335,6 @@ export function ExerciseDialog({
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full border border-[#D5E2D1] bg-white text-[10px] font-bold text-[#294B32]">
                 {index + 1}
               </span>
-
               <span>{instruction}</span>
             </li>
           ))}
