@@ -754,3 +754,100 @@ export const getSupportUnreadCounts = createServerFn({
 
     return unreadCounts;
   });
+
+// Public creator partner application.
+// No sign-in is required. Applications are sent by email through Resend.
+const partnerApplicationSchema = z.object({
+  name: z.string().trim().min(2).max(100),
+  email: z.string().trim().email().max(254),
+  platforms: z.string().trim().min(2).max(300),
+  profiles: z.string().trim().min(3).max(1000),
+  location: z.string().trim().min(2).max(150),
+  audienceSize: z.string().trim().min(1).max(100),
+  message: z.string().trim().min(10).max(3000),
+  website: z.string().max(200).optional().default(''),
+});
+
+export const submitPartnerApplication = createServerFn({
+  method: 'POST',
+})
+  .inputValidator(partnerApplicationSchema)
+  .handler(async ({ data }) => {
+    // Honeypot field: silently ignore automated spam submissions.
+    if (data.website.trim()) {
+      return { success: true };
+    }
+
+    const applicationText = [
+      'A new Mind Reliever Creator Partner application has been received.',
+      '',
+      `Name: ${data.name}`,
+      `Email: ${data.email}`,
+      `Social platforms: ${data.platforms}`,
+      `Profile links: ${data.profiles}`,
+      `Location / main audience: ${data.location}`,
+      `Approximate audience size: ${data.audienceSize}`,
+      '',
+      'Why they want to partner with Mind Reliever:',
+      data.message,
+      '',
+      'Please review this application and contact the applicant if appropriate.',
+    ].join('\n');
+
+    const applicationHtml = `
+      <h2 style="color:#294536;">New Creator Partner Application</h2>
+      <p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
+      <p><strong>Social platforms:</strong> ${escapeHtml(data.platforms)}</p>
+      <p><strong>Profile links:</strong></p>
+      <div style="white-space:pre-wrap;">${escapeHtml(data.profiles)}</div>
+      <p><strong>Location / main audience:</strong> ${escapeHtml(data.location)}</p>
+      <p><strong>Approximate audience size:</strong> ${escapeHtml(data.audienceSize)}</p>
+      <p><strong>Why they want to partner with Mind Reliever:</strong></p>
+      <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
+    `;
+
+    const applicationSent = await sendSupportEmail({
+      to: SUPPORT_EMAIL,
+      subject: `Creator Partner Application: ${data.name}`,
+      text: applicationText,
+      html: applicationHtml,
+    });
+
+    if (!applicationSent) {
+      throw new Error(
+        'Your application could not be sent just now. Please try again later.',
+      );
+    }
+
+    // Send an acknowledgement to the applicant.
+    const acknowledgementSent = await sendSupportEmail({
+      to: data.email,
+      subject: 'We have received your Mind Reliever partner application',
+      text: [
+        `Hello ${data.name},`,
+        '',
+        'Thank you for your interest in becoming a Mind Reliever Creator Partner.',
+        '',
+        'We have successfully received your application.',
+        'Our team will review your details and contact you if we would like to discuss the partnership further.',
+        '',
+        'Please note that submitting an application does not guarantee acceptance.',
+        '',
+        'Thank you for your interest in Mind Reliever.',
+      ].join('\n'),
+      html: `
+        <p>Hello ${escapeHtml(data.name)},</p>
+        <p>Thank you for your interest in becoming a Mind Reliever Creator Partner.</p>
+        <p>We have successfully received your application.</p>
+        <p>Our team will review your details and contact you if we would like to discuss the partnership further.</p>
+        <p>Submitting an application does not guarantee acceptance.</p>
+        <p>Thank you for your interest in Mind Reliever.</p>
+      `,
+    });
+
+    return {
+      success: true,
+      acknowledgementSent,
+    };
+  });
