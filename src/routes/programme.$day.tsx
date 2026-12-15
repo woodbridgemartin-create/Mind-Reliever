@@ -100,17 +100,52 @@ function getPreferredLessonVoice(): Promise<SpeechSynthesisVoice | null> {
     const voices = synthesis.getVoices();
 
     const femaleHints = [
-      "female", "woman", "samantha", "victoria", "karen",
-      "moira", "fiona", "serena", "kate", "susan", "zira",
-      "tessa", "veena", "ava", "jenny", "aria", "libby",
-      "sonia", "hazel", "siri",
+      "female",
+      "woman",
+      "girl",
+      "samantha",
+      "victoria",
+      "karen",
+      "moira",
+      "fiona",
+      "serena",
+      "kate",
+      "susan",
+      "zira",
+      "tessa",
+      "veena",
+      "ava",
+      "jenny",
+      "aria",
+      "libby",
+      "sonia",
+      "hazel",
+      "heather",
+      "siri",
     ];
 
     const maleHints = [
-      "male", "man", "daniel", "george", "ryan", "arthur",
-      "oliver", "thomas", "james", "fred", "lee", "guy",
-      "tom", "aaron", "andrew", "david", "mark", "stephen",
-      "matthew", "liam", "noah",
+      "male",
+      "man",
+      "daniel",
+      "george",
+      "ryan",
+      "arthur",
+      "oliver",
+      "thomas",
+      "james",
+      "fred",
+      "lee",
+      "guy",
+      "tom",
+      "aaron",
+      "andrew",
+      "david",
+      "mark",
+      "stephen",
+      "matthew",
+      "liam",
+      "noah",
     ];
 
     const britishVoices = voices.filter((voice) =>
@@ -129,10 +164,10 @@ function getPreferredLessonVoice(): Promise<SpeechSynthesisVoice | null> {
 
     return (
       britishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
-      englishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
-      britishVoices.find((voice) => !isFemale(voice)) ??
-      englishVoices.find((voice) => !isFemale(voice)) ??
+      britishVoices.find((voice) => isFemale(voice)) ??
       britishVoices[0] ??
+      englishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
+      englishVoices.find((voice) => isFemale(voice)) ??
       englishVoices[0] ??
       voices[0] ??
       null
@@ -256,7 +291,7 @@ function LessonPage() {
         utterance.lang = "en-GB";
       }
 
-      utterance.rate = 0.88;
+      utterance.rate = 0.75;
       utterance.pitch = 0.95;
       utterance.volume = 1;
 
@@ -598,7 +633,7 @@ function LessonPage() {
             : playbackStatus === "paused"
               ? "Your lesson is paused. Resume whenever you are ready."
               : audioSupported
-                ? "Uses a British male voice where available, with your device's default voice as a fallback."
+                ? "Uses a British male voice where available, with a British female voice as the next preference."
                 : "Spoken lessons are not supported by this browser."}
         </p>
       </Card>
