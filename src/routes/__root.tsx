@@ -25,6 +25,7 @@ const publicRoutes = [
   "/terms",
   "/disclaimer",
   "/contact",
+  "/partners",
   "/auth",
   "/reset-password",
 ];
@@ -200,5 +201,4 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
 
