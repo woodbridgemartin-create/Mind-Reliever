@@ -1,5 +1,4 @@
 
-
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -60,12 +59,18 @@ function getPreferredWelcomeVoice(): Promise<SpeechSynthesisVoice | null> {
   const findVoice = (): SpeechSynthesisVoice | null => {
     const voices = synthesis.getVoices();
 
+    const femaleHints = [
+      "female", "woman", "girl", "susan", "kate",
+      "serena", "moira", "sonia", "amelia", "libby",
+      "hazel", "heather", "victoria",
+    ];
+
     const maleHints = [
-      "male", "man", "daniel", "george", "ryan", "arthur",
-      "oliver", "thomas", "james", "fred", "guy", "tom",
-      "aaron", "andrew", "david", "mark", "stephen",
-      "matthew", "liam", "noah", "graham", "jack", "john",
-      "richard", "william",
+      "male", "man", "daniel", "george", "ryan",
+      "arthur", "oliver", "thomas", "james", "fred",
+      "guy", "tom", "aaron", "andrew", "david",
+      "mark", "stephen", "matthew", "liam", "noah",
+      "graham", "jack", "john", "richard", "william",
     ];
 
     const britishVoices = voices.filter((voice) =>
@@ -76,13 +81,18 @@ function getPreferredWelcomeVoice(): Promise<SpeechSynthesisVoice | null> {
       voice.lang.toLowerCase().startsWith("en")
     );
 
+    const isFemale = (voice: SpeechSynthesisVoice) =>
+      femaleHints.some((hint) => voice.name.toLowerCase().includes(hint));
+
     const isMale = (voice: SpeechSynthesisVoice) =>
       maleHints.some((hint) => voice.name.toLowerCase().includes(hint));
 
     return (
       britishVoices.find(isMale) ??
+      britishVoices.find(isFemale) ??
       britishVoices[0] ??
       englishVoices.find(isMale) ??
+      englishVoices.find(isFemale) ??
       englishVoices[0] ??
       voices[0] ??
       null
@@ -140,7 +150,7 @@ function HomePage() {
 
   const streak = activityStreak(state.activities);
 
-  // Daily Welcome prefers a British male voice, with automatic fallbacks.
+  // Daily Welcome prefers a British male voice, then a British female voice.
   const speakWelcome = useCallback(async () => {
     if (
       typeof window === "undefined" ||
@@ -186,7 +196,7 @@ function HomePage() {
       utterance.lang = "en-GB";
     }
 
-    utterance.rate = 0.9;
+    utterance.rate = 0.75;
     utterance.pitch = 0.95;
     utterance.volume = 1;
 
@@ -869,3 +879,4 @@ function StatCard({
     </div>
   );
 }
+
