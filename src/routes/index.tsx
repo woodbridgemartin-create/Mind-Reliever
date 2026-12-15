@@ -370,6 +370,12 @@ function HomePage() {
             <a href="#faqs" className="transition hover:text-[#203e31]">
               Questions
             </a>
+            <Link
+              to="/partners"
+              className="font-semibold text-[#526d56] transition hover:text-[#203e31]"
+            >
+              Become a Partner
+            </Link>
           </nav>
 
           <a
@@ -747,6 +753,54 @@ function HomePage() {
         </div>
       </section>
 
+      {/* Partner programme */}
+      <section className="relative overflow-hidden bg-[#f0f1e9] px-5 py-24 sm:px-8 lg:px-14 lg:py-28">
+        <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full border border-[#a9b9a2]/30" />
+        <div className="absolute -right-12 -top-16 h-56 w-56 rounded-full border border-[#a9b9a2]/30" />
+
+        <div className="relative mx-auto grid max-w-[1200px] items-center gap-12 lg:grid-cols-[1fr_auto]">
+          <div className="max-w-[700px]">
+            <p className="text-[10px] font-semibold uppercase tracking-[2.3px] text-[#788b73]">
+              Grow with Mind Reliever
+            </p>
+            <h2 className="mt-5 text-[42px] font-medium leading-[1.05] tracking-[-2px] text-[#293b2e] sm:text-[55px]">
+              Share something
+              <br />
+              <span className="font-serif font-normal italic text-[#718b70]">
+                that matters.
+              </span>
+            </h2>
+            <p className="mt-6 max-w-[600px] text-[14px] leading-8 text-[#6e7c70]">
+              Are you a content creator, wellbeing professional or community
+              builder? Partner with Mind Reliever and help more people discover
+              practical tools for everyday wellbeing.
+            </p>
+            <p className="mt-4 max-w-[600px] text-[14px] leading-8 text-[#6e7c70]">
+              We're building relationships with people who share our belief
+              that small steps and everyday support can make a positive
+              difference. Explore our partner programme and find out how to
+              get involved.
+            </p>
+          </div>
+
+          <div className="relative">
+            <Link
+              to="/partners"
+              className="group inline-flex items-center justify-center gap-3 rounded-full bg-[#203e31] px-8 py-5 text-[13px] font-semibold text-white shadow-lg transition duration-300 hover:-translate-y-1 hover:bg-[#365844]"
+            >
+              Become a Partner
+              <ArrowUpRight
+                size={17}
+                className="transition group-hover:translate-x-1 group-hover:-translate-y-1"
+              />
+            </Link>
+            <p className="mt-4 text-center text-[11px] text-[#849084]">
+              Discover the partner programme
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Download */}
       <section
         id="download"
@@ -863,6 +917,12 @@ function HomePage() {
                   <a href="#faqs" className="transition hover:text-white">
                     Questions
                   </a>
+                  <Link
+                    to="/partners"
+                    className="transition hover:text-white"
+                  >
+                    Partner Programme
+                  </Link>
                 </div>
               </div>
 
@@ -907,3 +967,4 @@ function HomePage() {
     </main>
   );
 }
+
