@@ -176,6 +176,17 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
+  useEffect(() => {
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch((error) => {
+        console.error(
+          "Mind Reliever service worker registration failed:",
+          error
+        );
+      });
+    }
+  }, []);
+
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   });
