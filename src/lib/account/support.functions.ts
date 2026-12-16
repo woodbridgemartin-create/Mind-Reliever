@@ -854,3 +854,4 @@ export const submitPartnerApplication = createServerFn({
       acknowledgementSent,
     };
   });
+
