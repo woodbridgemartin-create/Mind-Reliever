@@ -5,21 +5,33 @@ export type PreferredSpeechVoice = {
 };
 
 const FEMALE_HINTS = [
-  "female", "woman", "samantha", "victoria", "karen",
-  "moira", "fiona", "serena", "kate", "susan", "zira",
-  "tessa", "ava", "jenny", "aria", "libby", "sonia",
-  "hazel", "heather",
+  "female",
+  "woman",
+  "samantha",
+  "victoria",
+  "karen",
+  "moira",
+  "fiona",
+  "serena",
+  "kate",
+  "susan",
+  "zira",
+  "tessa",
+  "ava",
+  "jenny",
+  "aria",
+  "libby",
+  "sonia",
+  "hazel",
+  "heather",
+  "sarah",
+  "emma",
+  "amy",
+  "nicole",
+  "olivia",
 ];
 
-const MALE_HINTS = [
-  "male", "man", "daniel", "george", "ryan", "arthur",
-  "oliver", "thomas", "james", "fred", "lee", "guy",
-  "tom", "aaron", "andrew", "david", "mark", "stephen",
-  "matthew", "liam", "noah", "graham", "jack", "john",
-  "richard", "william",
-];
-
-function findBritishVoice(): SpeechSynthesisVoice | null {
+function findBritishFemaleVoice(): SpeechSynthesisVoice | null {
   if (
     typeof window === "undefined" ||
     !("speechSynthesis" in window)
@@ -33,20 +45,12 @@ function findBritishVoice(): SpeechSynthesisVoice | null {
     voice.lang.toLowerCase().replace("_", "-").startsWith("en-gb")
   );
 
-  const isFemale = (voice: SpeechSynthesisVoice) =>
-    FEMALE_HINTS.some((hint) =>
-      voice.name.toLowerCase().includes(hint)
-    );
-
-  const isMale = (voice: SpeechSynthesisVoice) =>
-    MALE_HINTS.some((hint) =>
-      voice.name.toLowerCase().includes(hint)
-    );
-
   return (
-    britishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
-    britishVoices.find((voice) => !isFemale(voice)) ??
-    null
+    britishVoices.find((voice) =>
+      FEMALE_HINTS.some((hint) =>
+        voice.name.toLowerCase().includes(hint)
+      )
+    ) ?? null
   );
 }
 
@@ -62,7 +66,7 @@ export function getPreferredSpeechVoice(): Promise<PreferredSpeechVoice> {
   }
 
   const synthesis = window.speechSynthesis;
-  const existingVoice = findBritishVoice();
+  const existingVoice = findBritishFemaleVoice();
 
   if (existingVoice) {
     return Promise.resolve({
@@ -81,13 +85,13 @@ export function getPreferredSpeechVoice(): Promise<PreferredSpeechVoice> {
       synthesis.removeEventListener("voiceschanged", checkVoices);
       window.clearTimeout(timeout);
 
-      const voice = findBritishVoice();
+      const voice = findBritishFemaleVoice();
 
       resolve({
         voice,
         message: voice
           ? `Using ${voice.name} (${voice.lang}).`
-          : "No British English voice is available on this device. Please check your Android speech settings.",
+          : "No identifiable British female voice is available on this device. Please check your Android speech settings.",
       });
     };
 
@@ -115,7 +119,7 @@ export function configureSpeech(
   }
 
   utterance.rate = 0.75;
-  utterance.pitch = 0.95;
+  utterance.pitch = 1.05;
   utterance.volume = 1;
 
   return utterance;
