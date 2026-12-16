@@ -15,85 +15,12 @@ import { Badge, Button, Modal } from "@/components/ui";
 import type { Exercise } from "@/data/exercises";
 import type { ActivityKind } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
+import {
+  getPreferredSpeechVoice,
+  configureSpeech,
+} from "@/lib/speech";
 
 type SpeechState = "idle" | "playing" | "paused";
-
-function getPreferredVoice(): Promise<SpeechSynthesisVoice | null> {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return Promise.resolve(null);
-  }
-
-  const synthesis = window.speechSynthesis;
-
-  const findBestVoice = (): SpeechSynthesisVoice | null => {
-    const voices = synthesis.getVoices();
-
-    const britishVoices = voices.filter((voice) =>
-      voice.lang.toLowerCase().startsWith("en-gb")
-    );
-
-    const englishVoices = voices.filter((voice) =>
-      voice.lang.toLowerCase().startsWith("en")
-    );
-
-    const femaleHints = [
-      "female", "woman", "girl", "susan", "kate",
-      "serena", "moira", "sonia", "amelia", "libby",
-      "hazel", "heather", "victoria"
-    ];
-
-    const maleHints = [
-      "male", "man", "daniel", "george", "ryan",
-      "arthur", "oliver", "thomas", "james", "fred",
-      "lee", "guy", "tom", "aaron", "andrew",
-      "david", "mark", "stephen", "matthew", "liam",
-      "noah"
-    ];
-
-    const isFemale = (voice: SpeechSynthesisVoice) =>
-      femaleHints.some((hint) => voice.name.toLowerCase().includes(hint));
-
-    const isMale = (voice: SpeechSynthesisVoice) =>
-      maleHints.some((hint) => voice.name.toLowerCase().includes(hint));
-
-    return (
-      britishVoices.find(isMale) ??
-      britishVoices.find(isFemale) ??
-      britishVoices[0] ??
-      englishVoices.find(isMale) ??
-      englishVoices.find(isFemale) ??
-      englishVoices[0] ??
-      voices[0] ??
-      null
-    );
-  };
-
-  const existingVoice = findBestVoice();
-
-  if (existingVoice) {
-    return Promise.resolve(existingVoice);
-  }
-
-  return new Promise((resolve) => {
-    let finished = false;
-
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      synthesis.removeEventListener("voiceschanged", checkVoices);
-      window.clearTimeout(timeout);
-      resolve(findBestVoice());
-    };
-
-    const checkVoices = () => {
-      if (synthesis.getVoices().length > 0) finish();
-    };
-
-    const timeout = window.setTimeout(finish, 1500);
-
-    synthesis.addEventListener("voiceschanged", checkVoices);
-  });
-}
 
 export function ExerciseDialog({
   exercise,
@@ -156,7 +83,12 @@ export function ExerciseDialog({
 
     stopSpeaking();
 
-    const preferredVoice = await getPreferredVoice();
+    const preferred = await getPreferredSpeechVoice();
+
+    if (!preferred.voice) {
+      toast.error(preferred.message);
+      return;
+    }
 
     const text = [
       exercise.name,
@@ -164,18 +96,10 @@ export function ExerciseDialog({
       ...exercise.instructions,
     ].join(". ");
 
-    const utterance = new SpeechSynthesisUtterance(text);
-
-    if (preferredVoice) {
-      utterance.voice = preferredVoice;
-      utterance.lang = preferredVoice.lang;
-    } else {
-      utterance.lang = "en-GB";
-    }
-
-    utterance.rate = 0.75;
-    utterance.pitch = 0.95;
-    utterance.volume = 1;
+    const utterance = configureSpeech(
+      new SpeechSynthesisUtterance(text),
+      preferred.voice
+    );
 
     utterance.onstart = () => {
       setSpeechState("playing");
@@ -273,7 +197,9 @@ export function ExerciseDialog({
         </div>
 
         <p className="mt-1 text-xs leading-5 text-[#68766A]">
-          This practice prefers a British male voice, followed by a British female voice, where available on your device.
+          Uses a British English voice on your device, prioritising a
+          British male voice where one is available. Voice availability
+          depends on your device's speech settings.
         </p>
 
         <div className="mt-4 flex flex-wrap gap-2">
