@@ -4,34 +4,7 @@ export type PreferredSpeechVoice = {
   message: string;
 };
 
-const FEMALE_HINTS = [
-  "female",
-  "woman",
-  "samantha",
-  "victoria",
-  "karen",
-  "moira",
-  "fiona",
-  "serena",
-  "kate",
-  "susan",
-  "zira",
-  "tessa",
-  "ava",
-  "jenny",
-  "aria",
-  "libby",
-  "sonia",
-  "hazel",
-  "heather",
-  "sarah",
-  "emma",
-  "amy",
-  "nicole",
-  "olivia",
-];
-
-function findBritishFemaleVoice(): SpeechSynthesisVoice | null {
+function findBritishVoice(): SpeechSynthesisVoice | null {
   if (
     typeof window === "undefined" ||
     !("speechSynthesis" in window)
@@ -45,12 +18,13 @@ function findBritishFemaleVoice(): SpeechSynthesisVoice | null {
     voice.lang.toLowerCase().replace("_", "-").startsWith("en-gb")
   );
 
+  if (britishVoices.length === 0) {
+    return null;
+  }
+
   return (
-    britishVoices.find((voice) =>
-      FEMALE_HINTS.some((hint) =>
-        voice.name.toLowerCase().includes(hint)
-      )
-    ) ?? null
+    britishVoices.find((voice) => voice.default) ??
+    britishVoices[0]
   );
 }
 
@@ -66,7 +40,7 @@ export function getPreferredSpeechVoice(): Promise<PreferredSpeechVoice> {
   }
 
   const synthesis = window.speechSynthesis;
-  const existingVoice = findBritishFemaleVoice();
+  const existingVoice = findBritishVoice();
 
   if (existingVoice) {
     return Promise.resolve({
@@ -85,13 +59,13 @@ export function getPreferredSpeechVoice(): Promise<PreferredSpeechVoice> {
       synthesis.removeEventListener("voiceschanged", checkVoices);
       window.clearTimeout(timeout);
 
-      const voice = findBritishFemaleVoice();
+      const voice = findBritishVoice();
 
       resolve({
         voice,
         message: voice
           ? `Using ${voice.name} (${voice.lang}).`
-          : "No identifiable British female voice is available on this device. Please check your Android speech settings.",
+          : "No British English voice is available on this device. Please check your device speech settings.",
       });
     };
 
@@ -101,7 +75,7 @@ export function getPreferredSpeechVoice(): Promise<PreferredSpeechVoice> {
       }
     };
 
-    const timeout = window.setTimeout(finish, 2000);
+    const timeout = window.setTimeout(finish, 3000);
 
     synthesis.addEventListener("voiceschanged", checkVoices);
   });
