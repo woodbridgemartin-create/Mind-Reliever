@@ -24,6 +24,10 @@ import { toast } from "sonner";
 import { Badge, Button, Card } from "@/components/ui";
 import { getLesson } from "@/data/programme";
 import { readLesson } from "@/lib/programme/lesson.functions";
+import {
+  configureSpeech,
+  getPreferredSpeechVoice,
+} from "@/lib/speech";
 import { isDayUnlocked, recommendedAreas } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
@@ -89,126 +93,6 @@ export const Route = createFileRoute("/programme/$day")({
 
 type PlaybackStatus = "idle" | "playing" | "paused";
 
-function getPreferredLessonVoice(): Promise<SpeechSynthesisVoice | null> {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    return Promise.resolve(null);
-  }
-
-  const synthesis = window.speechSynthesis;
-
-  const findVoice = (): SpeechSynthesisVoice | null => {
-    const voices = synthesis.getVoices();
-
-    const femaleHints = [
-      "female",
-      "woman",
-      "girl",
-      "samantha",
-      "victoria",
-      "karen",
-      "moira",
-      "fiona",
-      "serena",
-      "kate",
-      "susan",
-      "zira",
-      "tessa",
-      "veena",
-      "ava",
-      "jenny",
-      "aria",
-      "libby",
-      "sonia",
-      "hazel",
-      "heather",
-      "siri",
-    ];
-
-    const maleHints = [
-      "male",
-      "man",
-      "daniel",
-      "george",
-      "ryan",
-      "arthur",
-      "oliver",
-      "thomas",
-      "james",
-      "fred",
-      "lee",
-      "guy",
-      "tom",
-      "aaron",
-      "andrew",
-      "david",
-      "mark",
-      "stephen",
-      "matthew",
-      "liam",
-      "noah",
-    ];
-
-    const britishVoices = voices.filter((voice) =>
-      voice.lang.toLowerCase().startsWith("en-gb")
-    );
-
-    const englishVoices = voices.filter((voice) =>
-      voice.lang.toLowerCase().startsWith("en")
-    );
-
-    const isFemale = (voice: SpeechSynthesisVoice) =>
-      femaleHints.some((hint) => voice.name.toLowerCase().includes(hint));
-
-    const isMale = (voice: SpeechSynthesisVoice) =>
-      maleHints.some((hint) => voice.name.toLowerCase().includes(hint));
-
-    return (
-      britishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
-      britishVoices.find((voice) => isFemale(voice)) ??
-      britishVoices[0] ??
-      englishVoices.find((voice) => isMale(voice) && !isFemale(voice)) ??
-      englishVoices.find((voice) => isFemale(voice)) ??
-      englishVoices[0] ??
-      voices[0] ??
-      null
-    );
-  };
-
-  const existingVoice = findVoice();
-
-  if (existingVoice) {
-    return Promise.resolve(existingVoice);
-  }
-
-  return new Promise((resolve) => {
-    let finished = false;
-    let timeout: number;
-
-    const finish = (voice: SpeechSynthesisVoice | null) => {
-      if (finished) return;
-
-      finished = true;
-      synthesis.removeEventListener("voiceschanged", checkVoices);
-      window.clearTimeout(timeout);
-      resolve(voice);
-    };
-
-    const checkVoices = () => {
-      const voice = findVoice();
-
-      if (voice) {
-        finish(voice);
-      }
-    };
-
-    timeout = window.setTimeout(() => {
-      finish(findVoice());
-    }, 1000);
-
-    synthesis.addEventListener("voiceschanged", checkVoices);
-  });
-}
-
 function LessonPage() {
   const { day, lesson, accessRequired } = Route.useLoaderData();
 
@@ -255,6 +139,7 @@ function LessonPage() {
 
     utteranceRef.current = null;
     sectionIndexRef.current = 0;
+    lessonVoiceRef.current = null;
 
     if (mountedRef.current) {
       setPlaybackStatus("idle");
@@ -272,6 +157,16 @@ function LessonPage() {
 
       const sections = lessonSectionsRef.current;
       const index = sectionIndexRef.current;
+      const voice = lessonVoiceRef.current;
+
+      if (!voice) {
+        utteranceRef.current = null;
+        setPlaybackStatus("idle");
+        toast.error(
+          "A British English voice is not available on this device. Please check your Android speech settings."
+        );
+        return;
+      }
 
       if (index >= sections.length) {
         utteranceRef.current = null;
@@ -280,20 +175,15 @@ function LessonPage() {
         return;
       }
 
-      const utterance = new SpeechSynthesisUtterance(sections[index]);
-      const voice = lessonVoiceRef.current;
+      const utterance = configureSpeech(
+        new SpeechSynthesisUtterance(sections[index]),
+        voice
+      );
 
-      if (voice) {
-        utterance.voice = voice;
-        utterance.lang = voice.lang;
-      } else {
-        // Allow the browser or device to use its own default voice.
-        utterance.lang = "en-GB";
-      }
-
-      utterance.rate = 0.75;
-      utterance.pitch = 0.95;
-      utterance.volume = 1;
+      utterance.onstart = () => {
+        if (session !== playbackSessionRef.current) return;
+        setPlaybackStatus("playing");
+      };
 
       utterance.onend = () => {
         if (session !== playbackSessionRef.current) return;
@@ -331,13 +221,16 @@ function LessonPage() {
 
     toast.info("Preparing your lesson audio...");
 
-    const voice = await getPreferredLessonVoice();
+    const preferred = await getPreferredSpeechVoice();
 
     if (session !== playbackSessionRef.current) return;
 
-    // A missing preferred voice must not prevent the lesson from playing.
-    // A null voice tells the browser to use its default voice.
-    lessonVoiceRef.current = voice;
+    if (!preferred.voice) {
+      toast.error(preferred.message);
+      return;
+    }
+
+    lessonVoiceRef.current = preferred.voice;
 
     const sections = [
       `Day ${day}. ${lesson.title}. ${lesson.subtitle}.`,
@@ -633,7 +526,7 @@ function LessonPage() {
             : playbackStatus === "paused"
               ? "Your lesson is paused. Resume whenever you are ready."
               : audioSupported
-                ? "Uses a British male voice where available, with a British female voice as the next preference."
+                ? "Uses the same British English voice settings as your exercises, prioritising a British male voice where available."
                 : "Spoken lessons are not supported by this browser."}
         </p>
       </Card>
