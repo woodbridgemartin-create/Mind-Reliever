@@ -8,7 +8,8 @@
       "namespace": "android_app",
       "package_name": "com.leadsopedia.mindreliever",
       "sha256_cert_fingerprints": [
-        "3A:DB:58:25:A3:1C:02:4C:38:93:79:CB:6C:B5:C3:57:A9:BE:6D:2B:A8:33:1A"
+        "3A:DB:58:25:A3:1C:02:4C:38:93:79:CB:6C:B5:C3:57:A9:BE:6D:2B:A8:33:1A",
+        "9B:DE:B1:D1:38:48:22:97:AF:B3:C8:AC:35:55:31:EA:D7:B8:E5:01:E2:79:6B:C7:A2:E7:AA:FE:F8:6F:78:76"
       ]
     }
   }
