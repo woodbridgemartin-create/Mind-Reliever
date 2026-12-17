@@ -1,4 +1,3 @@
-
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -883,12 +882,7 @@ function HomePage() {
               />
             </Link>
 
-            <p className="mx-auto mt-4 max-w-[420px] text-[11px] leading-6 text-white/50">
-              A little space for yourself. Explore practical tools and
-              everyday wellbeing at your own pace.
-            </p>
-
-            <div className="mt-8 grid w-full max-w-[520px] grid-cols-2 gap-6">
+            <div className="mt-4 grid w-full max-w-[520px] grid-cols-2 gap-6">
               <div>
                 <h3 className="text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
                   Explore
