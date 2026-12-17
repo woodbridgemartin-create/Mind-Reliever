@@ -345,13 +345,12 @@ function HomePage() {
       {/* Navigation */}
       <header className="relative z-30 border-b border-black/[0.06] bg-[#f7f6f0]">
         <div className="mx-auto flex h-[78px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
-          <Link to="/" className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#203e31] text-[#e3eadc]">
-              <Leaf size={19} />
-            </span>
-            <span className="text-[21px] font-semibold tracking-[-1px]">
-              mindreliever
-            </span>
+          <Link to="/" className="flex items-center">
+            <img
+              src="/images/mind-reliever-logo.png"
+              alt="Mind Reliever"
+              className="h-12 w-auto max-w-[220px] object-contain"
+            />
           </Link>
 
           <nav className="hidden items-center gap-9 text-[13px] font-medium text-[#68766a] md:flex">
@@ -878,14 +877,13 @@ function HomePage() {
           <div className="flex flex-col items-center border-b border-white/10 pb-12">
             <Link
               to="/"
-              className="inline-flex items-center justify-center gap-3"
+              className="inline-flex items-center justify-center"
             >
-              <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/10 text-[#dce6d2]">
-                <Leaf size={20} />
-              </span>
-              <span className="text-[22px] font-semibold tracking-[-1px]">
-                mindreliever
-              </span>
+              <img
+                src="/images/mind-reliever-logo.png"
+                alt="Mind Reliever"
+                className="h-12 w-auto max-w-[220px] object-contain"
+              />
             </Link>
 
             <p className="mx-auto mt-5 max-w-[420px] text-[12px] leading-7 text-white/45">
@@ -967,4 +965,5 @@ function HomePage() {
     </main>
   );
 }
+
 
