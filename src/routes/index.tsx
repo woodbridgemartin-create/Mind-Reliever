@@ -344,12 +344,12 @@ function HomePage() {
     <main className="min-h-screen overflow-hidden bg-[#f7f6f0] text-[#24352b]">
       {/* Navigation */}
       <header className="relative z-30 border-b border-black/[0.06] bg-[#f7f6f0]">
-        <div className="mx-auto flex h-[78px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
+        <div className="mx-auto flex h-[90px] max-w-[1440px] items-center justify-between px-5 sm:px-8 lg:px-14">
           <Link to="/" className="flex items-center">
             <img
               src="/images/mind-reliever-logo.png"
               alt="Mind Reliever"
-              className="h-14 w-auto max-w-[240px] object-contain"
+              className="h-16 w-auto max-w-[270px] object-contain"
             />
           </Link>
 
@@ -875,7 +875,15 @@ function HomePage() {
       <footer className="bg-[#17251f] px-5 py-14 text-center text-white sm:px-8 lg:px-14">
         <div className="mx-auto max-w-[1200px]">
           <div className="flex flex-col items-center border-b border-white/10 pb-12">
-            <p className="mx-auto mt-5 max-w-[420px] text-[12px] leading-7 text-white/45">
+            <Link to="/" className="flex items-center justify-center">
+              <img
+                src="/images/mind-reliever-logo.png"
+                alt="Mind Reliever"
+                className="h-16 w-auto max-w-[270px] object-contain brightness-0 invert"
+              />
+            </Link>
+
+            <p className="mx-auto mt-4 max-w-[420px] text-[12px] leading-7 text-white/65">
               A little space for yourself. Explore practical tools and
               everyday wellbeing at your own pace.
             </p>
@@ -954,5 +962,4 @@ function HomePage() {
     </main>
   );
 }
-
 
