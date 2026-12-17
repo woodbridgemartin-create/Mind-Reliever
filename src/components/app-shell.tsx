@@ -30,13 +30,11 @@ function Brand({ compact = false }: { compact?: boolean }) {
       className="group flex w-full shrink-0 items-center"
       aria-label="Mind Reliever home"
     >
-      <span className="flex w-full items-center justify-center rounded-2xl bg-[#F5F3EA] px-3 py-4 shadow-sm">
-        <img
-          src="/images/mind-reliever-logo.png"
-          alt="Mind Reliever"
-          className="h-auto w-full max-w-[210px] object-contain"
-        />
-      </span>
+      <img
+        src="/images/mind-reliever-logo.png"
+        alt="Mind Reliever"
+        className="h-12 w-auto max-w-[220px] object-contain"
+      />
     </Link>
   );
 }
@@ -246,5 +244,4 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
-
 
