@@ -27,14 +27,16 @@ function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link
       to="/app"
-      className="group inline-flex shrink-0 items-center gap-3"
+      className="group flex w-full shrink-0 items-center"
       aria-label="Mind Reliever home"
     >
-      <img
-        src="/images/mind-reliever-logo.png"
-        alt="Mind Reliever"
-        className="h-10 w-auto max-w-[190px] shrink-0 object-contain"
-      />
+      <span className="flex w-full items-center justify-center rounded-2xl bg-[#F5F3EA] px-3 py-4 shadow-sm">
+        <img
+          src="/images/mind-reliever-logo.png"
+          alt="Mind Reliever"
+          className="h-auto w-full max-w-[210px] object-contain"
+        />
+      </span>
     </Link>
   );
 }
@@ -65,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col border-r border-[#3F5C43] bg-[#294B32] px-5 py-7 text-[#FFFDF7] lg:flex">
         <Brand />
 
-        <div className="mt-12">
+        <div className="mt-10">
           <p className="px-3 text-[10px] font-bold uppercase tracking-[2px] text-[#C4D2BC]/70">
             Your personal space
           </p>
@@ -172,13 +174,15 @@ export function AppShell({ children }: { children: ReactNode }) {
       </aside>
 
       {/* Mobile header */}
-      <header className="sticky top-0 z-30 flex h-[68px] items-center justify-between border-b border-[#DCE2D5] bg-[#F5F3EA] px-4 text-[#294B32] shadow-sm lg:hidden">
-        <Brand />
+      <header className="sticky top-0 z-30 flex h-[76px] items-center justify-between border-b border-[#DCE2D5] bg-[#F5F3EA] px-4 text-[#294B32] shadow-sm lg:hidden">
+        <div className="w-[210px] max-w-[75%]">
+          <Brand />
+        </div>
 
         <Link
           to="/support"
           aria-label="Help and support"
-          className="flex size-10 items-center justify-center rounded-xl border border-[#DCE2D5] bg-[#E8EFE5] text-[#45694C] transition-colors hover:bg-[#DCE7D3]"
+          className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-[#DCE2D5] bg-[#E8EFE5] text-[#45694C] transition-colors hover:bg-[#DCE7D3]"
         >
           <LifeBuoy className="size-[19px]" />
         </Link>
@@ -242,4 +246,5 @@ export function AppShell({ children }: { children: ReactNode }) {
     </div>
   );
 }
+
 
