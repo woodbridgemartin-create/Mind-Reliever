@@ -883,7 +883,7 @@ function HomePage() {
               />
             </Link>
 
-            <p className="mx-auto mt-4 max-w-[420px] text-[12px] leading-7 text-white/65">
+            <p className="mx-auto mt-4 max-w-[420px] text-[11px] leading-6 text-white/50">
               A little space for yourself. Explore practical tools and
               everyday wellbeing at your own pace.
             </p>
@@ -914,7 +914,7 @@ function HomePage() {
                   </a>
                   <Link
                     to="/partners"
-                    className="transition hover:text-white"
+                    className="text-white/60 transition hover:text-white"
                   >
                     Partner Programme
                   </Link>
@@ -962,4 +962,3 @@ function HomePage() {
     </main>
   );
 }
-
