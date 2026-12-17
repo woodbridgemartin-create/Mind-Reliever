@@ -1,4 +1,5 @@
 
+
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -33,7 +34,7 @@ function Brand({ compact = false }: { compact?: boolean }) {
       <img
         src="/images/mind-reliever-logo.png"
         alt="Mind Reliever"
-        className="h-12 w-auto max-w-[220px] object-contain"
+        className="h-12 w-auto max-w-[220px] object-contain brightness-0 invert"
       />
     </Link>
   );
