@@ -349,7 +349,7 @@ function HomePage() {
             <img
               src="/images/mind-reliever-logo.png"
               alt="Mind Reliever"
-              className="h-12 w-auto max-w-[220px] object-contain"
+              className="h-14 w-auto max-w-[240px] object-contain"
             />
           </Link>
 
@@ -875,17 +875,6 @@ function HomePage() {
       <footer className="bg-[#17251f] px-5 py-14 text-center text-white sm:px-8 lg:px-14">
         <div className="mx-auto max-w-[1200px]">
           <div className="flex flex-col items-center border-b border-white/10 pb-12">
-            <Link
-              to="/"
-              className="inline-flex items-center justify-center"
-            >
-              <img
-                src="/images/mind-reliever-logo.png"
-                alt="Mind Reliever"
-                className="h-12 w-auto max-w-[220px] object-contain"
-              />
-            </Link>
-
             <p className="mx-auto mt-5 max-w-[420px] text-[12px] leading-7 text-white/45">
               A little space for yourself. Explore practical tools and
               everyday wellbeing at your own pace.
