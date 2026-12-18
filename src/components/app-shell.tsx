@@ -1,5 +1,4 @@
 
-
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   BookOpen,
@@ -24,7 +23,7 @@ const navigation = [
   { to: "/profile", label: "My profile", mobileLabel: "Profile", icon: UserRound, exact: false },
 ] as const;
 
-function Brand({ compact = false }: { compact?: boolean }) {
+function Brand({ white = false }: { white?: boolean }) {
   return (
     <Link
       to="/app"
@@ -34,7 +33,10 @@ function Brand({ compact = false }: { compact?: boolean }) {
       <img
         src="/images/mind-reliever-logo.png"
         alt="Mind Reliever"
-        className="h-12 w-auto max-w-[220px] object-contain brightness-0 invert"
+        className={cn(
+          "h-12 w-auto max-w-[220px] object-contain",
+          white && "brightness-0 invert"
+        )}
       />
     </Link>
   );
@@ -64,7 +66,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
       {/* Desktop sidebar */}
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-[264px] flex-col border-r border-[#3F5C43] bg-[#294B32] px-5 py-7 text-[#FFFDF7] lg:flex">
-        <Brand />
+        <Brand white />
 
         <div className="mt-10">
           <p className="px-3 text-[10px] font-bold uppercase tracking-[2px] text-[#C4D2BC]/70">
