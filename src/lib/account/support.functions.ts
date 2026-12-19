@@ -1,6 +1,7 @@
 
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
+import { createClient } from '@supabase/supabase-js';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 
 const SUPPORT_EMAIL = 'support@mindreliever.com';
@@ -111,7 +112,6 @@ function emailLayoutHtml(content: string) {
 }
 
 // All application emails are sent through Resend.
-// Email failure does not prevent the underlying support action from succeeding.
 async function sendSupportEmail(options: {
   to: string;
   subject: string;
@@ -157,6 +157,52 @@ async function sendSupportEmail(options: {
     console.error('[Resend] Email request failed:', error);
     return false;
   }
+}
+
+// Create a separate Supabase client for public partner submissions.
+// Row Level Security restricts this client to inserting applications.
+function createPartnerApplicationClient() {
+  const supabaseUrl = process.env['SUPABASE_URL'];
+  const supabaseKey = process.env['SUPABASE_PUBLISHABLE_KEY'];
+
+  if (!supabaseUrl || !supabaseKey) {
+    throw new Error('Supabase configuration is missing.');
+  }
+
+  const customFetch: typeof fetch = (input, init) => {
+    const headers = new Headers(
+      typeof Request !== 'undefined' && input instanceof Request
+        ? input.headers
+        : undefined,
+    );
+
+    if (init?.headers) {
+      new Headers(init.headers).forEach((value, key) =>
+        headers.set(key, value),
+      );
+    }
+
+    if (
+      (supabaseKey.startsWith('sb_publishable_') ||
+        supabaseKey.startsWith('sb_secret_')) &&
+      headers.get('Authorization') === `Bearer ${supabaseKey}`
+    ) {
+      headers.delete('Authorization');
+    }
+
+    headers.set('apikey', supabaseKey);
+
+    return fetch(input, { ...init, headers });
+  };
+
+  return createClient(supabaseUrl, supabaseKey, {
+    global: { fetch: customFetch },
+    auth: {
+      storage: undefined,
+      persistSession: false,
+      autoRefreshToken: false,
+    },
+  });
 }
 
 // Verify administrator access on the server.
@@ -258,8 +304,6 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
       return { sent: false, reason: 'already_sent' };
     }
 
-    // Claim the email before sending to prevent simultaneous requests
-    // from sending duplicate welcome emails.
     const sentAt = new Date().toISOString();
 
     const { data: claimed, error: claimError } = await db
@@ -320,7 +364,6 @@ export const sendWelcomeEmail = createServerFn({ method: 'POST' })
     });
 
     if (!sent) {
-      // Reset the claim so a later sign-in can retry.
       const { error: resetError } = await db
         .from('profiles')
         .update({ welcome_email_sent_at: null })
@@ -756,7 +799,7 @@ export const getSupportUnreadCounts = createServerFn({
   });
 
 // Public creator partner application.
-// No sign-in is required. Applications are sent by email through Resend.
+// No sign-in is required.
 const partnerApplicationSchema = z.object({
   name: z.string().trim().min(2).max(100),
   email: z.string().trim().email().max(254),
@@ -775,41 +818,79 @@ export const submitPartnerApplication = createServerFn({
   .handler(async ({ data }) => {
     // Honeypot field: silently ignore automated spam submissions.
     if (data.website.trim()) {
-      return { success: true };
+      return {
+        success: true,
+        acknowledgementSent: false,
+      };
     }
 
+    const email = data.email.trim().toLowerCase();
     const profiles = data.profiles || 'Not provided';
     const location = data.location || 'Not provided';
+
+    // Save the application before sending emails.
+    const db = createPartnerApplicationClient();
+
+    const { data: application, error: databaseError } = await db
+      .from('partner_applications')
+      .insert({
+        name: data.name,
+        email,
+        platforms: data.platforms,
+        profiles: data.profiles || null,
+        location: data.location || null,
+        audience_size: data.audienceSize,
+        message: data.message,
+        status: 'pending',
+      })
+      .select('id, created_at, status')
+      .single();
+
+    if (databaseError || !application) {
+      console.error(
+        '[Partner Application] Database submission failed:',
+        databaseError,
+      );
+
+      throw new Error(
+        'Your application could not be saved just now. Please try again later.',
+      );
+    }
 
     const applicationText = [
       'A new Mind Reliever Creator Partner application has been received.',
       '',
+      `Application reference: ${application.id}`,
       `Name: ${data.name}`,
-      `Email: ${data.email}`,
+      `Email: ${email}`,
       `Social platforms: ${data.platforms}`,
       `Profile links: ${profiles}`,
       `Location / main audience: ${location}`,
       `Approximate audience size: ${data.audienceSize}`,
+      `Status: ${application.status}`,
       '',
       'Why they want to partner with Mind Reliever:',
       data.message,
       '',
-      'Please review this application and contact the applicant if appropriate.',
+      'Please review this application in the partner applications database.',
     ].join('\n');
 
     const applicationHtml = `
       <h2 style="color:#294536;">New Creator Partner Application</h2>
+      <p><strong>Application reference:</strong> ${escapeHtml(application.id)}</p>
       <p><strong>Name:</strong> ${escapeHtml(data.name)}</p>
-      <p><strong>Email:</strong> ${escapeHtml(data.email)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
       <p><strong>Social platforms:</strong> ${escapeHtml(data.platforms)}</p>
       <p><strong>Profile links:</strong></p>
       <div style="white-space:pre-wrap;">${escapeHtml(profiles)}</div>
       <p><strong>Location / main audience:</strong> ${escapeHtml(location)}</p>
       <p><strong>Approximate audience size:</strong> ${escapeHtml(data.audienceSize)}</p>
+      <p><strong>Status:</strong> Pending</p>
       <p><strong>Why they want to partner with Mind Reliever:</strong></p>
       <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
     `;
 
+    // Notify Mind Reliever Support.
     const applicationSent = await sendSupportEmail({
       to: SUPPORT_EMAIL,
       subject: `Creator Partner Application: ${data.name}`,
@@ -817,15 +898,9 @@ export const submitPartnerApplication = createServerFn({
       html: applicationHtml,
     });
 
-    if (!applicationSent) {
-      throw new Error(
-        'Your application could not be sent just now. Please try again later.',
-      );
-    }
-
     // Send an acknowledgement to the applicant.
     const acknowledgementSent = await sendSupportEmail({
-      to: data.email,
+      to: email,
       subject: 'We have received your Mind Reliever partner application',
       text: [
         `Hello ${data.name},`,
@@ -833,6 +908,8 @@ export const submitPartnerApplication = createServerFn({
         'Thank you for your interest in becoming a Mind Reliever Creator Partner.',
         '',
         'We have successfully received your application.',
+        `Your application reference is: ${application.id}`,
+        '',
         'Our team will review your details and contact you if we would like to discuss the partnership further.',
         '',
         'Please note that submitting an application does not guarantee acceptance.',
@@ -843,6 +920,7 @@ export const submitPartnerApplication = createServerFn({
         <p>Hello ${escapeHtml(data.name)},</p>
         <p>Thank you for your interest in becoming a Mind Reliever Creator Partner.</p>
         <p>We have successfully received your application.</p>
+        <p><strong>Your application reference:</strong> ${escapeHtml(application.id)}</p>
         <p>Our team will review your details and contact you if we would like to discuss the partnership further.</p>
         <p>Submitting an application does not guarantee acceptance.</p>
         <p>Thank you for your interest in Mind Reliever.</p>
@@ -851,7 +929,11 @@ export const submitPartnerApplication = createServerFn({
 
     return {
       success: true,
+      applicationId: application.id,
+      status: application.status,
+      notificationSent: applicationSent,
       acknowledgementSent,
     };
   });
+
 
