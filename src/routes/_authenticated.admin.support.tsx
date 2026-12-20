@@ -1,5 +1,5 @@
 
-import { createFileRoute } from '@tanstack/react-router';
+import { createFileRoute, redirect } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
@@ -46,7 +46,33 @@ type SupportReply = {
   created_at: string;
 };
 
-export const Route = createFileRoute('/admin/support')({
+export const Route = createFileRoute('/_authenticated/admin/support')({
+  beforeLoad: async () => {
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+
+    if (authError || !user) {
+      throw redirect({
+        to: '/auth',
+        replace: true,
+      });
+    }
+
+    const { data: admin, error: adminError } = await supabase
+      .from('admin_users')
+      .select('user_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
+
+    if (adminError || !admin) {
+      throw redirect({
+        to: '/app',
+        replace: true,
+      });
+    }
+  },
   component: AdminSupportPage,
 });
 
