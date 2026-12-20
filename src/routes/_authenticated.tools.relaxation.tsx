@@ -1,3 +1,4 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -14,7 +15,7 @@ import { ExerciseDialog } from "@/components/exercise-dialog";
 import { Badge, Button, Card } from "@/components/ui";
 import { exercises, type Exercise } from "@/data/exercises";
 
-export const Route = createFileRoute("/tools/relaxation")({
+export const Route = createFileRoute("/_authenticated/tools/relaxation")({
   head: () => ({
     meta: [
       { title: "Relaxation studio · Mind Reliever" },
