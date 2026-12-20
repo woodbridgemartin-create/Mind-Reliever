@@ -282,22 +282,6 @@ function PhoneScreen() {
           </div>
         </div>
       </div>
-
-      <div className="absolute -bottom-7 -left-10 hidden rounded-2xl border border-white/60 bg-white px-5 py-4 shadow-2xl sm:block">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#e9f0e5] text-[#527653]">
-            <Check size={18} />
-          </div>
-          <div>
-            <p className="text-[11px] font-semibold text-[#263b2d]">
-              Your own pace
-            </p>
-            <p className="mt-1 text-[10px] text-[#89938a]">
-              Small steps, every day
-            </p>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }
