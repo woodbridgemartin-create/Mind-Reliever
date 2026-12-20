@@ -1,3 +1,4 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -18,7 +19,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useWellbeing } from "@/state/wellbeing";
 
-export const Route = createFileRoute("/tools/exercises")({
+export const Route = createFileRoute("/_authenticated/tools/exercises")({
   head: () => ({
     meta: [
       { title: "Exercise library · Mind Reliever" },
@@ -238,3 +239,4 @@ function ExerciseLibraryPage() {
     </div>
   );
 }
+
