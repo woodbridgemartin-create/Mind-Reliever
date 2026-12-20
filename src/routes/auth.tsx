@@ -60,7 +60,7 @@ function AuthPage() {
       console.error('[Welcome Email] Could not complete request:', cause);
     });
 
-    void navigate({ to: '/profile', replace: true });
+    void navigate({ to: '/app', replace: true });
   }, [user, loading, navigate]);
 
   async function submit(event: FormEvent) {
@@ -108,7 +108,7 @@ function AuthPage() {
 
         // The authenticated account state will trigger the welcome-email
         // check above. The server prevents duplicate messages.
-        await navigate({ to: '/profile', replace: true });
+        await navigate({ to: '/app', replace: true });
       }
     } catch (cause) {
       setError(
