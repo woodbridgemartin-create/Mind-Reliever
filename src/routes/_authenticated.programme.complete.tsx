@@ -1,5 +1,4 @@
 
-
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -17,7 +16,7 @@ import { Button, Modal } from "@/components/ui";
 import { nextLesson } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
-export const Route = createFileRoute("/programme/complete")({
+export const Route = createFileRoute("/_authenticated/programme/complete")({
   head: () => ({
     meta: [
       { title: "Programme completion · Mind Reliever" },
@@ -78,7 +77,6 @@ function ProgrammeCompletePage() {
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-8 pb-10 text-[#293D2E]">
-      {/* COMPLETION CELEBRATION */}
       <section
         style={{
           backgroundColor: "#294B32",
@@ -150,7 +148,6 @@ function ProgrammeCompletePage() {
         </div>
       </section>
 
-      {/* NEXT STEPS INTRODUCTION */}
       <section className="px-1 pt-2">
         <p className="text-xs font-bold uppercase tracking-[0.17em] text-[#688064]">
           What comes next
@@ -165,9 +162,7 @@ function ProgrammeCompletePage() {
         </p>
       </section>
 
-      {/* NEXT STEP CARDS */}
       <div className="grid items-stretch gap-5 lg:grid-cols-[1.2fr_0.8fr]">
-        {/* ONGOING ROUTINE */}
         <section className="rounded-2xl border border-[#D5E0D0] bg-[#EDF2E9] p-6 shadow-sm sm:p-8">
           <div className="flex items-center gap-3">
             <div className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-[#D8E6CF] text-[#365B3D]">
@@ -221,7 +216,6 @@ function ProgrammeCompletePage() {
           </Button>
         </section>
 
-        {/* OPTIONAL RESTART */}
         <section className="flex flex-col rounded-2xl border border-[#E5D1C3] bg-[#F5EAE2] p-6 shadow-sm sm:p-8">
           <div className="flex size-12 items-center justify-center rounded-xl bg-[#EBD8CA] text-[#81583F]">
             <RotateCcw className="size-6" />
@@ -251,7 +245,6 @@ function ProgrammeCompletePage() {
         </section>
       </div>
 
-      {/* RESTART CONFIRMATION */}
       <Modal
         open={restartOpen}
         onOpenChange={setRestartOpen}
