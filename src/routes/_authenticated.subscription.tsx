@@ -34,7 +34,7 @@ type MembershipData = {
   serverNow: string;
 };
 
-export const Route = createFileRoute("/subscription")({
+export const Route = createFileRoute("/_authenticated/subscription")({
   head: () => ({
     meta: [
       { title: "Membership · Mind Reliever" },
@@ -145,7 +145,6 @@ function SubscriptionPage() {
         description="Choose quarterly or annual billing when subscriptions become available. Start your eligible free trial below."
       />
 
-      {/* MEMBERSHIP STATUS */}
       <Card className="mt-7 overflow-hidden rounded-2xl border border-[#D5E2D1] bg-[#FAF9F4] p-6 shadow-sm sm:p-7">
         <div className="flex items-start gap-4">
           <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#E8EFE5] text-[#456A49]">
@@ -272,7 +271,6 @@ function SubscriptionPage() {
         </div>
       </Card>
 
-      {/* MEMBERSHIP OPTIONS */}
       <div className="mt-9">
         <div className="mb-5">
           <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#66805F]">
@@ -350,7 +348,6 @@ function SubscriptionPage() {
         </div>
       </div>
 
-      {/* TRIAL TERMS */}
       <section className="mt-9 rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 sm:p-7">
         <h2 className="font-display text-xl font-semibold text-[#294B32]">
           Trial, renewal and cancellation
@@ -404,7 +401,6 @@ function SubscriptionPage() {
         </p>
       </section>
 
-      {/* PAYMENT STATUS */}
       <section className="mt-8 border-t border-[#DDE5D8] pt-6">
         <h2 className="text-base font-semibold text-[#344238]">
           Android payment options
@@ -430,4 +426,5 @@ function SubscriptionPage() {
     </div>
   );
 }
+
 
