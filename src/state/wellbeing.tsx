@@ -104,7 +104,7 @@ const LEGACY_STORAGE_KEY = ["anxi", "ethe", "wellbeing", "v1"].join(".");
 const OWNER_KEY = "mind-reliever.wellbeing.owner.v1";
 
 const defaultState: WellbeingState = {
-  profile: { id: "local-maya", name: "Maya", email: "" },
+  profile: { id: "local-guest", name: "", email: "" },
   completedDays: [],
   completedExercises: [],
   checkIns: [],
@@ -131,6 +131,28 @@ function makeId(prefix: string) {
 
 function accountStorageKey(userId: string) {
   return `${STORAGE_KEY}.account.${userId}`;
+}
+
+/**
+ * Remove only the original built-in sample profile.
+ * Any genuine user-entered name is preserved.
+ */
+function removeSampleProfile(state: WellbeingState): WellbeingState {
+  const isOriginalSample =
+    state.profile.id === "local-maya" &&
+    state.profile.name === "Maya" &&
+    !state.profile.email;
+
+  if (!isOriginalSample) return state;
+
+  return {
+    ...state,
+    profile: {
+      id: "local-guest",
+      name: "",
+      email: "",
+    },
+  };
 }
 
 function isStoredState(value: unknown): value is WellbeingState {
@@ -185,7 +207,10 @@ function readLocalState(key: string): WellbeingState | null {
     if (!stored) return null;
 
     const parsed: unknown = JSON.parse(stored);
-    if (isStoredState(parsed)) return { ...defaultState, ...parsed };
+
+    if (isStoredState(parsed)) {
+      return removeSampleProfile({ ...defaultState, ...parsed });
+    }
   } catch {
     // Ignore damaged local data and retain the safe default state.
   }
@@ -224,8 +249,15 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
 
       if (stored) {
         const parsed: unknown = JSON.parse(stored);
+
         if (isStoredState(parsed)) {
-          setState({ ...defaultState, ...parsed });
+          const next = removeSampleProfile({
+            ...defaultState,
+            ...parsed,
+          });
+
+          setState(next);
+          stateRef.current = next;
         }
       }
     } catch {
@@ -260,6 +292,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
 
         if (!ownerRef.current) {
           ownerRef.current = "guest";
+
           try {
             window.localStorage.setItem(OWNER_KEY, "guest");
           } catch {
@@ -280,6 +313,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         stateRef.current = next;
       } else if (!ownerRef.current) {
         ownerRef.current = userId;
+
         try {
           window.localStorage.setItem(OWNER_KEY, userId);
         } catch {
@@ -294,17 +328,19 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
 
         if (remote?.data) {
           if (!isCloudWellbeingData(remote.data)) {
-            throw new Error("The saved wellbeing data has an unexpected format.");
+            throw new Error(
+              "The saved wellbeing data has an unexpected format."
+            );
           }
 
           cloudUpdatedAtRef.current = remote.updatedAt;
 
-          const next: WellbeingState = {
+          const next: WellbeingState = removeSampleProfile({
             ...defaultState,
             ...remote.data,
             profile: stateRef.current.profile,
             preferences: stateRef.current.preferences,
-          };
+          });
 
           setState(next);
           stateRef.current = next;
@@ -325,7 +361,10 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
           setCloudReady(true);
         }
       } catch (error) {
-        console.error("[Wellbeing] Initial cloud synchronisation failed:", error);
+        console.error(
+          "[Wellbeing] Initial cloud synchronisation failed:",
+          error
+        );
 
         if (active) {
           toast.error(
@@ -498,7 +537,6 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
           reflection,
         };
 
-        // Keep one activity per calendar day for the weekly activity chart.
         const activity: Activity = {
           id: `check-in-${today}`,
           kind: "check-in",
