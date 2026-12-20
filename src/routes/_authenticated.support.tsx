@@ -1,3 +1,4 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import {
@@ -27,7 +28,7 @@ import {
 } from "@/lib/account/support.functions";
 import { supabase } from "@/integrations/supabase/client";
 
-export const Route = createFileRoute("/support")({
+export const Route = createFileRoute("/_authenticated/support")({
   head: () => ({
     meta: [
       { title: "Help and support · Mind Reliever" },
