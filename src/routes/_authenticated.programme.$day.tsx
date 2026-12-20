@@ -1,4 +1,5 @@
 
+
 import {
   createFileRoute,
   Link,
@@ -31,7 +32,7 @@ import {
 import { isDayUnlocked, recommendedAreas } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
-export const Route = createFileRoute("/programme/$day")({
+export const Route = createFileRoute("/_authenticated/programme/$day")({
   loader: async ({ params }) => {
     const day = Number(params.day);
 
@@ -685,4 +686,3 @@ function LessonPage() {
     </article>
   );
 }
-
