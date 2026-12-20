@@ -4,7 +4,7 @@
   "short_name": "Mind Reliever",
   "description": "A private, guided wellbeing space for understanding everyday anxiety and stress.",
   "id": "/",
-  "start_url": "/profile",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -25,3 +25,4 @@
     }
   ]
 }
+
