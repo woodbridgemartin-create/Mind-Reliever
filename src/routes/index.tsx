@@ -1,3 +1,4 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -6,12 +7,14 @@ import {
   Check,
   ChevronDown,
   Headphones,
+  Instagram,
   Leaf,
   Moon,
   Play,
   Sparkles,
   Waves,
   Wind,
+  Youtube,
 } from "lucide-react";
 
 export const Route = createFileRoute("/")({
@@ -937,6 +940,30 @@ function HomePage() {
                   </Link>
                 </div>
               </div>
+            </div>
+
+            {/* Social links: YouTube first */}
+            <div className="mt-9 flex items-center justify-center gap-7">
+              <a
+                href="https://www.youtube.com/@mindrelieverchannel"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Mind Reliever on YouTube"
+                className="inline-flex items-center gap-2 text-[12px] text-white/60 transition hover:text-white"
+              >
+                <Youtube size={19} />
+                YouTube
+              </a>
+              <a
+                href="https://www.instagram.com/mindrelieverchannel/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Mind Reliever on Instagram"
+                className="inline-flex items-center gap-2 text-[12px] text-white/60 transition hover:text-white"
+              >
+                <Instagram size={18} />
+                Instagram
+              </a>
             </div>
           </div>
 
