@@ -18,7 +18,7 @@ import {
 } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
-export const Route = createFileRoute("/programme/")({
+export const Route = createFileRoute("/_authenticated/programme/")({
   head: () => ({
     meta: [
       { title: "Your 15-day programme · Mind Reliever" },
@@ -340,4 +340,5 @@ function ProgrammePage() {
     </div>
   );
 }
+
 
