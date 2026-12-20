@@ -29,7 +29,7 @@ import {
 } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
-export const Route = createFileRoute("/progress")({
+export const Route = createFileRoute("/_authenticated/progress")({
   head: () => ({
     meta: [
       { title: "Your progress · Mind Reliever" },
@@ -94,7 +94,6 @@ function ProgressPage() {
         }
       />
 
-      {/* Overview statistics */}
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatCard
           icon={<BookOpen className="size-5" />}
@@ -123,7 +122,6 @@ function ProgressPage() {
         />
       </div>
 
-      {/* Programme and weekly activity */}
       <div className="grid gap-5 xl:grid-cols-[1.05fr_0.95fr]">
         <Card className="overflow-hidden border-[#DCE4D8] bg-[#294B32] p-6 text-white shadow-sm">
           <div className="mb-5 flex items-center justify-between">
@@ -237,7 +235,6 @@ function ProgressPage() {
         </Card>
       </div>
 
-      {/* Scores and check-ins */}
       <div className="grid gap-7 xl:grid-cols-2">
         <section>
           <SectionHeading
@@ -353,7 +350,6 @@ function ProgressPage() {
         </section>
       </div>
 
-      {/* Personal reflections */}
       <section>
         <SectionHeading
           title="Personal reflections"
@@ -398,7 +394,6 @@ function ProgressPage() {
         )}
       </section>
 
-      {/* Activity history */}
       <section>
         <SectionHeading
           title="Activity history"
@@ -485,4 +480,3 @@ function ButtonLink({
     </Link>
   );
 }
-
