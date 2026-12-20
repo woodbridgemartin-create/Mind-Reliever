@@ -152,13 +152,15 @@ function RootShell({ children }: { children: ReactNode }) {
   });
 
   const isPublicRoute = publicRoutes.includes(pathname);
+  const isAdminRoute = pathname.startsWith("/admin");
 
-  const documentStyle = isPublicRoute
-    ? undefined
-    : {
-        background: "#F5F3EA",
-        color: "#263329",
-      };
+  const documentStyle =
+    isPublicRoute || isAdminRoute
+      ? undefined
+      : {
+          background: "#F5F3EA",
+          color: "#263329",
+        };
 
   return (
     <html lang="en" style={documentStyle}>
@@ -192,13 +194,14 @@ function RootComponent() {
   });
 
   const isPublicRoute = publicRoutes.includes(pathname);
+  const isAdminRoute = pathname.startsWith("/admin");
 
   return (
     <QueryClientProvider client={queryClient}>
       <AccountProvider>
         <MembershipProvider>
           <WellbeingProvider>
-            {isPublicRoute ? (
+            {isPublicRoute || isAdminRoute ? (
               <Outlet />
             ) : (
               <AppShell>
@@ -212,4 +215,3 @@ function RootComponent() {
     </QueryClientProvider>
   );
 }
-
