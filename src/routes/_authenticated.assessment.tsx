@@ -27,7 +27,7 @@ import {
 import { cn } from "@/lib/utils";
 import { useWellbeing, type AssessmentResult } from "@/state/wellbeing";
 
-export const Route = createFileRoute("/assessment")({
+export const Route = createFileRoute("/_authenticated/assessment")({
   head: () => ({
     meta: [
       { title: "Wellbeing assessment · Mind Reliever" },
@@ -392,15 +392,34 @@ function AssessmentResults({
   onRetake: () => void;
 }) {
   if (isLegacyAssessment(result)) {
-    return <div className="mx-auto max-w-3xl text-foreground">
-      <Badge>Legacy result · original score retained</Badge>
-      <h1 className="mt-5 font-display text-4xl">Your earlier reflection</h1>
-      <p className="mt-4 text-sm leading-6 text-muted-foreground">This result used the earlier scoring calculation. It has not been recalculated and is not comparable with new wellbeing scores. No current wellbeing summary or recommendations are applied to it.</p>
-      <p className="mt-7 font-display text-5xl">{result.score}/100</p>
-      <dl className="mt-6 grid gap-4 sm:grid-cols-2">{Object.entries(result.areas).map(([area, score]) => <div key={area} className="border-b border-border py-3"><dt className="text-sm font-semibold">{area}</dt><dd className="mt-1 text-sm text-muted-foreground">{score}/100 · legacy</dd></div>)}</dl>
-      <Button className="mt-7" onClick={onRetake}><RotateCcw />Start a new reflection</Button>
-    </div>;
+    return (
+      <div className="mx-auto max-w-3xl text-foreground">
+        <Badge>Legacy result · original score retained</Badge>
+        <h1 className="mt-5 font-display text-4xl">Your earlier reflection</h1>
+        <p className="mt-4 text-sm leading-6 text-muted-foreground">
+          This result used the earlier scoring calculation. It has not been
+          recalculated and is not comparable with new wellbeing scores. No
+          current wellbeing summary or recommendations are applied to it.
+        </p>
+        <p className="mt-7 font-display text-5xl">{result.score}/100</p>
+        <dl className="mt-6 grid gap-4 sm:grid-cols-2">
+          {Object.entries(result.areas).map(([area, score]) => (
+            <div key={area} className="border-b border-border py-3">
+              <dt className="text-sm font-semibold">{area}</dt>
+              <dd className="mt-1 text-sm text-muted-foreground">
+                {score}/100 · legacy
+              </dd>
+            </div>
+          ))}
+        </dl>
+        <Button className="mt-7" onClick={onRetake}>
+          <RotateCcw />
+          Start a new reflection
+        </Button>
+      </div>
+    );
   }
+
   const summary = scoreSummary(result.score);
   const recommendations = recommendedAreas(result.areas);
 
@@ -556,7 +575,7 @@ function AssessmentResults({
       </div>
 
       <Button asChild size="lg" className="mt-7 w-full">
-        <Link to="/">
+        <Link to="/app">
           Return to my wellbeing space
           <ArrowRight />
         </Link>
@@ -564,3 +583,5 @@ function AssessmentResults({
     </div>
   );
 }
+
+
