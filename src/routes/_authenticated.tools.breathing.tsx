@@ -1,9 +1,10 @@
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { BreathingStudio } from "@/components/breathing-studio";
 import { PageHeader } from "@/components/ui";
 
-export const Route = createFileRoute("/tools/breathing")({
+export const Route = createFileRoute("/_authenticated/tools/breathing")({
   head: () => ({
     meta: [
       { title: "Breathing studio · Mind Reliever" },
@@ -47,3 +48,4 @@ function BreathingPage() {
     </div>
   );
 }
+
