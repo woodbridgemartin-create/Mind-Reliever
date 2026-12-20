@@ -1,3 +1,4 @@
+
 import { useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -11,7 +12,7 @@ import {
 import { Badge, Button, Card, PageHeader } from "@/components/ui";
 import { relaxationAudio } from "@/data/exercises";
 
-export const Route = createFileRoute("/tools/audio")({
+export const Route = createFileRoute("/_authenticated/tools/audio")({
   head: () => ({
     meta: [
       { title: "Relaxation audio · Mind Reliever" },
@@ -290,3 +291,4 @@ function AudioPage() {
     </div>
   );
 }
+
