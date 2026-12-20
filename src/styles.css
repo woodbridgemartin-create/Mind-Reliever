@@ -53,11 +53,11 @@
 
 /*
  * ORIGINAL GLOBAL THEME
- * Preserved for the public website and existing pages.
+ * Existing colours and utilities preserved.
  */
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
   --radius: 1rem;
 
@@ -115,14 +115,12 @@
 
   html {
     scroll-behavior: smooth;
-    background: var(--background);
+    background: #F5F3EA;
   }
 
   body {
     min-width: 320px;
-    background:
-      radial-gradient(ellipse at 50% -25%, rgb(91 76 190 / 12%), transparent 55%),
-      var(--background);
+    background: #F5F3EA;
     color: var(--foreground);
     font-family: var(--font-sans);
     font-feature-settings: "ss01", "ss02";
@@ -364,9 +362,6 @@
 
 /*
  * MIND RELIEVER APP THEME
- *
- * This theme only applies inside .mind-reliever-app.
- * The public website's :root and body styles remain unchanged.
  */
 
 .mind-reliever-app {
@@ -645,9 +640,11 @@
   }
 }
 
-/* Prevent the dark global background showing behind the app */
+/* App pages use the cream background once the app is present */
+
 html:has(.mind-reliever-app),
 body:has(.mind-reliever-app) {
   background: #F5F3EA !important;
   color: #263329;
 }
+
