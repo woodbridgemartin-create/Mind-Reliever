@@ -1,5 +1,5 @@
 
-import { createFileRoute, redirect } from '@tanstack/react-router';
+import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import {
   AlertCircle,
@@ -9,12 +9,12 @@ import {
   LoaderCircle,
   RefreshCw,
   ShieldCheck,
-  XCircle,
   MessageSquare,
   Send,
   ChevronDown,
   ChevronUp,
   Mail,
+  LogOut,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -77,6 +77,8 @@ export const Route = createFileRoute('/_authenticated/admin/support')({
 });
 
 function AdminSupportPage() {
+  const navigate = useNavigate();
+
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -89,6 +91,17 @@ function AdminSupportPage() {
   const [sendingReply, setSendingReply] = useState<string | null>(null);
   const [replyErrors, setReplyErrors] = useState<Record<string, string>>({});
   const [unreadCounts, setUnreadCounts] = useState<Record<string, number>>({});
+
+  async function handleLogout() {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      setNotice('Unable to log out. Please try again.');
+      return;
+    }
+
+    await navigate({ to: '/auth', replace: true });
+  }
 
   const loadUnreadCounts = useCallback(async () => {
     try {
@@ -357,15 +370,26 @@ function AdminSupportPage() {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => void loadTickets()}
-            disabled={loading}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-4 py-2.5 text-sm font-medium text-[#355746] transition hover:bg-[#f0f4ef] disabled:opacity-50"
-          >
-            <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
-            Refresh inbox
-          </button>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={() => void loadTickets()}
+              disabled={loading}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-4 py-2.5 text-sm font-medium text-[#355746] transition hover:bg-[#f0f4ef] disabled:opacity-50"
+            >
+              <RefreshCw size={16} className={loading ? 'animate-spin' : ''} />
+              Refresh inbox
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleLogout()}
+              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e5d8d4] bg-white px-4 py-2.5 text-sm font-medium text-[#8b4940] transition hover:bg-[#fbf1ee]"
+            >
+              <LogOut size={16} />
+              Log out
+            </button>
+          </div>
         </header>
 
         {notice && (
