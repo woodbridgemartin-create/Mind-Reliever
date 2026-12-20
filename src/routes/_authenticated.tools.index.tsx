@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import { useWellbeing } from "@/state/wellbeing";
 
-export const Route = createFileRoute("/tools/")({
+export const Route = createFileRoute("/_authenticated/tools/")({
   head: () => ({
     meta: [
       { title: "Wellbeing tools · Mind Reliever" },
