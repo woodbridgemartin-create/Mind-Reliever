@@ -28,6 +28,7 @@ const topics = [
     title: "Understanding anxiety",
     description:
       "Explore everyday anxiety, how it can affect us and practical ways to understand what we are feeling.",
+    href: "/resources/understanding-anxiety",
   },
   {
     number: "02",
@@ -52,7 +53,6 @@ const topics = [
 function ResourcesPage() {
   return (
     <main className="min-h-screen bg-[#f7f6f0] text-[#24352b]">
-      {/* Header */}
       <header className="border-b border-black/[0.06]">
         <div className="mx-auto flex h-[90px] max-w-[1200px] items-center justify-between px-5 sm:px-8">
           <Link to="/">
@@ -73,7 +73,6 @@ function ResourcesPage() {
         </div>
       </header>
 
-      {/* Introduction */}
       <section className="relative overflow-hidden bg-[#203e31] px-5 py-24 text-white sm:px-8 lg:py-32">
         <div className="absolute -right-24 -top-28 h-80 w-80 rounded-full border border-white/10" />
         <div className="absolute -right-12 -top-16 h-56 w-56 rounded-full border border-white/10" />
@@ -99,7 +98,6 @@ function ResourcesPage() {
         </div>
       </section>
 
-      {/* Articles */}
       <section className="px-5 py-24 sm:px-8 lg:px-14 lg:py-28">
         <div className="mx-auto max-w-[1200px]">
           <div className="flex items-center gap-3">
@@ -122,7 +120,7 @@ function ResourcesPage() {
             {topics.map((topic) => (
               <article
                 key={topic.number}
-                className="flex min-h-[250px] flex-col border border-[#e2e3d9] bg-white/50 p-7"
+                className="flex min-h-[250px] flex-col border border-[#e2e3d9] bg-white/50 p-7 transition hover:border-[#b9c8b5]"
               >
                 <span className="text-[10px] font-semibold tracking-[2px] text-[#82917f]">
                   {topic.number}
@@ -136,9 +134,21 @@ function ResourcesPage() {
                   {topic.description}
                 </p>
 
-                <div className="mt-auto flex items-center gap-2 pt-6 text-[10px] font-semibold uppercase tracking-[1.5px] text-[#718b70]">
-                  Coming soon
-                  <ArrowRight size={13} />
+                <div className="mt-auto pt-6">
+                  {topic.href ? (
+                    <Link
+                      to={topic.href}
+                      className="inline-flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-[#526d56] transition hover:text-[#203e31]"
+                    >
+                      Read article
+                      <ArrowRight size={13} />
+                    </Link>
+                  ) : (
+                    <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[1.5px] text-[#718b70]">
+                      Coming soon
+                      <ArrowRight size={13} />
+                    </div>
+                  )}
                 </div>
               </article>
             ))}
@@ -146,7 +156,6 @@ function ResourcesPage() {
         </div>
       </section>
 
-      {/* Videos */}
       <section className="bg-[#e8ece3] px-5 py-24 sm:px-8 lg:px-14 lg:py-28">
         <div className="mx-auto max-w-[1200px]">
           <div className="flex items-center gap-3">
@@ -193,7 +202,6 @@ function ResourcesPage() {
         </div>
       </section>
 
-      {/* Closing section */}
       <section className="px-5 py-24 text-center sm:px-8">
         <div className="mx-auto max-w-[650px]">
           <Sparkles size={25} className="mx-auto text-[#718b70]" />
@@ -217,7 +225,6 @@ function ResourcesPage() {
         </div>
       </section>
 
-      {/* Footer */}
       <footer className="bg-[#17251f] px-5 py-9 text-center text-[11px] text-white/45">
         <Link
           to="/"
