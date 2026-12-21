@@ -926,28 +926,34 @@ function HomePage() {
               </div>
             </div>
 
-            {/* Social links: YouTube first */}
-            <div className="mt-9 flex items-center justify-center gap-7">
-              <a
-                href="https://www.youtube.com/@mindrelieverchannel"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Mind Reliever on YouTube"
-                className="inline-flex items-center gap-2 text-[12px] text-white/60 transition hover:text-white"
-              >
-                <Youtube size={19} />
-                YouTube
-              </a>
-              <a
-                href="https://www.instagram.com/mindrelieverchannel/"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Mind Reliever on Instagram"
-                className="inline-flex items-center gap-2 text-[12px] text-white/60 transition hover:text-white"
-              >
-                <Instagram size={18} />
-                Instagram
-              </a>
+            {/* Social links */}
+            <div className="mt-9">
+              <h3 className="mb-5 text-[10px] font-semibold uppercase tracking-[1.8px] text-[#c2d1b4]">
+                Follow Mind Reliever
+              </h3>
+
+              <div className="flex items-center justify-center gap-7">
+                <a
+                  href="https://www.youtube.com/@mindrelieverchannel"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Mind Reliever on YouTube"
+                  className="inline-flex items-center gap-2 text-[12px] text-white/60 transition hover:text-white"
+                >
+                  <Youtube size={19} />
+                  YouTube
+                </a>
+                <a
+                  href="https://www.instagram.com/mindrelieverchannel/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Mind Reliever on Instagram"
+                  className="inline-flex items-center gap-2 text-[12px] text-white/60 transition hover:text-white"
+                >
+                  <Instagram size={18} />
+                  Instagram
+                </a>
+              </div>
             </div>
           </div>
 
@@ -967,3 +973,4 @@ function HomePage() {
     </main>
   );
 }
+
