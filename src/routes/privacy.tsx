@@ -10,7 +10,7 @@ export const Route = createFileRoute("/privacy")({
       {
         name: "description",
         content:
-          "Learn how Mind Reliever handles personal information, wellbeing data, creator applications, privacy and your rights.",
+          "Learn how Mind Reliever handles personal information, wellbeing data, privacy and your rights.",
       },
       { property: "og:title", content: "Privacy Policy · Mind Reliever" },
       {
@@ -114,8 +114,7 @@ function PrivacyPage() {
               is used to provide your account and save your preferences.
             </p>
             <p>
-              Depending on the features you choose to use, information may
-              include:
+              Depending on the features you choose to use, information may include:
             </p>
             <ul className="list-disc space-y-2 pl-5">
               <li>Your sign-in email address and display name.</li>
@@ -128,7 +127,7 @@ function PrivacyPage() {
             <p>
               If you apply to become a Mind Reliever creator or partner, we
               also collect the application information described in section
-              4A below.
+              4 below.
             </p>
             <p>
               Wellbeing assessments, mood information, stress information and
@@ -175,7 +174,89 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="4. Why we use your information">
+          <PolicySection title="4. Creator and Partner Applications">
+            <p>
+              If you apply to become a creator or partner through our
+              Partners page, we collect the information you choose to
+              provide in the application form. This may include:
+            </p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>Your name and email address.</li>
+              <li>The social media platforms or other channels you use.</li>
+              <li>Links to your social media profiles or website.</li>
+              <li>Your country, region or location, if provided.</li>
+              <li>Your approximate audience size, if provided.</li>
+              <li>The type of partnership you are interested in.</li>
+              <li>Whether you request complimentary Mind Reliever access.</li>
+              <li>
+                Information you provide about your audience, ideas and
+                proposed collaboration.
+              </li>
+            </ul>
+            <p>
+              We use this information to review and assess your application,
+              understand the type of collaboration you are proposing,
+              contact you about your application and manage any partnership
+              that we decide to approve.
+            </p>
+            <p>
+              We may also use relevant application information to record
+              application decisions and administer complimentary app access
+              where it has been approved.
+            </p>
+            <p>
+              Submitting a partner application does not create a Mind
+              Reliever account. The application process is separate from
+              registering to use the app.
+            </p>
+            <p>
+              If your application is approved and you have requested
+              complimentary access, you will need to register for a separate
+              Mind Reliever account before we can activate that access.
+              You must use the same email address that you supplied in your
+              partner application so that we can match your application
+              with your account.
+            </p>
+            <p>
+              You do not need to create an account simply to apply.
+              Registering for an account does not itself guarantee
+              approval or complimentary access.
+            </p>
+            <p>
+              We process partner application information on the basis of
+              our legitimate interests in considering potential business
+              collaborations, communicating with applicants and
+              administering approved partnerships. We consider these
+              interests against the rights and freedoms of applicants.
+            </p>
+            <p>
+              If you are approved and receive complimentary access, we
+              also process the relevant information to administer that
+              access and maintain the security of your account.
+            </p>
+            <p>
+              We do not use information supplied in a partner application
+              to publish your details or promote your profile without an
+              appropriate basis to do so.
+            </p>
+            <p>
+              Application information is subject to the retention approach
+              described in section 10 of this policy.
+            </p>
+            <p>
+              You can contact us through our{" "}
+              <Link
+                to="/contact"
+                className="font-semibold text-[#315B42] underline decoration-[#A8BBA8] underline-offset-4"
+              >
+                Contact page
+              </Link>{" "}
+              if you have questions about an application or want to exercise
+              your data protection rights.
+            </p>
+          </PolicySection>
+
+          <PolicySection title="5. Why we use your information">
             <p>We use information where necessary to:</p>
             <ul className="list-disc space-y-2 pl-5">
               <li>Create and maintain your account.</li>
@@ -196,102 +277,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="4A. Creator and Partner Applications">
-            <p>
-              If you apply to become a creator or partner through our
-              Partners page, we collect the information you choose to
-              provide in the application form. This may include:
-            </p>
-            <ul className="list-disc space-y-2 pl-5">
-              <li>Your name and email address.</li>
-              <li>The social media platforms or other channels you use.</li>
-              <li>Links to your social media profiles or website.</li>
-              <li>Your country, region or location, if provided.</li>
-              <li>Your approximate audience size, if provided.</li>
-              <li>The type of partnership you are interested in.</li>
-              <li>Whether you request complimentary Mind Reliever access.</li>
-              <li>
-                Information you include about your audience, ideas and
-                proposed collaboration.
-              </li>
-            </ul>
-
-            <p>
-              We use this information to review and assess your application,
-              understand the type of collaboration you are proposing,
-              contact you about your application and manage any partnership
-              that we decide to approve.
-            </p>
-
-            <p>
-              We may also use relevant application information to administer
-              an approved creator arrangement, including recording the
-              application decision and whether complimentary app access has
-              been granted or withdrawn.
-            </p>
-
-            <p>
-              Submitting a partner application does not create a Mind
-              Reliever account. The application process is separate from
-              registering to use the app.
-            </p>
-
-            <p>
-              If your application is approved and you have requested
-              complimentary access, you will need to register for a separate
-              Mind Reliever account before we can activate that access.
-              You must use the same email address that you supplied in your
-              partner application so that we can match your application
-              with your account.
-            </p>
-
-            <p>
-              You do not need to create an account simply to apply. Registering
-              for an account does not itself guarantee approval or
-              complimentary access.
-            </p>
-
-            <p>
-              We process partner application information on the basis of
-              our legitimate interests in considering potential business
-              collaborations, communicating with applicants and
-              administering approved partnerships. We consider these
-              interests against the rights and freedoms of applicants.
-            </p>
-
-            <p>
-              If you are approved and receive complimentary access, we also
-              process the relevant information to administer that access
-              and maintain the security of your account.
-            </p>
-
-            <p>
-              We do not use information supplied in a partner application
-              to publish your details or promote your profile without an
-              appropriate basis to do so.
-            </p>
-
-            <p>
-              Application information is handled using our service
-              infrastructure and email services described in sections 6
-              and 8. It is subject to the retention approach described in
-              section 10.
-            </p>
-
-            <p>
-              You can contact us through our{" "}
-              <Link
-                to="/contact"
-                className="font-semibold text-[#315B42] underline decoration-[#A8BBA8] underline-offset-4"
-              >
-                Contact page
-              </Link>{" "}
-              if you have questions about an application or want to exercise
-              your data protection rights.
-            </p>
-          </PolicySection>
-
-          <PolicySection title="5. Our legal bases for processing">
+          <PolicySection title="6. Our legal bases for processing">
             <p>
               The UK GDPR requires us to identify a lawful basis for each
               purpose for which we process personal information.
@@ -311,10 +297,10 @@ function PrivacyPage() {
               <li>
                 <strong className="text-[#385844]">Legitimate interests — Article 6(1)(f):</strong>{" "}
                 where necessary for legitimate operational, security or
-                service-maintenance purposes, considering your rights and
-                interests. This also includes considering potential creator
-                and partner applications and administering approved
-                collaborations.
+                service-maintenance purposes, provided your rights and
+                interests do not override those interests. This also includes
+                considering potential creator and partner applications and
+                administering approved collaborations.
               </li>
             </ul>
             <p>
@@ -329,17 +315,16 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="6. Where your information is stored">
+          <PolicySection title="7. Where your information is stored">
             <p>
               Mind Reliever uses browser storage to keep information available
               on the device and browser you use.
             </p>
             <p>
               When you are signed in, wellbeing information may also be
-              synchronised with a private, account-linked cloud record using
-              Lovable Cloud. Account information, including your sign-in email
-              and profile details, is also stored through the account
-              infrastructure.
+              synchronised with a private, account-linked cloud record.
+              Account information, including your sign-in email and profile
+              details, is also stored through the account infrastructure.
             </p>
             <p>
               Partner application information is stored in our application
@@ -368,7 +353,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="7. Cookies and similar technologies">
+          <PolicySection title="8. Cookies and similar technologies">
             <p>
               The app uses browser storage to remember information and
               preferences and to support its wellbeing features.
@@ -388,41 +373,12 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="8. Service providers and sharing">
+          <PolicySection title="9. Service providers and sharing">
             <p>We do not sell your personal information.</p>
             <p>
               We use external service providers where necessary to operate
-              Mind Reliever. These currently include:
-            </p>
-            <ul className="list-disc space-y-2 pl-5">
-              <li>
-                <strong className="text-[#385844]">Cloudflare:</strong>{" "}
-                website hosting and delivery infrastructure.
-              </li>
-              <li>
-                <strong className="text-[#385844]">Lovable Cloud:</strong>{" "}
-                account infrastructure and cloud data storage.
-              </li>
-              <li>
-                <strong className="text-[#385844]">Resend:</strong>{" "}
-                email delivery for service communications, including
-                relevant application acknowledgements and notifications.
-              </li>
-              <li>
-                <strong className="text-[#385844]">Google Fonts:</strong>{" "}
-                delivery of website fonts.
-              </li>
-            </ul>
-            <p>
-              These providers may process technical or personal information
-              as necessary to supply their services. Their own privacy and
-              data protection terms may also apply.
-            </p>
-            <p>
-              For creator and partner applications, relevant information
-              may be processed through our application database and email
-              delivery services so that applications can be received,
-              reviewed and acknowledged.
+              Mind Reliever. These providers may process technical or
+              personal information as necessary to supply their services.
             </p>
             <p>
               We may disclose information where required by law, to respond
@@ -435,7 +391,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="9. International transfers">
+          <PolicySection title="10. International transfers">
             <p>
               Some service providers may operate infrastructure or support
               services in countries outside the United Kingdom.
@@ -452,7 +408,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="10. How long we keep information">
+          <PolicySection title="11. How long we keep information">
             <p>
               Information saved in your browser generally remains there until
               you delete it, clear the relevant browser storage or remove the
@@ -470,8 +426,8 @@ function PrivacyPage() {
               as reasonably necessary to review and administer the
               application, communicate with the applicant and manage any
               resulting partnership. Where an application does not proceed,
-              we will not keep the information indefinitely and will review
-              whether it remains necessary for our legitimate purposes.
+              we will review whether the information remains necessary
+              for our legitimate purposes.
             </p>
             <p>
               Records relating to complimentary access may be retained for
@@ -489,7 +445,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="11. Exporting and deleting your information">
+          <PolicySection title="12. Exporting and deleting your information">
             <p>
               You can use the Data Management section in Profile and Settings
               to export a JSON copy of information made available by the app.
@@ -513,8 +469,8 @@ function PrivacyPage() {
             <p>
               If you have submitted a creator or partner application, you
               can also request access to or deletion of your application
-              information, subject to any applicable legal requirements
-              or legitimate reasons for retaining limited records.
+              information, subject to applicable legal requirements or
+              legitimate reasons for retaining limited records.
             </p>
             <p>
               We may need to retain limited information where the law
@@ -523,7 +479,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="12. Your data protection rights">
+          <PolicySection title="13. Your data protection rights">
             <p>
               Under the UK GDPR and Data Protection Act 2018, you may have
               the right to:
@@ -569,7 +525,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="13. Children's privacy">
+          <PolicySection title="14. Children's privacy">
             <p>
               Mind Reliever is designed as a general wellbeing resource for
               adults. It is not intended to collect personal information
@@ -582,7 +538,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="14. Security">
+          <PolicySection title="15. Security">
             <p>
               We take reasonable steps to protect information handled
               through Mind Reliever, including the use of account
@@ -597,7 +553,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="15. Changes to this policy">
+          <PolicySection title="16. Changes to this policy">
             <p>
               We may update this policy as Mind Reliever develops, as our
               service providers change or when our data practices change.
@@ -608,7 +564,7 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
-          <PolicySection title="16. Contact us">
+          <PolicySection title="17. Contact us">
             <p>
               For privacy questions, data requests or concerns about how your
               information is handled, contact:
