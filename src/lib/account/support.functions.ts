@@ -806,10 +806,22 @@ const partnerApplicationSchema = z.object({
   platforms: z.string().trim().min(2).max(300),
   profiles: z.string().trim().max(1000).optional().default(''),
   location: z.string().trim().max(150).optional().default(''),
-  audienceSize: z.string().trim().min(1).max(100),
+  partnershipType: z.enum([
+    'content_only',
+    'app_creator',
+    'both',
+  ]),
+  wantsAppAccess: z.boolean().default(false),
+  audienceSize: z.string().trim().max(100).optional().default(''),
   message: z.string().trim().min(10).max(3000),
   website: z.string().max(200).optional().default(''),
 });
+
+const partnershipTypeLabels: Record<string, string> = {
+  content_only: 'Promotional content creator',
+  app_creator: 'App experience creator',
+  both: 'Both promotional content and app experience creator',
+};
 
 export const submitPartnerApplication = createServerFn({
   method: 'POST',
@@ -827,6 +839,14 @@ export const submitPartnerApplication = createServerFn({
     const email = data.email.trim().toLowerCase();
     const profiles = data.profiles || 'Not provided';
     const location = data.location || 'Not provided';
+    const audienceSize = data.audienceSize || 'Not provided';
+    const partnershipType =
+      partnershipTypeLabels[data.partnershipType];
+
+    // Complimentary access is only relevant to creators using the app.
+    const wantsAppAccess =
+      data.partnershipType !== 'content_only' &&
+      data.wantsAppAccess;
 
     // Save the application before sending emails.
     const db = createPartnerApplicationClient();
@@ -839,7 +859,9 @@ export const submitPartnerApplication = createServerFn({
         platforms: data.platforms,
         profiles: data.profiles || null,
         location: data.location || null,
-        audience_size: data.audienceSize,
+        partnership_type: data.partnershipType,
+        wants_app_access: wantsAppAccess,
+        audience_size: audienceSize,
         message: data.message,
         status: 'pending',
       })
@@ -865,8 +887,10 @@ export const submitPartnerApplication = createServerFn({
       `Email: ${email}`,
       `Social platforms: ${data.platforms}`,
       `Profile links: ${profiles}`,
+      `Partnership type: ${partnershipType}`,
+      `Complimentary app access requested: ${wantsAppAccess ? 'Yes' : 'No'}`,
       `Location / main audience: ${location}`,
-      `Approximate audience size: ${data.audienceSize}`,
+      `Approximate audience size: ${audienceSize}`,
       `Status: ${application.status}`,
       '',
       'Why they want to partner with Mind Reliever:',
@@ -883,8 +907,10 @@ export const submitPartnerApplication = createServerFn({
       <p><strong>Social platforms:</strong> ${escapeHtml(data.platforms)}</p>
       <p><strong>Profile links:</strong></p>
       <div style="white-space:pre-wrap;">${escapeHtml(profiles)}</div>
+      <p><strong>Partnership type:</strong> ${escapeHtml(partnershipType)}</p>
+      <p><strong>Complimentary app access requested:</strong> ${wantsAppAccess ? 'Yes' : 'No'}</p>
       <p><strong>Location / main audience:</strong> ${escapeHtml(location)}</p>
-      <p><strong>Approximate audience size:</strong> ${escapeHtml(data.audienceSize)}</p>
+      <p><strong>Approximate audience size:</strong> ${escapeHtml(audienceSize)}</p>
       <p><strong>Status:</strong> Pending</p>
       <p><strong>Why they want to partner with Mind Reliever:</strong></p>
       <div style="padding:16px;background:#f5f3ea;border-radius:8px;white-space:pre-wrap;">${escapeHtml(data.message)}</div>
@@ -912,7 +938,7 @@ export const submitPartnerApplication = createServerFn({
         '',
         'Our team will review your details and contact you if we would like to discuss the partnership further.',
         '',
-        'Please note that submitting an application does not guarantee acceptance.',
+        'Please note that submitting an application does not guarantee acceptance, commission or complimentary app access.',
         '',
         'Thank you for your interest in Mind Reliever.',
       ].join('\n'),
@@ -922,7 +948,7 @@ export const submitPartnerApplication = createServerFn({
         <p>We have successfully received your application.</p>
         <p><strong>Your application reference:</strong> ${escapeHtml(application.id)}</p>
         <p>Our team will review your details and contact you if we would like to discuss the partnership further.</p>
-        <p>Submitting an application does not guarantee acceptance.</p>
+        <p>Submitting an application does not guarantee acceptance, commission or complimentary app access.</p>
         <p>Thank you for your interest in Mind Reliever.</p>
       `,
     });
