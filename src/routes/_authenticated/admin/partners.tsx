@@ -34,11 +34,10 @@ type PartnerApplication = {
   wants_app_access: boolean;
 };
 
-type CreatorAccessGrant = {
-  user_id: string;
-  granted_at: string;
-  revoked_at: string | null;
-  note: string | null;
+type CreatorAccessStatus = {
+  application_id: string;
+  access_active: boolean;
+  granted_at: string | null;
 };
 
 export const Route = createFileRoute('/_authenticated/admin/partners')({
@@ -69,7 +68,7 @@ function AdminPartnersPage() {
   const navigate = useNavigate();
 
   const [applications, setApplications] = useState<PartnerApplication[]>([]);
-  const [accessGrants, setAccessGrants] = useState<CreatorAccessGrant[]>([]);
+  const [accessStatuses, setAccessStatuses] = useState<CreatorAccessStatus[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
@@ -90,16 +89,14 @@ function AdminPartnersPage() {
 
       if (error) throw error;
 
-      const loadedApplications = (data ?? []) as PartnerApplication[];
-      setApplications(loadedApplications);
+      setApplications((data ?? []) as PartnerApplication[]);
 
-      const { data: grants, error: grantsError } = await supabase
-        .from('creator_access_grants')
-        .select('user_id, granted_at, revoked_at, note');
+      const { data: accessData, error: accessError } =
+        await supabase.rpc('admin_get_creator_access');
 
-      if (grantsError) throw grantsError;
+      if (accessError) throw accessError;
 
-      setAccessGrants((grants ?? []) as CreatorAccessGrant[]);
+      setAccessStatuses((accessData ?? []) as CreatorAccessStatus[]);
     } catch (error) {
       console.error('[Partner Admin] Could not load applications:', error);
       setLoadError(
@@ -185,8 +182,6 @@ function AdminPartnersPage() {
     application: PartnerApplication,
     enabled: boolean,
   ) {
-    const action = enabled ? 'grant' : 'revoke';
-
     const confirmation = enabled
       ? `Grant complimentary Mind Reliever access to ${application.name}? They must already have registered with this email address.`
       : `Revoke complimentary Mind Reliever access for ${application.name}?`;
@@ -197,14 +192,11 @@ function AdminPartnersPage() {
     setNotice('');
 
     try {
-      const { data, error } = await supabase.rpc(
-        'admin_set_creator_access',
-        {
-          p_application_id: application.id,
-          p_enabled: enabled,
-          p_note: 'Complimentary creator partnership access',
-        },
-      );
+      const { error } = await supabase.rpc('admin_set_creator_access', {
+        p_application_id: application.id,
+        p_enabled: enabled,
+        p_note: 'Complimentary creator partnership access',
+      });
 
       if (error) throw error;
 
@@ -221,29 +213,12 @@ function AdminPartnersPage() {
       setNotice(
         error instanceof Error
           ? error.message
-          : `Unable to ${action} complimentary access.`,
+          : 'Unable to update complimentary access.',
       );
     } finally {
       setUpdating(null);
     }
   }
-
-  function hasActiveAccess(application: PartnerApplication) {
-    return accessGrants.some((grant) => {
-      return (
-        grant.revoked_at === null &&
-        grant.user_id !== '' &&
-        activeGrantUserIds.includes(grant.user_id)
-      );
-    });
-  }
-
-  // The secure database function resolves the creator's account by email.
-  // We load the grant records here and match them to the application email
-  // using the account lookup function below.
-  const [creatorUserIds, setCreatorUserIds] = useState<
-    Record<string, string>
-  >({});
 
   const pendingCount = applications.filter(
     (item) => item.status === 'pending',
@@ -262,32 +237,11 @@ function AdminPartnersPage() {
       ? applications
       : applications.filter((item) => item.status === filter);
 
-  const activeGrantUserIds = accessGrants
-    .filter((grant) => grant.revoked_at === null)
-    .map((grant) => grant.user_id);
-
-  useEffect(() => {
-    let cancelled = false;
-
-    async function loadCreatorAccounts() {
-      const emailList = applications.map((application) => application.email);
-
-      if (emailList.length === 0) {
-        setCreatorUserIds({});
-        return;
-      }
-
-      // Account IDs are intentionally not exposed through the browser.
-      // The admin RPC reports whether the matching account exists when
-      // access is granted. Existing grants are matched using the RPC below.
-    }
-
-    void loadCreatorAccounts();
-
-    return () => {
-      cancelled = true;
-    };
-  }, [applications]);
+  function getAccessStatus(applicationId: string) {
+    return accessStatuses.find(
+      (item) => item.application_id === applicationId,
+    );
+  }
 
   function formatDate(value: string) {
     return new Date(value).toLocaleString('en-GB', {
@@ -464,16 +418,15 @@ function AdminPartnersPage() {
           ) : (
             <div className="divide-y divide-[#edf0e9]">
               {visibleApplications.map((application) => {
-                const grant = accessGrants.find(
-                  (item) =>
-                    item.user_id === creatorUserIds[application.id],
-                );
-                const accessActive = Boolean(
-                  grant && grant.revoked_at === null,
-                );
+                const access = getAccessStatus(application.id);
+                const accessActive = access?.access_active === true;
+                const isUpdating = updating === application.id;
 
                 return (
-                  <article key={application.id} className="space-y-5 p-5 sm:p-6">
+                  <article
+                    key={application.id}
+                    className="space-y-5 p-5 sm:p-6"
+                  >
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div>
                         <div className="mb-2 flex flex-wrap items-center gap-2">
@@ -507,7 +460,7 @@ function AdminPartnersPage() {
                             onClick={() =>
                               void changeStatus(application.id, 'approved')
                             }
-                            disabled={updating === application.id}
+                            disabled={isUpdating}
                             className="inline-flex items-center gap-2 rounded-xl bg-[#355746] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#294536] disabled:opacity-50"
                           >
                             <CheckCircle2 size={15} />
@@ -521,7 +474,7 @@ function AdminPartnersPage() {
                             onClick={() =>
                               void changeStatus(application.id, 'declined')
                             }
-                            disabled={updating === application.id}
+                            disabled={isUpdating}
                             className="inline-flex items-center gap-2 rounded-xl border border-[#e5d8d4] bg-white px-4 py-2.5 text-sm font-medium text-[#8b4940] hover:bg-[#fbf1ee] disabled:opacity-50"
                           >
                             <XCircle size={15} />
@@ -611,51 +564,74 @@ function AdminPartnersPage() {
                             <Gift size={17} />
                             Complimentary app access
                           </p>
+
                           <p className="mt-1 text-xs leading-5 text-[#718477]">
-                            {application.status !== 'approved'
-                              ? 'Approve this application before granting access.'
-                              : accessActive
-                                ? 'This creator currently has complimentary access.'
+                            {accessActive
+                              ? 'This creator currently has complimentary access to the paid programme and recorded audio.'
+                              : application.status !== 'approved'
+                                ? 'Approve this application before granting complimentary access.'
                                 : 'Grant access to the full paid programme and recorded audio.'}
                           </p>
-                          {accessActive && grant && (
+
+                          {accessActive && access?.granted_at && (
                             <p className="mt-1 text-xs text-[#718477]">
-                              Granted: {formatDate(grant.granted_at)}
+                              Granted: {formatDate(access.granted_at)}
+                            </p>
+                          )}
+
+                          {application.status === 'approved' && !accessActive && (
+                            <p className="mt-1 text-xs text-[#718477]">
+                              The creator must have registered using the email address on their application.
                             </p>
                           )}
                         </div>
 
-                        {application.status === 'approved' && (
-                          accessActive ? (
+                        {accessActive ? (
+                          <div className="flex flex-col gap-2 sm:items-end">
+                            <span className="inline-flex items-center gap-2 rounded-lg bg-[#edf5ed] px-3 py-2 text-sm font-medium text-[#355746]">
+                              <CheckCircle2 size={15} />
+                              Access active
+                            </span>
+
                             <button
                               type="button"
                               onClick={() =>
                                 void changeCreatorAccess(application, false)
                               }
-                              disabled={updating === application.id}
+                              disabled={isUpdating}
                               className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e5d8d4] bg-white px-4 py-2.5 text-sm font-medium text-[#8b4940] hover:bg-[#fbf1ee] disabled:opacity-50"
                             >
-                              <LockKeyhole size={15} />
+                              {isUpdating ? (
+                                <RefreshCw
+                                  size={15}
+                                  className="animate-spin"
+                                />
+                              ) : (
+                                <LockKeyhole size={15} />
+                              )}
                               Revoke access
                             </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                void changeCreatorAccess(application, true)
-                              }
-                              disabled={updating === application.id}
-                              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#355746] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#294536] disabled:opacity-50"
-                            >
-                              {updating === application.id ? (
-                                <RefreshCw size={15} className="animate-spin" />
-                              ) : (
-                                <Gift size={15} />
-                              )}
-                              Grant complimentary access
-                            </button>
-                          )
-                        )}
+                          </div>
+                        ) : application.status === 'approved' ? (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void changeCreatorAccess(application, true)
+                            }
+                            disabled={isUpdating}
+                            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#355746] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#294536] disabled:opacity-50"
+                          >
+                            {isUpdating ? (
+                              <RefreshCw
+                                size={15}
+                                className="animate-spin"
+                              />
+                            ) : (
+                              <Gift size={15} />
+                            )}
+                            Grant complimentary access
+                          </button>
+                        ) : null}
                       </div>
                     </div>
 
@@ -679,3 +655,4 @@ function AdminPartnersPage() {
     </main>
   );
 }
+
