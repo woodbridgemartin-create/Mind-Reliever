@@ -1,5 +1,4 @@
 
-
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { ArrowLeft, ShieldCheck, Leaf } from "lucide-react";
@@ -11,7 +10,7 @@ export const Route = createFileRoute("/privacy")({
       {
         name: "description",
         content:
-          "Learn how Mind Reliever handles personal information, wellbeing data, privacy and your rights.",
+          "Learn how Mind Reliever handles personal information, wellbeing data, creator applications, privacy and your rights.",
       },
       { property: "og:title", content: "Privacy Policy · Mind Reliever" },
       {
@@ -94,8 +93,8 @@ function PrivacyPage() {
             </p>
             <p>Company number: 13145058.</p>
             <p>
-              Company address: Suite 9, Bicycle Mews, London SW4 6FE, United
-              Kingdom.
+              Registered office: Suite 9, 2 Bicycle Mews, London SW4 6FE,
+              United Kingdom.
             </p>
             <p>
               In this policy, references to "we", "us" and "our" mean
@@ -114,7 +113,10 @@ function PrivacyPage() {
               online account. If you create an account, additional information
               is used to provide your account and save your preferences.
             </p>
-            <p>Depending on the features you choose to use, information may include:</p>
+            <p>
+              Depending on the features you choose to use, information may
+              include:
+            </p>
             <ul className="list-disc space-y-2 pl-5">
               <li>Your sign-in email address and display name.</li>
               <li>App preferences and reminder settings.</li>
@@ -123,6 +125,11 @@ function PrivacyPage() {
               <li>Personal reflections and notes you choose to save.</li>
               <li>Programme progress, completed activities and history.</li>
             </ul>
+            <p>
+              If you apply to become a Mind Reliever creator or partner, we
+              also collect the application information described in section
+              4A below.
+            </p>
             <p>
               Wellbeing assessments, mood information, stress information and
               personal reflections may reveal information about your mental
@@ -189,6 +196,101 @@ function PrivacyPage() {
             </p>
           </PolicySection>
 
+          <PolicySection title="4A. Creator and Partner Applications">
+            <p>
+              If you apply to become a creator or partner through our
+              Partners page, we collect the information you choose to
+              provide in the application form. This may include:
+            </p>
+            <ul className="list-disc space-y-2 pl-5">
+              <li>Your name and email address.</li>
+              <li>The social media platforms or other channels you use.</li>
+              <li>Links to your social media profiles or website.</li>
+              <li>Your country, region or location, if provided.</li>
+              <li>Your approximate audience size, if provided.</li>
+              <li>The type of partnership you are interested in.</li>
+              <li>Whether you request complimentary Mind Reliever access.</li>
+              <li>
+                Information you include about your audience, ideas and
+                proposed collaboration.
+              </li>
+            </ul>
+
+            <p>
+              We use this information to review and assess your application,
+              understand the type of collaboration you are proposing,
+              contact you about your application and manage any partnership
+              that we decide to approve.
+            </p>
+
+            <p>
+              We may also use relevant application information to administer
+              an approved creator arrangement, including recording the
+              application decision and whether complimentary app access has
+              been granted or withdrawn.
+            </p>
+
+            <p>
+              Submitting a partner application does not create a Mind
+              Reliever account. The application process is separate from
+              registering to use the app.
+            </p>
+
+            <p>
+              If your application is approved and you have requested
+              complimentary access, you will need to register for a separate
+              Mind Reliever account before we can activate that access.
+              You must use the same email address that you supplied in your
+              partner application so that we can match your application
+              with your account.
+            </p>
+
+            <p>
+              You do not need to create an account simply to apply. Registering
+              for an account does not itself guarantee approval or
+              complimentary access.
+            </p>
+
+            <p>
+              We process partner application information on the basis of
+              our legitimate interests in considering potential business
+              collaborations, communicating with applicants and
+              administering approved partnerships. We consider these
+              interests against the rights and freedoms of applicants.
+            </p>
+
+            <p>
+              If you are approved and receive complimentary access, we also
+              process the relevant information to administer that access
+              and maintain the security of your account.
+            </p>
+
+            <p>
+              We do not use information supplied in a partner application
+              to publish your details or promote your profile without an
+              appropriate basis to do so.
+            </p>
+
+            <p>
+              Application information is handled using our service
+              infrastructure and email services described in sections 6
+              and 8. It is subject to the retention approach described in
+              section 10.
+            </p>
+
+            <p>
+              You can contact us through our{" "}
+              <Link
+                to="/contact"
+                className="font-semibold text-[#315B42] underline decoration-[#A8BBA8] underline-offset-4"
+              >
+                Contact page
+              </Link>{" "}
+              if you have questions about an application or want to exercise
+              your data protection rights.
+            </p>
+          </PolicySection>
+
           <PolicySection title="5. Our legal bases for processing">
             <p>
               The UK GDPR requires us to identify a lawful basis for each
@@ -209,8 +311,10 @@ function PrivacyPage() {
               <li>
                 <strong className="text-[#385844]">Legitimate interests — Article 6(1)(f):</strong>{" "}
                 where necessary for legitimate operational, security or
-                service-maintenance purposes, provided your rights and
-                interests do not override those interests.
+                service-maintenance purposes, considering your rights and
+                interests. This also includes considering potential creator
+                and partner applications and administering approved
+                collaborations.
               </li>
             </ul>
             <p>
@@ -236,6 +340,13 @@ function PrivacyPage() {
               Lovable Cloud. Account information, including your sign-in email
               and profile details, is also stored through the account
               infrastructure.
+            </p>
+            <p>
+              Partner application information is stored in our application
+              database so that we can review applications and manage
+              partnership decisions. Where complimentary access is granted,
+              the relevant account entitlement is recorded against the
+              registered user account.
             </p>
             <p>
               Access to account-linked wellbeing records is restricted so
@@ -293,6 +404,11 @@ function PrivacyPage() {
                 account infrastructure and cloud data storage.
               </li>
               <li>
+                <strong className="text-[#385844]">Resend:</strong>{" "}
+                email delivery for service communications, including
+                relevant application acknowledgements and notifications.
+              </li>
+              <li>
                 <strong className="text-[#385844]">Google Fonts:</strong>{" "}
                 delivery of website fonts.
               </li>
@@ -301,6 +417,12 @@ function PrivacyPage() {
               These providers may process technical or personal information
               as necessary to supply their services. Their own privacy and
               data protection terms may also apply.
+            </p>
+            <p>
+              For creator and partner applications, relevant information
+              may be processed through our application database and email
+              delivery services so that applications can be received,
+              reviewed and acknowledged.
             </p>
             <p>
               We may disclose information where required by law, to respond
@@ -343,6 +465,20 @@ function PrivacyPage() {
               requirements and legitimate security or record-keeping needs.
             </p>
             <p>
+              Creator and partner application information, including
+              application details and decisions, is retained for as long
+              as reasonably necessary to review and administer the
+              application, communicate with the applicant and manage any
+              resulting partnership. Where an application does not proceed,
+              we will not keep the information indefinitely and will review
+              whether it remains necessary for our legitimate purposes.
+            </p>
+            <p>
+              Records relating to complimentary access may be retained for
+              as long as needed to administer the access, maintain account
+              records and address relevant security or record-keeping needs.
+            </p>
+            <p>
               Technical information held by service providers may be retained
               for different periods under their own retention arrangements.
             </p>
@@ -375,6 +511,12 @@ function PrivacyPage() {
               access or correction by contacting us.
             </p>
             <p>
+              If you have submitted a creator or partner application, you
+              can also request access to or deletion of your application
+              information, subject to any applicable legal requirements
+              or legitimate reasons for retaining limited records.
+            </p>
+            <p>
               We may need to retain limited information where the law
               requires it or where it is necessary to establish, exercise
               or defend legal claims.
@@ -404,8 +546,14 @@ function PrivacyPage() {
               They do not apply in exactly the same way in every situation.
             </p>
             <p>
-              To make a request, contact us using the details below. We may
-              need to verify your identity before responding.
+              To make a request, contact us using our{" "}
+              <Link
+                to="/contact"
+                className="font-semibold text-[#315B42] underline decoration-[#A8BBA8] underline-offset-4"
+              >
+                Contact page
+              </Link>
+              . We may need to verify your identity before responding.
             </p>
             <p>
               You can find further information about your rights and how to
@@ -469,20 +617,21 @@ function PrivacyPage() {
               Leadsopedia Limited trading as Mind Reliever
             </p>
             <p>
-              Suite 9, Bicycle Mews, London SW4 6FE, United Kingdom.
+              Suite 9, 2 Bicycle Mews, London SW4 6FE, United Kingdom.
             </p>
             <p>
-              Email:{" "}
-              <a
-                href="mailto:support@mindreliever.com"
-                className="font-semibold text-[#315B42] underline decoration-[#A8BBA8] underline-offset-4 hover:text-[#244B38]"
+              Please use our{" "}
+              <Link
+                to="/contact"
+                className="font-semibold text-[#315B42] underline decoration-[#A8BBA8] underline-offset-4"
               >
-                support@mindreliever.com
-              </a>
+                Contact page
+              </Link>{" "}
+              to get in touch.
             </p>
             <p>
               Please avoid including detailed health or wellbeing information
-              in an email unless it is necessary for your enquiry.
+              in a message unless it is necessary for your enquiry.
             </p>
           </PolicySection>
         </div>
