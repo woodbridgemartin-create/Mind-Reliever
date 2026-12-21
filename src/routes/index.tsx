@@ -356,6 +356,12 @@ function HomePage() {
               Questions
             </a>
             <Link
+              to="/resources"
+              className="transition hover:text-[#203e31]"
+            >
+              Articles & Resources
+            </Link>
+            <Link
               to="/partners"
               className="font-semibold text-[#526d56] transition hover:text-[#203e31]"
             >
@@ -898,6 +904,12 @@ function HomePage() {
                     className="text-white/60 transition hover:text-white"
                   >
                     Partner Programme
+                  </Link>
+                  <Link
+                    to="/resources"
+                    className="text-white/60 transition hover:text-white"
+                  >
+                    Articles & Resources
                   </Link>
                 </div>
               </div>
