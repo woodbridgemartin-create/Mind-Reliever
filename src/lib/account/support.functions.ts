@@ -1,4 +1,5 @@
 
+
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { createClient } from '@supabase/supabase-js';
@@ -849,11 +850,14 @@ export const submitPartnerApplication = createServerFn({
       data.wantsAppAccess;
 
     // Save the application before sending emails.
+    // Generate the ID locally so we do not need public SELECT permission.
     const db = createPartnerApplicationClient();
+    const applicationId = crypto.randomUUID();
 
-    const { data: application, error: databaseError } = await db
+    const { error: databaseError } = await db
       .from('partner_applications')
       .insert({
+        id: applicationId,
         name: data.name,
         email,
         platforms: data.platforms,
@@ -864,11 +868,9 @@ export const submitPartnerApplication = createServerFn({
         audience_size: audienceSize,
         message: data.message,
         status: 'pending',
-      })
-      .select('id, created_at, status')
-      .single();
+      });
 
-    if (databaseError || !application) {
+    if (databaseError) {
       console.error(
         '[Partner Application] Database submission failed:',
         databaseError,
@@ -878,6 +880,13 @@ export const submitPartnerApplication = createServerFn({
         'Your application could not be saved just now. Please try again later.',
       );
     }
+
+    // Use the locally generated ID and known status.
+    // No database SELECT is needed.
+    const application = {
+      id: applicationId,
+      status: 'pending',
+    };
 
     const applicationText = [
       'A new Mind Reliever Creator Partner application has been received.',
@@ -961,5 +970,4 @@ export const submitPartnerApplication = createServerFn({
       acknowledgementSent,
     };
   });
-
 
