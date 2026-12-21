@@ -22,6 +22,8 @@ function PartnersPage() {
     profiles: "",
     location: "",
     audienceSize: "",
+    partnershipType: "both",
+    wantsAppAccess: false,
     message: "",
     website: "",
   });
@@ -32,7 +34,7 @@ function PartnersPage() {
 
   function updateField(
     field: keyof typeof form,
-    value: string,
+    value: string | boolean,
   ) {
     setForm((current) => ({
       ...current,
@@ -51,7 +53,9 @@ function PartnersPage() {
       });
 
       if (!result?.success) {
-        throw new Error("Your application could not be sent. Please try again.");
+        throw new Error(
+          "Your application could not be sent. Please try again.",
+        );
       }
 
       setSuccess(true);
@@ -62,6 +66,8 @@ function PartnersPage() {
         profiles: "",
         location: "",
         audienceSize: "",
+        partnershipType: "both",
+        wantsAppAccess: false,
         message: "",
         website: "",
       });
@@ -76,6 +82,12 @@ function PartnersPage() {
       setSubmitting(false);
     }
   }
+
+  const inputClass =
+    "w-full rounded-xl border border-[#D9E0D5] bg-[#FCFCF9] px-4 py-3 text-sm outline-none transition focus:border-[#71866D]";
+
+  const labelClass =
+    "mb-2 block text-sm font-medium text-[#294B32]";
 
   return (
     <main className="min-h-screen bg-[#F5F3EA] text-[#294B32]">
@@ -102,9 +114,10 @@ function PartnersPage() {
           </h1>
 
           <p className="mb-10 max-w-2xl text-lg leading-8 text-[#5B6D5B]">
-            Help more people discover simple ways to make space for a
-            more balanced life. We welcome creators, wellbeing
-            professionals and community voices who share our approach.
+            Help more people discover simple ways to make space
+            for a more balanced life. Whether you create
+            promotional content, share your experience using
+            the app, or both, we would love to hear from you.
           </p>
 
           <div className="mb-10 grid gap-5 rounded-3xl border border-[#DCE3D5] bg-white/70 p-6 sm:grid-cols-2 sm:p-8">
@@ -114,35 +127,43 @@ function PartnersPage() {
               </h2>
               <p className="text-sm leading-6 text-[#61715F]">
                 We propose a 30% commission on eligible paid
-                subscriptions generated through an approved partner
-                arrangement.
+                subscriptions generated through an approved
+                partner arrangement.
               </p>
             </div>
 
             <div>
               <h2 className="mb-2 text-lg font-semibold">
-                A straightforward partnership
+                Complimentary app access
               </h2>
               <p className="text-sm leading-6 text-[#61715F]">
-                Tell us about your audience and how you would like to
-                work together. We will review your application and
-                contact you.
+                Approved creators who want to demonstrate
+                Mind Reliever can request complimentary access
+                to explore the app and its features.
               </p>
             </div>
           </div>
 
           <div className="mb-10 space-y-3 text-sm leading-6 text-[#61715F]">
             <p>
-              <strong className="text-[#294B32]">Please note:</strong>{" "}
-              Commission is not payable on free downloads or free
-              trials. Referral links and tracking will be provided
-              once the partner tracking arrangements are ready.
+              <strong className="text-[#294B32]">
+                Please note:
+              </strong>{" "}
+              Commission is not payable on free downloads or
+              free trials. Individual referral links and
+              tracking will be provided once the partner
+              arrangements are ready.
             </p>
             <p>
-              Commission eligibility, attribution, payment timing and
-              other terms will be confirmed in a partner agreement.
-              Submitting an application does not guarantee acceptance
-              or create an entitlement to commission.
+              Commission eligibility, attribution, payment
+              timing and other terms will be confirmed in a
+              partner agreement. Complimentary access is
+              subject to approval.
+            </p>
+            <p>
+              Submitting an application does not guarantee
+              acceptance or create an entitlement to
+              commission or complimentary access.
             </p>
           </div>
 
@@ -150,9 +171,11 @@ function PartnersPage() {
             <h2 className="mb-2 font-serif text-2xl font-semibold">
               Apply to become a partner
             </h2>
+
             <p className="mb-8 text-sm leading-6 text-[#71806E]">
-              Complete the form below and our team will review your
-              application. You do not need to create an account.
+              Tell us a little about yourself, your audience
+              and how you would like to work with Mind Reliever.
+              You do not need to create an account.
             </p>
 
             {success ? (
@@ -165,19 +188,17 @@ function PartnersPage() {
                   Application received
                 </h3>
                 <p className="text-sm leading-6 text-[#526B55]">
-                  Thank you for your interest in partnering with Mind
-                  Reliever. Your application has been submitted.
-                  Please check your email for an acknowledgement.
+                  Thank you for your interest in partnering
+                  with Mind Reliever. Your application has
+                  been submitted successfully. Please check
+                  your email for an acknowledgement.
                 </p>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-5">
+              <form onSubmit={handleSubmit} className="space-y-6">
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor="partner-name"
-                      className="mb-2 block text-sm font-medium"
-                    >
+                    <label htmlFor="partner-name" className={labelClass}>
                       Your name *
                     </label>
                     <input
@@ -188,16 +209,13 @@ function PartnersPage() {
                       onChange={(event) =>
                         updateField("name", event.target.value)
                       }
-                      className="w-full rounded-xl border border-[#D9E0D5] bg-[#FCFCF9] px-4 py-3 text-sm outline-none transition focus:border-[#71866D]"
+                      className={inputClass}
                       placeholder="Your full name"
                     />
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="partner-email"
-                      className="mb-2 block text-sm font-medium"
-                    >
+                    <label htmlFor="partner-email" className={labelClass}>
                       Email address *
                     </label>
                     <input
@@ -209,17 +227,14 @@ function PartnersPage() {
                       onChange={(event) =>
                         updateField("email", event.target.value)
                       }
-                      className="w-full rounded-xl border border-[#D9E0D5] bg-[#FCFCF9] px-4 py-3 text-sm outline-none transition focus:border-[#71866D]"
+                      className={inputClass}
                       placeholder="you@example.com"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="partner-platforms"
-                    className="mb-2 block text-sm font-medium"
-                  >
+                  <label htmlFor="partner-platforms" className={labelClass}>
                     Which platforms do you use? *
                   </label>
                   <input
@@ -230,56 +245,130 @@ function PartnersPage() {
                     onChange={(event) =>
                       updateField("platforms", event.target.value)
                     }
-                    className="w-full rounded-xl border border-[#D9E0D5] bg-[#FCFCF9] px-4 py-3 text-sm outline-none transition focus:border-[#71866D]"
+                    className={inputClass}
                     placeholder="Instagram, TikTok, YouTube, blog, podcast..."
                   />
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="partner-profiles"
-                    className="mb-2 block text-sm font-medium"
-                  >
+                  <label htmlFor="partner-profiles" className={labelClass}>
                     Links to your profiles or website
                   </label>
                   <textarea
                     id="partner-profiles"
                     rows={3}
-                    maxLength={1500}
+                    maxLength={1000}
                     value={form.profiles}
                     onChange={(event) =>
                       updateField("profiles", event.target.value)
                     }
-                    className="w-full rounded-xl border border-[#D9E0D5] bg-[#FCFCF9] px-4 py-3 text-sm outline-none transition focus:border-[#71866D]"
+                    className={inputClass}
                     placeholder="Paste your social media or website links"
                   />
                 </div>
 
+                <div>
+                  <label className={labelClass}>
+                    How would you like to work with Mind Reliever? *
+                  </label>
+
+                  <div className="space-y-3">
+                    {[
+                      {
+                        value: "content_only",
+                        title: "Promotional content creator",
+                        description:
+                          "I create videos, images or promotional content without needing to use the app.",
+                      },
+                      {
+                        value: "app_creator",
+                        title: "App experience creator",
+                        description:
+                          "I would like to use Mind Reliever and create content showing the app and its features.",
+                      },
+                      {
+                        value: "both",
+                        title: "Both",
+                        description:
+                          "I would like to use the app and create additional promotional content.",
+                      },
+                    ].map((option) => (
+                      <label
+                        key={option.value}
+                        className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition ${
+                          form.partnershipType === option.value
+                            ? "border-[#71866D] bg-[#F2F6EF]"
+                            : "border-[#D9E0D5] bg-[#FCFCF9] hover:border-[#AABBA5]"
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name="partnershipType"
+                          value={option.value}
+                          checked={form.partnershipType === option.value}
+                          onChange={() =>
+                            updateField("partnershipType", option.value)
+                          }
+                          className="mt-1 accent-[#294B32]"
+                        />
+                        <span>
+                          <span className="block text-sm font-semibold">
+                            {option.title}
+                          </span>
+                          <span className="mt-1 block text-sm leading-6 text-[#71806E]">
+                            {option.description}
+                          </span>
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                {form.partnershipType !== "content_only" && (
+                  <div className="rounded-xl border border-[#DCE3D5] bg-[#F7F8F3] p-5">
+                    <label className="flex cursor-pointer items-start gap-3">
+                      <input
+                        type="checkbox"
+                        checked={form.wantsAppAccess}
+                        onChange={(event) =>
+                          updateField("wantsAppAccess", event.target.checked)
+                        }
+                        className="mt-1 h-4 w-4 accent-[#294B32]"
+                      />
+                      <span>
+                        <span className="block text-sm font-semibold">
+                          I would like complimentary access to Mind Reliever
+                        </span>
+                        <span className="mt-1 block text-sm leading-6 text-[#71806E]">
+                          This would allow me to explore the programme,
+                          breathing exercises, relaxation activities and
+                          other features before creating content.
+                          Access is subject to approval.
+                        </span>
+                      </span>
+                    </label>
+                  </div>
+                )}
+
                 <div className="grid gap-5 sm:grid-cols-2">
                   <div>
-                    <label
-                      htmlFor="partner-location"
-                      className="mb-2 block text-sm font-medium"
-                    >
+                    <label htmlFor="partner-location" className={labelClass}>
                       Your location
                     </label>
                     <input
                       id="partner-location"
-                      maxLength={120}
+                      maxLength={150}
                       value={form.location}
                       onChange={(event) =>
                         updateField("location", event.target.value)
                       }
-                      className="w-full rounded-xl border border-[#D9E0D5] bg-[#FCFCF9] px-4 py-3 text-sm outline-none transition focus:border-[#71866D]"
+                      className={inputClass}
                       placeholder="Country or region"
                     />
                   </div>
 
                   <div>
-                    <label
-                      htmlFor="partner-audience"
-                      className="mb-2 block text-sm font-medium"
-                    >
+                    <label htmlFor="partner-audience" className={labelClass}>
                       Approximate audience size
                     </label>
                     <input
@@ -289,17 +378,14 @@ function PartnersPage() {
                       onChange={(event) =>
                         updateField("audienceSize", event.target.value)
                       }
-                      className="w-full rounded-xl border border-[#D9E0D5] bg-[#FCFCF9] px-4 py-3 text-sm outline-none transition focus:border-[#71866D]"
+                      className={inputClass}
                       placeholder="e.g. 5,000 followers"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label
-                    htmlFor="partner-message"
-                    className="mb-2 block text-sm font-medium"
-                  >
+                  <label htmlFor="partner-message" className={labelClass}>
                     Tell us about your audience and your ideas *
                   </label>
                   <textarea
@@ -311,7 +397,7 @@ function PartnersPage() {
                     onChange={(event) =>
                       updateField("message", event.target.value)
                     }
-                    className="w-full rounded-xl border border-[#D9E0D5] bg-[#FCFCF9] px-4 py-3 text-sm outline-none transition focus:border-[#71866D]"
+                    className={inputClass}
                     placeholder="Tell us why you would like to work with Mind Reliever and how you might introduce it to your audience."
                   />
                 </div>
@@ -344,10 +430,10 @@ function PartnersPage() {
                 )}
 
                 <p className="text-xs leading-5 text-[#7A8877]">
-                  By submitting this form, you agree that Mind Reliever
-                  may use the information provided to review your
-                  partnership application and contact you about it.
-                  See our{" "}
+                  By submitting this form, you agree that Mind
+                  Reliever may use the information provided to
+                  review your partnership application and contact
+                  you about it. See our{" "}
                   <Link
                     to="/privacy"
                     className="font-medium underline underline-offset-2"
@@ -378,10 +464,10 @@ function PartnersPage() {
           <p className="mt-8 text-center text-sm text-[#71806E]">
             Questions? Contact{" "}
             <a
-              href="mailto:support@mindreliever.com"
+              href="/contact"
               className="font-medium underline underline-offset-2"
             >
-              support@mindreliever.com
+              Mind Reliever Support
             </a>
           </p>
 
@@ -399,4 +485,5 @@ function PartnersPage() {
     </main>
   );
 }
+
 
