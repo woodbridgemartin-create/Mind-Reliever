@@ -1,5 +1,6 @@
 
 import { createFileRoute, Link } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,7 +18,8 @@ export const Route = createFileRoute(
   head: () => ({
     meta: [
       {
-        title: "Understanding Anxiety: What It Feels Like and How to Manage It | Mind Reliever",
+        title:
+          "Understanding Anxiety: What It Feels Like and How to Manage It | Mind Reliever",
       },
       {
         name: "description",
@@ -38,116 +40,12 @@ export const Route = createFileRoute(
   component: UnderstandingAnxietyPage,
 });
 
-const green = "#294B32";
-
-function WoodlandIllustration() {
-  return (
-    <svg
-      viewBox="0 0 900 380"
-      role="img"
-      aria-label="A peaceful woodland landscape"
-      className="w-full h-full"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <defs>
-        <linearGradient id="woodlandSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#dce9d9" />
-          <stop offset="100%" stopColor="#f5f3ea" />
-        </linearGradient>
-      </defs>
-      <rect width="900" height="380" fill="url(#woodlandSky)" />
-      <circle cx="700" cy="95" r="48" fill="#f1dcae" />
-      <path d="M0 260 Q180 130 360 250 T720 220 T900 230 V380 H0Z" fill="#b6cbb0" />
-      <path d="M0 300 Q180 210 390 285 T760 265 T900 280 V380 H0Z" fill="#8fa98c" />
-      <path d="M0 335 Q230 260 430 330 T900 300 V380 H0Z" fill="#6f8d70" />
-      {[
-        [100, 210, 1],
-        [210, 180, 0.8],
-        [340, 215, 1.1],
-        [530, 195, 0.9],
-        [790, 190, 1],
-      ].map(([x, y, scale], index) => (
-        <g key={index} transform={`translate(${x} ${y}) scale(${scale})`}>
-          <rect x="-7" y="25" width="14" height="110" rx="5" fill="#806b50" />
-          <circle cx="0" cy="0" r="48" fill="#668466" />
-          <circle cx="-25" cy="18" r="31" fill="#789575" />
-          <circle cx="25" cy="18" r="34" fill="#789575" />
-        </g>
-      ))}
-      <path
-        d="M400 380 Q450 320 480 290 Q520 255 570 260 Q520 300 500 380Z"
-        fill="#e7dfc9"
-        opacity=".9"
-      />
-    </svg>
-  );
-}
-
-function WindowIllustration() {
-  return (
-    <svg
-      viewBox="0 0 700 430"
-      role="img"
-      aria-label="A calm room with a person sitting beside a window"
-      className="w-full h-full"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect width="700" height="430" fill="#eeeade" />
-      <rect x="390" y="45" width="230" height="245" rx="8" fill="#d3e2d3" />
-      <rect x="405" y="60" width="200" height="215" fill="#c3d8c2" />
-      <path d="M405 190 Q500 130 605 175 V275 H405Z" fill="#91ad91" />
-      <path d="M405 220 Q500 180 605 210 V275 H405Z" fill="#789777" />
-      <path d="M505 60 V275 M405 165 H605" stroke="#f5f3ea" strokeWidth="12" />
-      <rect x="350" y="285" width="315" height="18" rx="9" fill="#a98e70" />
-      <path d="M370 303 V430 M645 303 V430" stroke="#8b755e" strokeWidth="12" />
-      <rect x="65" y="325" width="270" height="24" rx="12" fill="#9a8168" />
-      <path d="M90 349 V430 M310 349 V430" stroke="#806b50" strokeWidth="14" />
-      <circle cx="210" cy="180" r="43" fill="#c99170" />
-      <path d="M170 176 Q165 105 230 120 Q265 140 250 188 Q225 155 170 176Z" fill="#514c40" />
-      <path d="M170 225 Q210 205 250 230 L285 330 H135Z" fill="#668466" />
-      <path d="M178 235 Q155 265 135 320 M245 240 Q280 260 295 320" stroke="#c99170" strokeWidth="22" strokeLinecap="round" />
-      <path d="M185 330 L170 365 M245 330 L260 365" stroke="#514c40" strokeWidth="20" strokeLinecap="round" />
-      <circle cx="545" cy="115" r="23" fill="#f0d9a9" />
-      <path d="M70 70 Q110 30 145 75" fill="none" stroke="#b7c8ae" strokeWidth="5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function JournalIllustration() {
-  return (
-    <svg
-      viewBox="0 0 700 360"
-      role="img"
-      aria-label="A journal and warm cup of tea on a table"
-      className="w-full h-full"
-      xmlns="http://www.w3.org/2000/svg"
-    >
-      <rect width="700" height="360" fill="#e8e3d5" />
-      <rect y="235" width="700" height="125" fill="#c4ad8f" />
-      <g transform="rotate(-8 280 190)">
-        <rect x="145" y="80" width="250" height="190" rx="10" fill="#789477" />
-        <rect x="160" y="94" width="220" height="162" rx="5" fill="#f7f4e9" />
-        <path d="M180 135 H350 M180 165 H345 M180 195 H320" stroke="#c5cbbd" strokeWidth="5" strokeLinecap="round" />
-        <path d="M275 94 V255" stroke="#d5d4c7" strokeWidth="3" />
-      </g>
-      <g transform="translate(445 110)">
-        <ellipse cx="65" cy="130" rx="75" ry="18" fill="#a98e70" opacity=".35" />
-        <rect x="12" y="38" width="105" height="90" rx="20" fill="#f7f4e9" />
-        <path d="M115 58 Q175 50 155 100 Q145 125 116 115" fill="none" stroke="#f7f4e9" strokeWidth="16" />
-        <ellipse cx="65" cy="39" rx="52" ry="13" fill="#d2a16d" />
-        <path d="M40 15 Q25 -5 42 -22 M75 15 Q60 -8 77 -28" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" opacity=".7" />
-      </g>
-      <path d="M80 55 Q120 35 150 60" fill="none" stroke="#8fa98c" strokeWidth="5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
 function ArticleSection({
   title,
   children,
 }: {
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <section className="mb-10">
@@ -164,6 +62,7 @@ function ArticleSection({
 function UnderstandingAnxietyPage() {
   return (
     <main className="min-h-screen bg-[#f7f6f0] text-[#344537]">
+      {/* Header */}
       <header className="border-b border-[#e5e5d9] bg-[#f7f6f0]">
         <div className="max-w-6xl mx-auto px-5 py-5 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-3">
@@ -176,6 +75,7 @@ function UnderstandingAnxietyPage() {
               Mind Reliever
             </span>
           </Link>
+
           <Link
             to="/resources"
             className="text-sm text-[#294B32] hover:underline flex items-center gap-2"
@@ -186,6 +86,7 @@ function UnderstandingAnxietyPage() {
         </div>
       </header>
 
+      {/* Article */}
       <article className="max-w-4xl mx-auto px-5 py-10 md:py-16">
         <div className="mb-8">
           <div className="flex items-center gap-2 text-sm text-[#71816d] mb-5">
@@ -205,8 +106,8 @@ function UnderstandingAnxietyPage() {
 
           <p className="text-lg md:text-xl leading-8 text-[#667264] max-w-3xl">
             Anxiety is something many of us experience. Understanding what is
-            happening, recognising how it affects us and finding small ways to
-            respond can help us feel a little more in control.
+            happening, recognising how it affects us and finding small ways
+            to respond can help us feel a little more in control.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-[#7b8377]">
@@ -216,9 +117,15 @@ function UnderstandingAnxietyPage() {
           </div>
         </div>
 
-        <div className="rounded-3xl overflow-hidden mb-12 shadow-sm">
-          <WoodlandIllustration />
-        </div>
+        {/* Main photographic image */}
+        <figure className="rounded-3xl overflow-hidden mb-12 shadow-sm">
+          <img
+            src="https://images.unsplash.com/photo-1761502186315-71b01e7389cb?auto=format&fit=crop&w=1800&q=85"
+            alt="Sunlight shining through trees onto a peaceful woodland path"
+            className="w-full h-[260px] md:h-[420px] object-cover"
+            loading="eager"
+          />
+        </figure>
 
         <div className="max-w-3xl mx-auto">
           <p className="text-lg leading-9 text-[#465447] mb-8">
@@ -268,8 +175,8 @@ function UnderstandingAnxietyPage() {
             <p>
               Your body may prepare to respond by increasing alertness,
               changing your breathing and making your muscles more tense.
-              These reactions are intended to protect you, even when there is
-              no immediate physical danger.
+              These reactions are intended to protect you, even when there
+              is no immediate physical danger.
             </p>
             <p>
               This can help explain why anxiety sometimes feels physical as
@@ -290,9 +197,15 @@ function UnderstandingAnxietyPage() {
             </p>
           </ArticleSection>
 
-          <div className="rounded-3xl overflow-hidden my-12 shadow-sm">
-            <WindowIllustration />
-          </div>
+          {/* Second photographic image */}
+          <figure className="rounded-3xl overflow-hidden my-12 shadow-sm">
+            <img
+              src="https://images.unsplash.com/photo-1749731893316-61407e440300?auto=format&fit=crop&w=1400&q=85"
+              alt="A woman enjoying a quiet moment with a cup of tea beside a window"
+              className="w-full h-[280px] md:h-[420px] object-cover object-center"
+              loading="lazy"
+            />
+          </figure>
 
           <ArticleSection title="How anxiety can affect everyday life">
             <p>
@@ -302,9 +215,15 @@ function UnderstandingAnxietyPage() {
             </p>
             <p>For example, you might find yourself:</p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>Replaying conversations or worrying about what might happen.</li>
-              <li>Putting off tasks because they feel difficult to face.</li>
-              <li>Finding it harder to relax, even when you have time to rest.</li>
+              <li>
+                Replaying conversations or worrying about what might happen.
+              </li>
+              <li>
+                Putting off tasks because they feel difficult to face.
+              </li>
+              <li>
+                Finding it harder to relax, even when you have time to rest.
+              </li>
               <li>Feeling irritable or more sensitive than usual.</li>
               <li>Avoiding situations that make you feel uncomfortable.</li>
               <li>Struggling to switch off at bedtime.</li>
@@ -324,7 +243,9 @@ function UnderstandingAnxietyPage() {
             </p>
             <p>Some possible contributors include:</p>
             <ul className="list-disc pl-6 space-y-2">
-              <li>Work pressures, financial worries or family responsibilities.</li>
+              <li>
+                Work pressures, financial worries or family responsibilities.
+              </li>
               <li>Major life changes or uncertainty about the future.</li>
               <li>Feeling overwhelmed by too many demands.</li>
               <li>Poor sleep or a lack of time to rest.</li>
@@ -354,8 +275,8 @@ function UnderstandingAnxietyPage() {
               back to your breath can help you pause.
             </p>
             <p>
-              Try breathing in comfortably and breathing out slowly. There is
-              no need to take unusually deep breaths or hold your breath.
+              Try breathing in comfortably and breathing out slowly. There
+              is no need to take unusually deep breaths or hold your breath.
               Keep the rhythm comfortable and stop if you feel dizzy or
               uncomfortable.
             </p>
@@ -416,9 +337,15 @@ function UnderstandingAnxietyPage() {
             </p>
           </ArticleSection>
 
-          <div className="rounded-3xl overflow-hidden my-12 shadow-sm">
-            <JournalIllustration />
-          </div>
+          {/* Third photographic image */}
+          <figure className="rounded-3xl overflow-hidden my-12 shadow-sm">
+            <img
+              src="https://images.unsplash.com/photo-1728931710303-b14d84dc1550?auto=format&fit=crop&w=1400&q=85"
+              alt="A person holding a warm drink and reading a book"
+              className="w-full h-[260px] md:h-[380px] object-cover"
+              loading="lazy"
+            />
+          </figure>
 
           <ArticleSection title="Understanding your own patterns">
             <p>
@@ -439,6 +366,7 @@ function UnderstandingAnxietyPage() {
             </p>
           </ArticleSection>
 
+          {/* Mind Reliever section */}
           <section className="my-12 rounded-3xl bg-[#e9eee5] p-7 md:p-9">
             <div className="flex items-center gap-3 mb-4">
               <div className="rounded-full bg-white p-3">
@@ -448,12 +376,14 @@ function UnderstandingAnxietyPage() {
                 How Mind Reliever can support your wellbeing
               </h2>
             </div>
+
             <p className="leading-8 text-[#50594e] mb-5">
               Understanding how you feel is a useful starting point. Mind
               Reliever is designed to offer simple, accessible wellbeing
               activities that can help you make a little space for yourself
               during the day.
             </p>
+
             <div className="space-y-4">
               <div className="flex gap-3">
                 <Wind className="shrink-0 mt-1 text-[#56775a]" size={21} />
@@ -467,6 +397,7 @@ function UnderstandingAnxietyPage() {
                   </p>
                 </div>
               </div>
+
               <div className="flex gap-3">
                 <Heart className="shrink-0 mt-1 text-[#56775a]" size={21} />
                 <div>
@@ -479,8 +410,12 @@ function UnderstandingAnxietyPage() {
                   </p>
                 </div>
               </div>
+
               <div className="flex gap-3">
-                <CheckCircle2 className="shrink-0 mt-1 text-[#56775a]" size={21} />
+                <CheckCircle2
+                  className="shrink-0 mt-1 text-[#56775a]"
+                  size={21}
+                />
                 <div>
                   <h3 className="font-semibold text-[#294B32]">
                     Everyday wellbeing activities
@@ -492,10 +427,12 @@ function UnderstandingAnxietyPage() {
                 </div>
               </div>
             </div>
+
             <p className="text-sm leading-7 text-[#596557] mt-5">
-              Mind Reliever is a wellbeing companion, not a medical service or
-              a replacement for professional support.
+              Mind Reliever is a wellbeing companion, not a medical service
+              or a replacement for professional support.
             </p>
+
             <Link
               to="/"
               className="inline-flex items-center gap-2 mt-6 rounded-full bg-[#294B32] text-white px-6 py-3 font-medium hover:bg-[#203e31] transition-colors"
@@ -521,6 +458,7 @@ function UnderstandingAnxietyPage() {
               asking for help. Reaching out is a positive step, and support
               is available.
             </p>
+
             <div className="rounded-2xl border border-[#e2e5da] bg-white p-6 space-y-4">
               <div>
                 <h3 className="font-semibold text-[#294B32] mb-1">
@@ -538,6 +476,7 @@ function UnderstandingAnxietyPage() {
                   Read NHS guidance <ArrowUpRight size={15} />
                 </a>
               </div>
+
               <div className="border-t border-[#e8e9e1] pt-4">
                 <h3 className="font-semibold text-[#294B32] mb-1">
                   Every Mind Matters
@@ -574,15 +513,19 @@ function UnderstandingAnxietyPage() {
             </p>
           </section>
 
+          {/* Disclaimer */}
           <div className="mt-12 rounded-2xl bg-[#eeeee5] p-5 text-sm leading-7 text-[#697364]">
-            <strong className="text-[#465447]">Wellbeing disclaimer:</strong>{" "}
+            <strong className="text-[#465447]">
+              Wellbeing disclaimer:
+            </strong>{" "}
             This article is for general information and wellbeing purposes
-            only. It is not intended to diagnose, treat or replace advice from
-            a qualified healthcare professional. If you are concerned about
-            your health or wellbeing, please seek appropriate professional
-            advice.
+            only. It is not intended to diagnose, treat or replace advice
+            from a qualified healthcare professional. If you are concerned
+            about your health or wellbeing, please seek appropriate
+            professional advice.
           </div>
 
+          {/* Bottom navigation */}
           <div className="mt-10 flex flex-col sm:flex-row justify-between gap-4">
             <Link
               to="/resources"
@@ -591,6 +534,7 @@ function UnderstandingAnxietyPage() {
               <ArrowLeft size={17} />
               Back to Articles & Resources
             </Link>
+
             <Link
               to="/"
               className="inline-flex items-center justify-center gap-2 rounded-full bg-[#294B32] text-white px-6 py-3 font-medium hover:bg-[#203e31]"
@@ -602,6 +546,7 @@ function UnderstandingAnxietyPage() {
         </div>
       </article>
 
+      {/* Footer */}
       <footer className="border-t border-[#e5e5d9] py-8 px-5 text-center text-sm text-[#778073]">
         <p>© 2026 Mind Reliever. All rights reserved.</p>
         <p className="mt-2">
