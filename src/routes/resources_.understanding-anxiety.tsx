@@ -202,46 +202,14 @@ function UnderstandingAnxietyPage() {
             </h2>
 
             <ol className="mt-5 grid gap-3 text-[14px] text-[#607360] sm:grid-cols-2">
-              <li>
-                <a className="hover:text-[#294b32] hover:underline" href="#what-is-anxiety">
-                  1. What is anxiety?
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#294b32] hover:underline" href="#why-anxiety-happens">
-                  2. Why does anxiety happen?
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#294b32] hover:underline" href="#symptoms">
-                  3. Common signs and symptoms
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#294b32] hover:underline" href="#everyday-life">
-                  4. Anxiety in everyday life
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#294b32] hover:underline" href="#practical-steps">
-                  5. Practical ways to look after yourself
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#294b32] hover:underline" href="#extra-support">
-                  6. Finding extra support
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#294b32] hover:underline" href="#mind-reliever">
-                  7. How Mind Reliever can help
-                </a>
-              </li>
-              <li>
-                <a className="hover:text-[#294b32] hover:underline" href="#sources">
-                  8. Sources and further reading
-                </a>
-              </li>
+              <li><a className="hover:text-[#294b32] hover:underline" href="#what-is-anxiety">1. What is anxiety?</a></li>
+              <li><a className="hover:text-[#294b32] hover:underline" href="#why-anxiety-happens">2. Why does anxiety happen?</a></li>
+              <li><a className="hover:text-[#294b32] hover:underline" href="#symptoms">3. Common signs and symptoms</a></li>
+              <li><a className="hover:text-[#294b32] hover:underline" href="#everyday-life">4. Anxiety in everyday life</a></li>
+              <li><a className="hover:text-[#294b32] hover:underline" href="#practical-steps">5. Practical ways to look after yourself</a></li>
+              <li><a className="hover:text-[#294b32] hover:underline" href="#extra-support">6. Finding extra support</a></li>
+              <li><a className="hover:text-[#294b32] hover:underline" href="#mind-reliever">7. How Mind Reliever can help</a></li>
+              <li><a className="hover:text-[#294b32] hover:underline" href="#sources">8. Sources and further reading</a></li>
             </ol>
           </nav>
 
@@ -430,10 +398,10 @@ function UnderstandingAnxietyPage() {
                   breathing to settle at its own pace.
                 </p>
                 <Link
-                  to="/tools/breathing"
+                  to="/"
                   className="mt-3 inline-flex text-[13px] font-medium text-[#496b4c] underline underline-offset-4 hover:text-[#294b32]"
                 >
-                  Explore breathing exercises →
+                  Discover Mind Reliever breathing tools →
                 </Link>
               </div>
 
@@ -493,10 +461,10 @@ function UnderstandingAnxietyPage() {
                   way.
                 </p>
                 <Link
-                  to="/tools/relaxation"
+                  to="/"
                   className="mt-3 inline-flex text-[13px] font-medium text-[#496b4c] underline underline-offset-4 hover:text-[#294b32]"
                 >
-                  Explore relaxation activities →
+                  Discover Mind Reliever relaxation tools →
                 </Link>
               </div>
             </div>
@@ -598,17 +566,23 @@ function UnderstandingAnxietyPage() {
               </h3>
 
               <p className="mx-auto mt-5 max-w-[470px] text-[13px] leading-7 text-[#d5dfd1]">
-                Explore simple wellbeing tools and discover a gentler way to
-                make time for yourself.
+                Discover breathing exercises, relaxation activities, guided
+                audio and a structured programme to help you make time for
+                your everyday wellbeing.
               </p>
 
               <Link
                 to="/"
                 className="mt-8 inline-flex items-center justify-center rounded-full bg-[#f7f6f0] px-7 py-3 text-[12px] font-semibold text-[#294b32] transition hover:bg-white"
               >
-                Discover Mind Reliever
+                Explore Mind Reliever
                 <span className="ml-2" aria-hidden="true">→</span>
               </Link>
+
+              <p className="mt-5 text-[12px] leading-6 text-[#d5dfd1]">
+                New to Mind Reliever? Discover the 3-day free trial, with no
+                payment details required to get started.
+              </p>
             </div>
           </section>
 
@@ -719,6 +693,30 @@ function UnderstandingAnxietyPage() {
             </p>
           </section>
 
+          {/* Final invitation */}
+          <section className="mt-14 rounded-[4px] border border-[#dfe5da] bg-white/60 px-6 py-9 text-center sm:px-10">
+            <h2 className="font-serif text-[27px] text-[#294b32]">
+              Make a little more space for yourself.
+            </h2>
+
+            <p className="mx-auto mt-4 max-w-[480px] text-[14px] leading-7 text-[#718071]">
+              Discover how Mind Reliever can help you build gentle wellbeing
+              habits, explore practical tools and find time for yourself.
+            </p>
+
+            <Link
+              to="/"
+              className="mt-7 inline-flex items-center justify-center rounded-full bg-[#294b32] px-8 py-3.5 text-[12px] font-semibold text-white transition hover:bg-[#203e31]"
+            >
+              Discover Mind Reliever
+              <span className="ml-2" aria-hidden="true">→</span>
+            </Link>
+
+            <p className="mt-4 text-[11px] text-[#899388]">
+              Explore the 3-day free trial. No payment details required.
+            </p>
+          </section>
+
           <div className="mt-14 border-t border-[#e0e4db] pt-8">
             <Link
               to="/resources"
@@ -733,6 +731,5 @@ function UnderstandingAnxietyPage() {
     </main>
   );
 }
-
 
 
