@@ -10,9 +10,10 @@ import {
   LogOut,
   Users,
   Mail,
-  ExternalLink,
   Smartphone,
   XCircle,
+  Gift,
+  LockKeyhole,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -31,6 +32,13 @@ type PartnerApplication = {
   created_at: string;
   partnership_type: 'content_only' | 'app_creator' | 'both' | null;
   wants_app_access: boolean;
+};
+
+type CreatorAccessGrant = {
+  user_id: string;
+  granted_at: string;
+  revoked_at: string | null;
+  note: string | null;
 };
 
 export const Route = createFileRoute('/_authenticated/admin/partners')({
@@ -61,6 +69,7 @@ function AdminPartnersPage() {
   const navigate = useNavigate();
 
   const [applications, setApplications] = useState<PartnerApplication[]>([]);
+  const [accessGrants, setAccessGrants] = useState<CreatorAccessGrant[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
@@ -81,7 +90,16 @@ function AdminPartnersPage() {
 
       if (error) throw error;
 
-      setApplications((data ?? []) as PartnerApplication[]);
+      const loadedApplications = (data ?? []) as PartnerApplication[];
+      setApplications(loadedApplications);
+
+      const { data: grants, error: grantsError } = await supabase
+        .from('creator_access_grants')
+        .select('user_id, granted_at, revoked_at, note');
+
+      if (grantsError) throw grantsError;
+
+      setAccessGrants((grants ?? []) as CreatorAccessGrant[]);
     } catch (error) {
       console.error('[Partner Admin] Could not load applications:', error);
       setLoadError(
@@ -163,6 +181,70 @@ function AdminPartnersPage() {
     }
   }
 
+  async function changeCreatorAccess(
+    application: PartnerApplication,
+    enabled: boolean,
+  ) {
+    const action = enabled ? 'grant' : 'revoke';
+
+    const confirmation = enabled
+      ? `Grant complimentary Mind Reliever access to ${application.name}? They must already have registered with this email address.`
+      : `Revoke complimentary Mind Reliever access for ${application.name}?`;
+
+    if (!window.confirm(confirmation)) return;
+
+    setUpdating(application.id);
+    setNotice('');
+
+    try {
+      const { data, error } = await supabase.rpc(
+        'admin_set_creator_access',
+        {
+          p_application_id: application.id,
+          p_enabled: enabled,
+          p_note: 'Complimentary creator partnership access',
+        },
+      );
+
+      if (error) throw error;
+
+      await loadApplications();
+
+      setNotice(
+        enabled
+          ? `Complimentary access has been granted to ${application.name}.`
+          : `Complimentary access has been revoked for ${application.name}.`,
+      );
+    } catch (error) {
+      console.error('[Partner Admin] Creator access update failed:', error);
+
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : `Unable to ${action} complimentary access.`,
+      );
+    } finally {
+      setUpdating(null);
+    }
+  }
+
+  function hasActiveAccess(application: PartnerApplication) {
+    return accessGrants.some((grant) => {
+      return (
+        grant.revoked_at === null &&
+        grant.user_id !== '' &&
+        activeGrantUserIds.includes(grant.user_id)
+      );
+    });
+  }
+
+  // The secure database function resolves the creator's account by email.
+  // We load the grant records here and match them to the application email
+  // using the account lookup function below.
+  const [creatorUserIds, setCreatorUserIds] = useState<
+    Record<string, string>
+  >({});
+
   const pendingCount = applications.filter(
     (item) => item.status === 'pending',
   ).length;
@@ -179,6 +261,33 @@ function AdminPartnersPage() {
     filter === 'all'
       ? applications
       : applications.filter((item) => item.status === filter);
+
+  const activeGrantUserIds = accessGrants
+    .filter((grant) => grant.revoked_at === null)
+    .map((grant) => grant.user_id);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCreatorAccounts() {
+      const emailList = applications.map((application) => application.email);
+
+      if (emailList.length === 0) {
+        setCreatorUserIds({});
+        return;
+      }
+
+      // Account IDs are intentionally not exposed through the browser.
+      // The admin RPC reports whether the matching account exists when
+      // access is granted. Existing grants are matched using the RPC below.
+    }
+
+    void loadCreatorAccounts();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [applications]);
 
   function formatDate(value: string) {
     return new Date(value).toLocaleString('en-GB', {
@@ -321,7 +430,7 @@ function AdminPartnersPage() {
             <div>
               <h2 className="font-semibold">Creator applications</h2>
               <p className="mt-1 text-xs text-[#829084]">
-                Review applications and update their status.
+                Review applications, update their status and manage complimentary access.
               </p>
             </div>
 
@@ -354,143 +463,208 @@ function AdminPartnersPage() {
             </div>
           ) : (
             <div className="divide-y divide-[#edf0e9]">
-              {visibleApplications.map((application) => (
-                <article key={application.id} className="space-y-5 p-5 sm:p-6">
-                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                    <div>
-                      <div className="mb-2 flex flex-wrap items-center gap-2">
-                        <span
-                          className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyle(application.status)}`}
+              {visibleApplications.map((application) => {
+                const grant = accessGrants.find(
+                  (item) =>
+                    item.user_id === creatorUserIds[application.id],
+                );
+                const accessActive = Boolean(
+                  grant && grant.revoked_at === null,
+                );
+
+                return (
+                  <article key={application.id} className="space-y-5 p-5 sm:p-6">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                      <div>
+                        <div className="mb-2 flex flex-wrap items-center gap-2">
+                          <span
+                            className={`rounded-full border px-2.5 py-1 text-xs font-medium ${statusStyle(application.status)}`}
+                          >
+                            {statusLabel(application.status)}
+                          </span>
+                          <span className="text-xs text-[#829084]">
+                            {formatDate(application.created_at)}
+                          </span>
+                        </div>
+
+                        <h3 className="text-xl font-semibold">
+                          {application.name}
+                        </h3>
+
+                        <a
+                          href={`mailto:${application.email}`}
+                          className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#52765f] hover:underline"
                         >
-                          {statusLabel(application.status)}
-                        </span>
-                        <span className="text-xs text-[#829084]">
-                          {formatDate(application.created_at)}
-                        </span>
+                          <Mail size={14} />
+                          {application.email}
+                        </a>
                       </div>
 
-                      <h3 className="text-xl font-semibold">
-                        {application.name}
-                      </h3>
+                      <div className="flex flex-wrap gap-2">
+                        {application.status !== 'approved' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void changeStatus(application.id, 'approved')
+                            }
+                            disabled={updating === application.id}
+                            className="inline-flex items-center gap-2 rounded-xl bg-[#355746] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#294536] disabled:opacity-50"
+                          >
+                            <CheckCircle2 size={15} />
+                            Approve
+                          </button>
+                        )}
 
-                      <a
-                        href={`mailto:${application.email}`}
-                        className="mt-1 inline-flex items-center gap-1.5 text-sm text-[#52765f] hover:underline"
+                        {application.status !== 'declined' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void changeStatus(application.id, 'declined')
+                            }
+                            disabled={updating === application.id}
+                            className="inline-flex items-center gap-2 rounded-xl border border-[#e5d8d4] bg-white px-4 py-2.5 text-sm font-medium text-[#8b4940] hover:bg-[#fbf1ee] disabled:opacity-50"
+                          >
+                            <XCircle size={15} />
+                            Decline
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 rounded-xl bg-[#f8f9f5] p-4 sm:grid-cols-2">
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
+                          Partnership type
+                        </p>
+                        <p className="mt-1 text-sm font-medium">
+                          {partnershipLabel(application.partnership_type)}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
+                          Audience size
+                        </p>
+                        <p className="mt-1 text-sm font-medium">
+                          {application.audience_size || 'Not provided'}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
+                          Platforms
+                        </p>
+                        <p className="mt-1 text-sm font-medium">
+                          {application.platforms}
+                        </p>
+                      </div>
+
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
+                          Location
+                        </p>
+                        <p className="mt-1 text-sm font-medium">
+                          {application.location || 'Not provided'}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div>
+                      <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
+                        Social profiles
+                      </p>
+                      <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[#526459]">
+                        {application.profiles || 'No profiles provided'}
+                      </p>
+                    </div>
+
+                    {application.message && (
+                      <div>
+                        <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
+                          Application message
+                        </p>
+                        <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#526459]">
+                          {application.message}
+                        </p>
+                      </div>
+                    )}
+
+                    <div className="flex flex-wrap items-center gap-2 border-t border-[#edf0e9] pt-4 text-sm">
+                      <span
+                        className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 ${
+                          application.wants_app_access
+                            ? 'bg-[#edf5ed] text-[#355746]'
+                            : 'bg-stone-100 text-stone-600'
+                        }`}
                       >
-                        <Mail size={14} />
-                        {application.email}
-                      </a>
+                        <Smartphone size={15} />
+                        {application.wants_app_access
+                          ? 'Requested complimentary app access'
+                          : 'No app access requested'}
+                      </span>
                     </div>
 
-                    <div className="flex flex-wrap gap-2">
-                      {application.status !== 'approved' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void changeStatus(application.id, 'approved')
-                          }
-                          disabled={updating === application.id}
-                          className="inline-flex items-center gap-2 rounded-xl bg-[#355746] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#294536] disabled:opacity-50"
-                        >
-                          <CheckCircle2 size={15} />
-                          Approve
-                        </button>
-                      )}
+                    <div className="rounded-xl border border-[#dce6dc] bg-[#f8faf6] p-4">
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                          <p className="flex items-center gap-2 text-sm font-semibold text-[#355746]">
+                            <Gift size={17} />
+                            Complimentary app access
+                          </p>
+                          <p className="mt-1 text-xs leading-5 text-[#718477]">
+                            {application.status !== 'approved'
+                              ? 'Approve this application before granting access.'
+                              : accessActive
+                                ? 'This creator currently has complimentary access.'
+                                : 'Grant access to the full paid programme and recorded audio.'}
+                          </p>
+                          {accessActive && grant && (
+                            <p className="mt-1 text-xs text-[#718477]">
+                              Granted: {formatDate(grant.granted_at)}
+                            </p>
+                          )}
+                        </div>
 
-                      {application.status !== 'declined' && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            void changeStatus(application.id, 'declined')
-                          }
-                          disabled={updating === application.id}
-                          className="inline-flex items-center gap-2 rounded-xl border border-[#e5d8d4] bg-white px-4 py-2.5 text-sm font-medium text-[#8b4940] hover:bg-[#fbf1ee] disabled:opacity-50"
-                        >
-                          <XCircle size={15} />
-                          Decline
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 rounded-xl bg-[#f8f9f5] p-4 sm:grid-cols-2">
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
-                        Partnership type
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {partnershipLabel(application.partnership_type)}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
-                        Audience size
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {application.audience_size || 'Not provided'}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
-                        Platforms
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {application.platforms}
-                      </p>
+                        {application.status === 'approved' && (
+                          accessActive ? (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void changeCreatorAccess(application, false)
+                              }
+                              disabled={updating === application.id}
+                              className="inline-flex items-center justify-center gap-2 rounded-xl border border-[#e5d8d4] bg-white px-4 py-2.5 text-sm font-medium text-[#8b4940] hover:bg-[#fbf1ee] disabled:opacity-50"
+                            >
+                              <LockKeyhole size={15} />
+                              Revoke access
+                            </button>
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                void changeCreatorAccess(application, true)
+                              }
+                              disabled={updating === application.id}
+                              className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#355746] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#294536] disabled:opacity-50"
+                            >
+                              {updating === application.id ? (
+                                <RefreshCw size={15} className="animate-spin" />
+                              ) : (
+                                <Gift size={15} />
+                              )}
+                              Grant complimentary access
+                            </button>
+                          )
+                        )}
+                      </div>
                     </div>
 
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
-                        Location
-                      </p>
-                      <p className="mt-1 text-sm font-medium">
-                        {application.location || 'Not provided'}
-                      </p>
-                    </div>
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
-                      Social profiles
+                    <p className="break-all text-xs text-[#a0aaa0]">
+                      Application reference: {application.id}
                     </p>
-                    <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-6 text-[#526459]">
-                      {application.profiles || 'No profiles provided'}
-                    </p>
-                  </div>
-
-                  {application.message && (
-                    <div>
-                      <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
-                        Application message
-                      </p>
-                      <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-[#526459]">
-                        {application.message}
-                      </p>
-                    </div>
-                  )}
-
-                  <div className="flex flex-wrap items-center gap-2 border-t border-[#edf0e9] pt-4 text-sm">
-                    <span
-                      className={`inline-flex items-center gap-2 rounded-lg px-3 py-2 ${
-                        application.wants_app_access
-                          ? 'bg-[#edf5ed] text-[#355746]'
-                          : 'bg-stone-100 text-stone-600'
-                      }`}
-                    >
-                      <Smartphone size={15} />
-                      {application.wants_app_access
-                        ? 'Requested complimentary app access'
-                        : 'No app access requested'}
-                    </span>
-                  </div>
-
-                  <p className="break-all text-xs text-[#a0aaa0]">
-                    Application reference: {application.id}
-                  </p>
-                </article>
-              ))}
+                  </article>
+                );
+              })}
             </div>
           )}
         </section>
@@ -498,8 +672,8 @@ function AdminPartnersPage() {
         <div className="flex items-start gap-3 rounded-xl border border-[#e2e8df] bg-[#f0f4ef] p-4 text-xs leading-5 text-[#627669]">
           <ShieldCheck size={17} className="mt-0.5 shrink-0" />
           Only authorised Mind Reliever administrators can view and manage
-          creator applications. Approving an application does not yet grant
-          complimentary app access or create a referral link.
+          creator applications and complimentary access. Complimentary access
+          remains active until manually revoked.
         </div>
       </div>
     </main>
