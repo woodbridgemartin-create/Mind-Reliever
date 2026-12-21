@@ -1,16 +1,16 @@
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  Leaf,
+  Wind,
+} from "lucide-react";
 
-const articleUrl =
-  "https://mindreliever.com/resources/understanding-anxiety";
-
-const articleTitle = "Understanding anxiety";
-
-const articleDescription =
-  "Understand what anxiety is, why it happens, how it can affect everyday life and practical ways to look after your wellbeing.";
-
-const publishedDate = "2026-12-21";
-const modifiedDate = "2026-12-21";
+const publishedDate = "21 December 2026";
 
 const images = {
   hero: "https://images.unsplash.com/photo-1734523121921-3d6ff409ac1b?auto=format&fit=crop&w=1800&q=85",
@@ -20,14 +20,23 @@ const images = {
     "https://storage.googleapis.com/web-api-media-uploads/media/tmpara9_ydd_2ac1fe5960/tmpara9_ydd_2ac1fe5960.png",
 };
 
+const articleUrl =
+  "https://mindreliever.com/resources/understanding-anxiety";
+
+const articleTitle =
+  "Understanding Anxiety: What It Feels Like and How to Manage It";
+
+const articleDescription =
+  "Understand everyday anxiety, recognise common symptoms and explore practical ways to feel calmer. Discover supportive techniques and when to seek help.";
+
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
   headline: articleTitle,
   description: articleDescription,
-  image: [images.hero],
-  datePublished: publishedDate,
-  dateModified: modifiedDate,
+  image: [images.hero, images.reflection, images.journaling],
+  datePublished: "2026-12-21",
+  dateModified: "2026-12-21",
   author: {
     "@type": "Organization",
     name: "Mind Reliever",
@@ -38,27 +47,22 @@ const articleSchema = {
     name: "Mind Reliever",
     url: "https://mindreliever.com",
   },
-  mainEntityOfPage: {
-    "@type": "WebPage",
-    "@id": articleUrl,
-  },
+  mainEntityOfPage: articleUrl,
 };
 
 export const Route = createFileRoute(
-  "/resources_/understanding-anxiety",
+  "/resources_/understanding-anxiety"
 )({
   head: () => ({
     meta: [
-      {
-        title: "Understanding Anxiety: Symptoms, Causes and Ways to Cope | Mind Reliever",
-      },
+      { title: articleTitle + " | Mind Reliever" },
       {
         name: "description",
         content: articleDescription,
       },
       {
         name: "robots",
-        content: "index, follow, max-image-preview:large",
+        content: "index, follow",
       },
       {
         property: "og:type",
@@ -66,7 +70,7 @@ export const Route = createFileRoute(
       },
       {
         property: "og:title",
-        content: "Understanding anxiety | Mind Reliever",
+        content: articleTitle,
       },
       {
         property: "og:description",
@@ -81,20 +85,12 @@ export const Route = createFileRoute(
         content: images.hero,
       },
       {
-        property: "article:published_time",
-        content: publishedDate,
-      },
-      {
-        property: "article:modified_time",
-        content: modifiedDate,
-      },
-      {
         name: "twitter:card",
         content: "summary_large_image",
       },
       {
         name: "twitter:title",
-        content: "Understanding anxiety | Mind Reliever",
+        content: articleTitle,
       },
       {
         name: "twitter:description",
@@ -123,608 +119,462 @@ export const Route = createFileRoute(
 
 function UnderstandingAnxietyPage() {
   return (
-    <main className="min-h-screen bg-[#f7f6f0] text-[#293b2e]">
-      {/* Article introduction */}
-      <header className="px-5 pb-12 pt-8 sm:px-8 lg:px-14">
-        <div className="mx-auto max-w-[1100px]">
-          <Link
-            to="/resources"
-            className="inline-flex items-center gap-2 text-sm text-[#71836f] transition hover:text-[#294b32]"
-          >
-            <span aria-hidden="true">←</span>
-            Back to resources
-          </Link>
+    <main className="min-h-screen bg-[#F5F3EA] text-[#294B32]">
+      <article className="mx-auto max-w-5xl px-5 pb-20 pt-8 sm:px-8 lg:px-10">
+        <a
+          href="/resources"
+          className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#55745B] transition hover:text-[#294B32]"
+        >
+          <ArrowLeft size={17} />
+          Back to resources
+        </a>
 
-          <div className="mx-auto mt-14 max-w-[820px] text-center">
-            <p className="text-[10px] font-semibold uppercase tracking-[2.5px] text-[#81927d]">
-              Mind Reliever · Understanding wellbeing
-            </p>
-
-            <h1 className="mt-6 font-serif text-[42px] font-normal leading-[1.12] tracking-[-1.5px] text-[#294b32] sm:text-[58px] lg:text-[68px]">
-              Understanding anxiety
-            </h1>
-
-            <p className="mx-auto mt-6 max-w-[650px] text-[15px] leading-8 text-[#738073] sm:text-[17px]">
-              Explore everyday anxiety, how it can affect us and practical
-              ways to understand what we are feeling.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3 text-[11px] text-[#899388]">
-              <span>Written by Mind Reliever</span>
-              <span aria-hidden="true">·</span>
-              <time dateTime={publishedDate}>21 December 2026</time>
-              <span aria-hidden="true">·</span>
-              <span>8–10 min read</span>
-            </div>
+        <header className="mb-10">
+          <div className="mb-5 flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.14em] text-[#789078]">
+            <Leaf size={17} />
+            Mind Reliever
+            <span className="text-[#A5B19F]">·</span>
+            Wellbeing
           </div>
-        </div>
-      </header>
 
-      {/* Main image */}
-      <section className="px-4 sm:px-8 lg:px-14">
-        <div className="mx-auto max-w-[1200px]">
-          <div className="h-[280px] overflow-hidden rounded-[4px] bg-[#e5e8df] sm:h-[430px] lg:h-[520px]">
-            <img
-              src={images.hero}
-              alt="A peaceful natural setting for reflection and wellbeing"
-              className="h-full w-full object-cover"
-              fetchPriority="high"
-            />
-          </div>
-        </div>
-      </section>
+          <h1 className="max-w-4xl font-serif text-4xl font-medium leading-tight tracking-tight text-[#203E31] sm:text-5xl lg:text-6xl">
+            Understanding Anxiety: What It Feels Like and How to Manage It
+          </h1>
 
-      <article className="px-5 py-16 sm:px-8 sm:py-20 lg:px-14">
-        <div className="mx-auto max-w-[760px]">
-          <p className="text-[18px] leading-[1.9] text-[#536454]">
-            Anxiety is something many of us experience at different points in
-            life. It can appear during stressful situations, moments of
-            uncertainty or sometimes without an obvious reason. For some
-            people, it is occasional. For others, it can become a regular part
-            of everyday life.
+          <p className="mt-6 max-w-3xl text-lg leading-relaxed text-[#657565] sm:text-xl">
+            Anxiety is something many of us experience. Understanding what is
+            happening, recognising how it affects us and finding small ways to
+            manage it can help us feel more in control.
           </p>
 
-          <p className="mt-6 text-[15px] leading-8 text-[#718071]">
-            Understanding anxiety is not about judging how we feel or
-            expecting ourselves to switch those feelings off. It is about
-            recognising what may be happening, understanding our own
-            experiences and finding small, manageable ways to look after
-            ourselves.
-          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3 border-y border-[#DCE1D5] py-4 text-sm text-[#718071]">
+            <span className="inline-flex items-center gap-2">
+              <BookOpen size={16} />
+              Mind Reliever
+            </span>
+            <span>{publishedDate}</span>
+            <span className="inline-flex items-center gap-2">
+              <Clock size={16} />
+              7–9 minute read
+            </span>
+          </div>
+        </header>
 
-          {/* Contents */}
-          <nav
-            aria-label="Article contents"
-            className="mt-12 rounded-[4px] border border-[#e0e5dc] bg-white/60 p-6 sm:p-8"
-          >
-            <h2 className="font-serif text-[23px] text-[#294b32]">
-              In this article
-            </h2>
+        <div className="mb-12 overflow-hidden rounded-3xl">
+          <img
+            src={images.hero}
+            alt="A peaceful natural woodland setting"
+            className="h-[260px] w-full object-cover sm:h-[420px]"
+          />
+        </div>
 
-            <ol className="mt-5 grid gap-3 text-[14px] text-[#607360] sm:grid-cols-2">
-              <li><a className="hover:text-[#294b32] hover:underline" href="#what-is-anxiety">1. What is anxiety?</a></li>
-              <li><a className="hover:text-[#294b32] hover:underline" href="#why-anxiety-happens">2. Why does anxiety happen?</a></li>
-              <li><a className="hover:text-[#294b32] hover:underline" href="#symptoms">3. Common signs and symptoms</a></li>
-              <li><a className="hover:text-[#294b32] hover:underline" href="#everyday-life">4. Anxiety in everyday life</a></li>
-              <li><a className="hover:text-[#294b32] hover:underline" href="#practical-steps">5. Practical ways to look after yourself</a></li>
-              <li><a className="hover:text-[#294b32] hover:underline" href="#extra-support">6. Finding extra support</a></li>
-              <li><a className="hover:text-[#294b32] hover:underline" href="#mind-reliever">7. How Mind Reliever can help</a></li>
-              <li><a className="hover:text-[#294b32] hover:underline" href="#sources">8. Sources and further reading</a></li>
-            </ol>
-          </nav>
-
-          {/* What is anxiety */}
-          <section id="what-is-anxiety" className="mt-16 scroll-mt-8">
-            <h2 className="font-serif text-[34px] font-normal tracking-[-0.7px] text-[#294b32] sm:text-[40px]">
+        <div className="mx-auto max-w-3xl">
+          <section className="mb-12">
+            <h2 className="mb-5 font-serif text-3xl font-medium text-[#203E31]">
               What is anxiety?
             </h2>
 
-            <p className="mt-6 text-[15px] leading-8 text-[#718071]">
-              Anxiety is a natural response to situations that our brain
-              perceives as challenging, uncertain or potentially threatening.
-              It is part of the body's protective response and can help us
-              prepare for situations that require attention or action.
+            <p className="mb-5 text-base leading-8 text-[#536653]">
+              Anxiety is a natural response to situations that feel stressful,
+              uncertain or threatening. It is part of the body's way of
+              preparing us to deal with challenges. In certain situations,
+              feeling anxious can be useful because it encourages us to pay
+              attention and respond to potential problems.
             </p>
 
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              When we feel anxious, our body can become more alert. Our heart
-              may beat faster, our breathing may change and our muscles may
-              become tense. These reactions can be part of the body's response
-              to stress or perceived danger.
+            <p className="mb-5 text-base leading-8 text-[#536653]">
+              However, anxiety can become difficult when it feels overwhelming,
+              happens frequently or continues even when there is no obvious
+              reason for concern. It can affect our thoughts, emotions, physical
+              sensations and everyday activities.
             </p>
 
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              Anxiety can also arise when there is no immediate danger, or
-              when everyday situations begin to feel overwhelming. The
-              experience is different for everyone.
+            <p className="text-base leading-8 text-[#536653]">
+              Anxiety is not a personal failing. It is a common human
+              experience, and there are ways to understand it and find support.
             </p>
           </section>
 
-          {/* Why anxiety happens */}
-          <section id="why-anxiety-happens" className="mt-16 scroll-mt-8">
-            <h2 className="font-serif text-[34px] font-normal tracking-[-0.7px] text-[#294b32] sm:text-[40px]">
-              Why does anxiety happen?
+          <section className="mb-12">
+            <h2 className="mb-5 font-serif text-3xl font-medium text-[#203E31]">
+              What can cause anxiety?
             </h2>
 
-            <p className="mt-6 text-[15px] leading-8 text-[#718071]">
+            <p className="mb-5 text-base leading-8 text-[#536653]">
               There is not always one clear reason why someone experiences
-              anxiety. It can be influenced by a combination of life
-              experiences, stress, personal circumstances and uncertainty.
+              anxiety. It can develop through a combination of life
+              experiences, personal circumstances and ongoing pressures.
             </p>
 
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              Situations that may contribute to anxious feelings include:
-            </p>
-
-            <ul className="mt-6 space-y-3 pl-5 text-[15px] leading-8 text-[#718071] marker:text-[#91a18a]">
-              <li>Work pressures or financial worries.</li>
-              <li>Changes in relationships or family circumstances.</li>
-              <li>Concerns about health or the future.</li>
-              <li>Feeling under pressure to meet expectations.</li>
-              <li>Past experiences that continue to affect us.</li>
-              <li>Periods of uncertainty or significant change.</li>
+            <ul className="mb-6 space-y-3 text-base leading-7 text-[#536653]">
+              {[
+                "Work pressures, responsibilities or financial worries.",
+                "Relationship difficulties or family concerns.",
+                "Major life changes, uncertainty or important decisions.",
+                "Health concerns or worries about the future.",
+                "Lack of sleep, ongoing stress or feeling overwhelmed.",
+                "Past experiences that continue to affect how we feel.",
+              ].map((item) => (
+                <li key={item} className="flex items-start gap-3">
+                  <CheckCircle2
+                    size={19}
+                    className="mt-1 shrink-0 text-[#82967A]"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
             </ul>
 
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              Sometimes anxiety can seem to arrive without a clear trigger.
-              That does not make the experience any less real. Everyone's
-              circumstances and responses are different.
+            <p className="text-base leading-8 text-[#536653]">
+              Sometimes anxiety appears without an obvious trigger. You do not
+              need to identify one particular cause before you can begin
+              exploring ways to manage how you feel.
             </p>
           </section>
 
-          {/* Reflection image */}
-          <figure className="my-16">
-            <div className="h-[260px] overflow-hidden rounded-[4px] bg-[#e5e8df] sm:h-[390px]">
-              <img
-                src={images.reflection}
-                alt="A quiet moment in a peaceful environment"
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            <figcaption className="mt-3 text-[11px] leading-6 text-[#929b8f]">
-              Taking a moment to pause can help us notice how we are feeling.
-            </figcaption>
-          </figure>
+          <div className="my-12 overflow-hidden rounded-3xl">
+            <img
+              src={images.reflection}
+              alt="A calm moment of reflection beside a window"
+              className="h-[240px] w-full object-cover sm:h-[350px]"
+            />
+          </div>
 
-          {/* Symptoms */}
-          <section id="symptoms" className="mt-16 scroll-mt-8">
-            <h2 className="font-serif text-[34px] font-normal tracking-[-0.7px] text-[#294b32] sm:text-[40px]">
-              Common signs and symptoms of anxiety
+          <section className="mb-12">
+            <h2 className="mb-5 font-serif text-3xl font-medium text-[#203E31]">
+              Recognising the signs of anxiety
             </h2>
 
-            <p className="mt-6 text-[15px] leading-8 text-[#718071]">
-              Anxiety can affect the body, thoughts, feelings and behaviour.
-              Some people experience physical symptoms, while others notice
-              changes in their thoughts or actions. Many experience a
-              combination.
+            <p className="mb-6 text-base leading-8 text-[#536653]">
+              Anxiety can affect everyone differently. Some people notice
+              physical sensations first, while others experience changes in
+              their thoughts, mood or behaviour.
             </p>
 
-            <h3 className="mt-9 text-[19px] font-medium text-[#3d5941]">
-              Physical symptoms
+            <h3 className="mb-3 text-lg font-semibold text-[#294B32]">
+              Physical signs
             </h3>
 
-            <ul className="mt-4 space-y-3 pl-5 text-[15px] leading-8 text-[#718071] marker:text-[#91a18a]">
-              <li>A racing or more noticeable heartbeat.</li>
-              <li>Muscle tension or feeling restless.</li>
-              <li>Changes in breathing or breathlessness.</li>
-              <li>Sweating, trembling or feeling shaky.</li>
-              <li>Stomach discomfort or nausea.</li>
-              <li>Difficulty sleeping or feeling tired.</li>
+            <ul className="mb-6 list-disc space-y-2 pl-6 text-base leading-7 text-[#536653]">
+              <li>A racing heartbeat or feeling light-headed.</li>
+              <li>Muscle tension, headaches or feeling restless.</li>
+              <li>Breathing faster or feeling short of breath.</li>
+              <li>Difficulty sleeping or feeling constantly tired.</li>
+              <li>Changes in appetite or stomach discomfort.</li>
             </ul>
 
-            <h3 className="mt-9 text-[19px] font-medium text-[#3d5941]">
-              Thoughts, feelings and behaviour
+            <h3 className="mb-3 text-lg font-semibold text-[#294B32]">
+              Emotional and mental signs
             </h3>
 
-            <ul className="mt-4 space-y-3 pl-5 text-[15px] leading-8 text-[#718071] marker:text-[#91a18a]">
-              <li>Feeling tense, nervous or unable to relax.</li>
-              <li>Worrying about the past or what might happen in the future.</li>
-              <li>Difficulty concentrating or making decisions.</li>
-              <li>Feeling tearful, irritable or overwhelmed.</li>
-              <li>Avoiding places or situations that feel difficult.</li>
+            <ul className="mb-6 list-disc space-y-2 pl-6 text-base leading-7 text-[#536653]">
+              <li>Persistent worry or expecting something to go wrong.</li>
+              <li>Difficulty concentrating or switching off your thoughts.</li>
+              <li>Feeling overwhelmed, irritable or on edge.</li>
+              <li>Finding it difficult to relax or feel settled.</li>
+              <li>Avoiding situations that feel uncomfortable or worrying.</li>
             </ul>
 
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              Not everyone experiences the same symptoms. Having one or more
-              of these experiences does not automatically mean someone has an
-              anxiety disorder. If you are concerned about how you feel, speak
-              with a healthcare professional.
+            <p className="text-base leading-8 text-[#536653]">
+              Experiencing one or more of these signs does not automatically
+              mean you have an anxiety disorder. If symptoms are persistent,
+              distressing or affecting daily life, it is worth speaking with a
+              healthcare professional.
             </p>
           </section>
 
-          {/* Everyday life */}
-          <section id="everyday-life" className="mt-16 scroll-mt-8">
-            <h2 className="font-serif text-[34px] font-normal tracking-[-0.7px] text-[#294b32] sm:text-[40px]">
+          <section className="mb-12">
+            <h2 className="mb-5 font-serif text-3xl font-medium text-[#203E31]">
               How anxiety can affect everyday life
             </h2>
 
-            <p className="mt-6 text-[15px] leading-8 text-[#718071]">
-              Anxiety can influence many ordinary parts of life. It may make
-              social situations feel more difficult, affect concentration at
-              work, interrupt sleep or make everyday decisions feel
-              overwhelming.
+            <p className="mb-5 text-base leading-8 text-[#536653]">
+              When anxiety becomes part of everyday life, even ordinary tasks
+              can begin to feel difficult. You might find yourself putting
+              things off, avoiding social situations or spending a lot of time
+              thinking about what could happen.
             </p>
 
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              Sometimes we may start avoiding situations because we are
-              worried about how they will make us feel. Avoidance can bring
-              temporary relief, but it may also make some worries harder to
-              face over time.
+            <p className="mb-5 text-base leading-8 text-[#536653]">
+              It can also affect relationships, work, sleep and confidence.
+              Sometimes the effort of trying to appear fine can be exhausting
+              in itself.
             </p>
 
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              Experiencing anxiety does not mean you are weak or failing. It
-              is a human experience, and support is available.
+            <p className="text-base leading-8 text-[#536653]">
+              Recognising these patterns is a useful first step. Rather than
+              criticising yourself for how you feel, try to approach the
+              experience with patience and understanding.
             </p>
           </section>
 
-          {/* Journaling image */}
-          <figure className="my-16">
-            <div className="h-[260px] overflow-hidden rounded-[4px] bg-[#e5e8df] sm:h-[390px]">
-              <img
-                src={images.journaling}
-                alt="A calm space for writing down thoughts and reflecting"
-                className="h-full w-full object-cover"
-                loading="lazy"
-              />
-            </div>
-            <figcaption className="mt-3 text-[11px] leading-6 text-[#929b8f]">
-              Writing down thoughts can be one way to explore what is on your mind.
-            </figcaption>
-          </figure>
-
-          {/* Practical steps */}
-          <section id="practical-steps" className="mt-16 scroll-mt-8">
-            <h2 className="font-serif text-[34px] font-normal tracking-[-0.7px] text-[#294b32] sm:text-[40px]">
-              Practical ways to look after yourself
+          <section className="mb-12">
+            <h2 className="mb-5 font-serif text-3xl font-medium text-[#203E31]">
+              Five practical ways to manage anxiety
             </h2>
 
-            <p className="mt-6 text-[15px] leading-8 text-[#718071]">
-              There is no single approach that works for everyone. Small,
-              manageable activities may help you pause, reflect and look
-              after your general wellbeing.
+            <p className="mb-8 text-base leading-8 text-[#536653]">
+              Small, manageable actions can help you create moments of calm.
+              They will not necessarily make anxiety disappear, but they may
+              help you respond to difficult feelings in a more supportive way.
             </p>
 
-            <div className="mt-9 space-y-9">
-              <div>
-                <h3 className="text-[19px] font-medium text-[#3d5941]">
-                  1. Give yourself a moment to breathe
-                </h3>
-                <p className="mt-3 text-[15px] leading-8 text-[#718071]">
-                  When you feel overwhelmed, gently bringing your attention
-                  to your breathing may help you pause. Try breathing slowly
-                  and comfortably, without forcing deep breaths. Allow your
-                  breathing to settle at its own pace.
-                </p>
-                <Link
-                  to="/"
-                  className="mt-3 inline-flex text-[13px] font-medium text-[#496b4c] underline underline-offset-4 hover:text-[#294b32]"
-                >
-                  Discover Mind Reliever breathing tools →
-                </Link>
-              </div>
+            <div className="mb-8">
+              <h3 className="mb-3 text-xl font-semibold text-[#294B32]">
+                1. Slow down your breathing
+              </h3>
+              <p className="mb-4 text-base leading-8 text-[#536653]">
+                When we feel anxious, our breathing can become quicker and
+                shallower. Taking a few comfortable, slower breaths may help
+                you feel more settled. Try breathing in gently and allowing
+                your breath to leave slowly, without forcing it.
+              </p>
+              <a
+                href="/#app"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#55745B] hover:text-[#203E31]"
+              >
+                Explore Mind Reliever
+                <ArrowRight size={16} />
+              </a>
+            </div>
 
-              <div>
-                <h3 className="text-[19px] font-medium text-[#3d5941]">
-                  2. Bring your attention to the present
-                </h3>
-                <p className="mt-3 text-[15px] leading-8 text-[#718071]">
-                  Grounding activities can help shift your attention towards
-                  your surroundings. Notice what you can see, hear and feel.
-                  Take your time and focus on the present moment.
-                </p>
-              </div>
+            <div className="mb-8">
+              <h3 className="mb-3 text-xl font-semibold text-[#294B32]">
+                2. Bring your attention to the present
+              </h3>
+              <p className="mb-4 text-base leading-8 text-[#536653]">
+                Anxiety can pull our attention towards possible future problems.
+                Grounding techniques can help bring your focus back to what is
+                happening around you. Notice what you can see, hear and feel.
+                Take your time and gently bring your attention back whenever
+                your thoughts wander.
+              </p>
+              <a
+                href="/#app"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#55745B] hover:text-[#203E31]"
+              >
+                Discover our wellbeing tools
+                <ArrowRight size={16} />
+              </a>
+            </div>
 
-              <div>
-                <h3 className="text-[19px] font-medium text-[#3d5941]">
-                  3. Be kinder to yourself
-                </h3>
-                <p className="mt-3 text-[15px] leading-8 text-[#718071]">
-                  Try to notice when you are being overly critical of
-                  yourself. You do not need to have everything figured out.
-                  Treat yourself with the same patience and understanding
-                  you would offer someone you care about.
-                </p>
-              </div>
+            <div className="mb-8">
+              <h3 className="mb-3 text-xl font-semibold text-[#294B32]">
+                3. Make space for relaxation
+              </h3>
+              <p className="mb-4 text-base leading-8 text-[#536653]">
+                Give yourself permission to take a short break. This might mean
+                listening to calming sounds, sitting somewhere peaceful,
+                stretching gently or spending a few minutes away from screens.
+                You do not need to achieve anything during this time.
+              </p>
+              <a
+                href="/#app"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-[#55745B] hover:text-[#203E31]"
+              >
+                Find moments of calm with Mind Reliever
+                <ArrowRight size={16} />
+              </a>
+            </div>
 
-              <div>
-                <h3 className="text-[19px] font-medium text-[#3d5941]">
-                  4. Break things into smaller steps
-                </h3>
-                <p className="mt-3 text-[15px] leading-8 text-[#718071]">
-                  When everything feels like too much, focus on one manageable
-                  task at a time. Small steps can make difficult situations
-                  feel less overwhelming.
-                </p>
-              </div>
+            <div className="mb-8">
+              <h3 className="mb-3 text-xl font-semibold text-[#294B32]">
+                4. Write down what is on your mind
+              </h3>
+              <p className="text-base leading-8 text-[#536653]">
+                Putting your thoughts into words can sometimes make them feel
+                easier to understand. You could write down what is worrying
+                you, what you can control and one small thing you could do
+                next. There is no right or wrong way to do this.
+              </p>
+            </div>
 
-              <div>
-                <h3 className="text-[19px] font-medium text-[#3d5941]">
-                  5. Make time to reflect
-                </h3>
-                <p className="mt-3 text-[15px] leading-8 text-[#718071]">
-                  Taking a few minutes to write down how you feel may help
-                  you notice patterns, identify possible triggers and
-                  understand what you might need.
-                </p>
-              </div>
-
-              <div>
-                <h3 className="text-[19px] font-medium text-[#3d5941]">
-                  6. Make space to relax
-                </h3>
-                <p className="mt-3 text-[15px] leading-8 text-[#718071]">
-                  Some people find it helpful to make time for quiet activities
-                  or relaxation. Choose something comfortable and manageable
-                  rather than putting pressure on yourself to feel a certain
-                  way.
-                </p>
-                <Link
-                  to="/"
-                  className="mt-3 inline-flex text-[13px] font-medium text-[#496b4c] underline underline-offset-4 hover:text-[#294b32]"
-                >
-                  Discover Mind Reliever relaxation tools →
-                </Link>
-              </div>
+            <div>
+              <h3 className="mb-3 text-xl font-semibold text-[#294B32]">
+                5. Build supportive daily habits
+              </h3>
+              <p className="text-base leading-8 text-[#536653]">
+                Regular sleep, gentle physical activity, balanced meals and
+                staying connected with people you trust can all contribute to
+                general wellbeing. Start with small changes that feel realistic
+                rather than trying to change everything at once.
+              </p>
             </div>
           </section>
 
-          {/* Extra support */}
-          <section id="extra-support" className="mt-16 scroll-mt-8">
-            <h2 className="font-serif text-[34px] font-normal tracking-[-0.7px] text-[#294b32] sm:text-[40px]">
+          <div className="my-12 overflow-hidden rounded-3xl">
+            <img
+              src={images.journaling}
+              alt="A peaceful space for journaling and quiet reflection"
+              className="h-[240px] w-full object-cover sm:h-[350px]"
+            />
+          </div>
+
+          <section className="mb-12">
+            <h2 className="mb-5 font-serif text-3xl font-medium text-[#203E31]">
               When should you seek extra support?
             </h2>
 
-            <p className="mt-6 text-[15px] leading-8 text-[#718071]">
-              If anxiety is regularly affecting your daily life,
-              relationships, work or sleep, it may be helpful to speak with
-              someone. You do not need to wait until things become unbearable
-              before asking for support.
+            <p className="mb-5 text-base leading-8 text-[#536653]">
+              You do not have to wait until anxiety becomes unbearable before
+              asking for help. If it is affecting your sleep, relationships,
+              work or ability to enjoy everyday life, speaking to someone can
+              be an important step.
             </p>
 
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              In the UK, your GP can discuss how you are feeling and explain
-              what support may be available. NHS talking therapies may also
-              be an option, depending on your circumstances.
+            <p className="mb-5 text-base leading-8 text-[#536653]">
+              In the UK, your GP can help you discuss what you are experiencing
+              and explore appropriate support. NHS Talking Therapies services
+              may also be available, depending on where you live.
             </p>
 
-            <div className="mt-8 rounded-[4px] bg-[#e9eee5] p-7 sm:p-9">
-              <h3 className="text-[18px] font-medium text-[#294b32]">
+            <p className="mb-5 text-base leading-8 text-[#536653]">
+              If you feel unable to keep yourself safe or need urgent mental
+              health support, seek immediate help through NHS 111, the urgent
+              mental health option where available, or emergency services if
+              there is an immediate danger.
+            </p>
+
+            <div className="rounded-2xl border border-[#DCE1D5] bg-[#EEF0E7] p-6">
+              <h3 className="mb-3 text-lg font-semibold text-[#294B32]">
                 Helpful NHS resources
               </h3>
 
-              <p className="mt-3 text-[14px] leading-7 text-[#718071]">
-                The NHS provides further information about anxiety, common
-                symptoms and ways to find support.
-              </p>
+              <ul className="space-y-3 text-sm leading-6">
+                <li>
+                  <a
+                    href="https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-[#55745B] underline underline-offset-4 hover:text-[#203E31]"
+                  >
+                    NHS: Anxiety, fear and panic
+                  </a>
+                  <p className="mt-1 text-[#657565]">
+                    Information about anxiety, symptoms and where to find help.
+                  </p>
+                </li>
 
-              <div className="mt-5 space-y-4">
-                <a
-                  href="https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-[14px] font-medium text-[#496b4c] underline underline-offset-4 hover:text-[#294b32]"
-                >
-                  NHS – Anxiety, fear and panic
-                </a>
+                <li>
+                  <a
+                    href="https://www.nhs.uk/every-mind-matters/mental-health-issues/anxiety/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-[#55745B] underline underline-offset-4 hover:text-[#203E31]"
+                  >
+                    NHS Every Mind Matters: Anxiety
+                  </a>
+                  <p className="mt-1 text-[#657565]">
+                    Guidance and practical suggestions for managing anxiety.
+                  </p>
+                </li>
 
-                <a
-                  href="https://www.nhs.uk/every-mind-matters/mental-health-issues/anxiety/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-[14px] font-medium text-[#496b4c] underline underline-offset-4 hover:text-[#294b32]"
-                >
-                  NHS Every Mind Matters – Managing anxiety
-                </a>
+                <li>
+                  <a
+                    href="https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-semibold text-[#55745B] underline underline-offset-4 hover:text-[#203E31]"
+                  >
+                    NHS: Self-help CBT techniques
+                  </a>
+                  <p className="mt-1 text-[#657565]">
+                    Techniques that may help you work through difficult
+                    thoughts and feelings.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </section>
 
-                <a
-                  href="https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-[14px] font-medium text-[#496b4c] underline underline-offset-4 hover:text-[#294b32]"
-                >
-                  NHS – Self-help CBT techniques
-                </a>
+          <section className="mb-12">
+            <div className="rounded-3xl bg-[#E8EDE2] p-7 sm:p-9">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D8E2D2] text-[#426449]">
+                <Wind size={25} />
               </div>
-            </div>
-          </section>
 
-          {/* Mind Reliever */}
-          <section id="mind-reliever" className="mt-16 scroll-mt-8">
-            <h2 className="font-serif text-[34px] font-normal tracking-[-0.7px] text-[#294b32] sm:text-[40px]">
-              How Mind Reliever can support your wellbeing
-            </h2>
+              <h2 className="mb-4 font-serif text-3xl font-medium text-[#203E31]">
+                Making space for a more balanced you
+              </h2>
 
-            <p className="mt-6 text-[15px] leading-8 text-[#718071]">
-              Understanding how you feel is one part of looking after your
-              wellbeing. Finding a little time for yourself, building gentle
-              habits and exploring practical activities can also be helpful.
-            </p>
-
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              Mind Reliever brings together tools designed to help you make
-              space for everyday wellbeing. These include breathing exercises,
-              relaxation activities, guided audio and a structured 15-day
-              programme.
-            </p>
-
-            <p className="mt-5 text-[15px] leading-8 text-[#718071]">
-              You can explore the tools at your own pace, choosing what feels
-              useful to you. There is no pressure to do everything at once.
-              Mind Reliever is designed as a wellbeing companion, not a
-              replacement for professional care.
-            </p>
-
-            <div className="mt-9 rounded-[4px] bg-[#294b32] px-7 py-10 text-center text-[#f7f6f0] sm:px-12 sm:py-14">
-              <p className="text-[10px] font-semibold uppercase tracking-[2px] text-[#c0d0ba]">
-                Make space for yourself
+              <p className="mb-5 text-base leading-8 text-[#536653]">
+                At Mind Reliever, we believe that looking after your wellbeing
+                can start with small, achievable steps. Our app brings together
+                breathing exercises, relaxation activities, calming audio and
+                a structured 15-day programme to help you build supportive
+                habits.
               </p>
 
-              <h3 className="mx-auto mt-4 max-w-[500px] font-serif text-[30px] font-normal leading-tight sm:text-[38px]">
-                Small moments can make room for positive change.
-              </h3>
-
-              <p className="mx-auto mt-5 max-w-[470px] text-[13px] leading-7 text-[#d5dfd1]">
-                Discover breathing exercises, relaxation activities, guided
-                audio and a structured programme to help you make time for
-                your everyday wellbeing.
+              <p className="mb-6 text-base leading-8 text-[#536653]">
+                You can explore the app with a three-day free trial, with no
+                payment details required to start. Take things at your own
+                pace and find the tools that feel helpful to you.
               </p>
 
-              <Link
-                to="/"
-                className="mt-8 inline-flex items-center justify-center rounded-full bg-[#f7f6f0] px-7 py-3 text-[12px] font-semibold text-[#294b32] transition hover:bg-white"
+              <a
+                href="/#app"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#294B32] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#203E31]"
               >
-                Explore Mind Reliever
-                <span className="ml-2" aria-hidden="true">→</span>
-              </Link>
-
-              <p className="mt-5 text-[12px] leading-6 text-[#d5dfd1]">
-                New to Mind Reliever? Discover the 3-day free trial, with no
-                payment details required to get started.
-              </p>
+                Discover Mind Reliever
+                <ArrowRight size={17} />
+              </a>
             </div>
           </section>
 
-          {/* Sources */}
-          <section id="sources" className="mt-16 scroll-mt-8 border-t border-[#e0e4db] pt-10">
-            <h2 className="font-serif text-[30px] font-normal text-[#294b32]">
-              Sources and further reading
+          <section className="mb-12 border-t border-[#DCE1D5] pt-8">
+            <h2 className="mb-4 font-serif text-2xl font-medium text-[#203E31]">
+              A final thought
             </h2>
 
-            <p className="mt-4 text-[14px] leading-7 text-[#718071]">
-              The information in this article has been prepared using
-              publicly available NHS guidance. These sources provide further
-              information about anxiety, its symptoms and possible ways to
-              seek support.
+            <p className="mb-5 text-base leading-8 text-[#536653]">
+              Anxiety can make everyday life feel more difficult, but you do
+              not have to face everything at once. Understanding what you are
+              experiencing, making time for yourself and reaching out for
+              support when you need it are all worthwhile steps.
             </p>
 
-            <ol className="mt-6 space-y-5 text-[13px] leading-7 text-[#718071]">
-              <li>
-                <span className="font-medium text-[#536454]">
-                  1. NHS – Anxiety, fear and panic.
-                </span>
-                <br />
-                <a
-                  href="https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/anxiety-fear-panic/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#496b4c] underline underline-offset-4"
-                >
-                  Read the NHS guidance
-                </a>
-              </li>
-
-              <li>
-                <span className="font-medium text-[#536454]">
-                  2. NHS Every Mind Matters – Managing anxiety.
-                </span>
-                <br />
-                <a
-                  href="https://www.nhs.uk/every-mind-matters/mental-health-issues/anxiety/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#496b4c] underline underline-offset-4"
-                >
-                  Read the NHS guidance
-                </a>
-              </li>
-
-              <li>
-                <span className="font-medium text-[#536454]">
-                  3. NHS Every Mind Matters – Self-help CBT techniques.
-                </span>
-                <br />
-                <a
-                  href="https://www.nhs.uk/every-mind-matters/mental-wellbeing-tips/self-help-cbt-techniques/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-[#496b4c] underline underline-offset-4"
-                >
-                  Read the NHS guidance
-                </a>
-              </li>
-            </ol>
+            <p className="text-base leading-8 text-[#536653]">
+              Be patient with yourself. Progress does not have to be perfect,
+              and even small steps can matter.
+            </p>
           </section>
 
-          {/* Editorial information */}
-          <section className="mt-12 rounded-[4px] bg-[#eeefe8] p-6 sm:p-8">
-            <h2 className="text-[16px] font-medium text-[#294b32]">
+          <section className="mb-12 rounded-2xl border border-[#DCE1D5] bg-white/50 p-6">
+            <h2 className="mb-3 text-lg font-semibold text-[#294B32]">
               About this article
             </h2>
 
-            <p className="mt-3 text-[13px] leading-7 text-[#718071]">
-              Written and published by Mind Reliever. This article draws on
-              the NHS resources listed above. It has not been medically
-              reviewed, and Mind Reliever does not present this content as
-              medical advice.
+            <p className="mb-3 text-sm leading-7 text-[#657565]">
+              Written and published by Mind Reliever on {publishedDate}.
+              This article is intended for general wellbeing information and
+              has not been medically reviewed.
             </p>
 
-            <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[11px] text-[#899388]">
-              <span>
-                Published:{" "}
-                <time dateTime={publishedDate}>21 December 2026</time>
-              </span>
-              <span>
-                Updated:{" "}
-                <time dateTime={modifiedDate}>21 December 2026</time>
-              </span>
-            </div>
-          </section>
-
-          {/* Disclaimer */}
-          <section className="mt-10 border-t border-[#e0e4db] pt-9">
-            <h2 className="font-serif text-[27px] font-normal text-[#294b32]">
-              A gentle reminder
-            </h2>
-
-            <p className="mt-5 text-[14px] leading-8 text-[#718071]">
-              Everyone's experience of anxiety is different. Be patient with
-              yourself and remember that small steps matter. You do not have
-              to work everything out today.
-            </p>
-
-            <p className="mt-5 text-[12px] leading-7 text-[#929b8f]">
-              This article is for general information and wellbeing purposes
-              only. It is not a substitute for professional medical advice,
-              diagnosis or treatment. Do not use it to diagnose yourself.
-              If you are concerned about your health or how you are feeling,
-              speak with a qualified healthcare professional.
+            <p className="text-sm leading-7 text-[#657565]">
+              The information is not a substitute for professional medical
+              advice, diagnosis or treatment. Always speak to a qualified
+              healthcare professional about concerns relating to your health.
             </p>
           </section>
 
-          {/* Final invitation */}
-          <section className="mt-14 rounded-[4px] border border-[#dfe5da] bg-white/60 px-6 py-9 text-center sm:px-10">
-            <h2 className="font-serif text-[27px] text-[#294b32]">
-              Make a little more space for yourself.
-            </h2>
-
-            <p className="mx-auto mt-4 max-w-[480px] text-[14px] leading-7 text-[#718071]">
-              Discover how Mind Reliever can help you build gentle wellbeing
-              habits, explore practical tools and find time for yourself.
-            </p>
-
-            <Link
-              to="/"
-              className="mt-7 inline-flex items-center justify-center rounded-full bg-[#294b32] px-8 py-3.5 text-[12px] font-semibold text-white transition hover:bg-[#203e31]"
+          <div className="border-t border-[#DCE1D5] pt-8">
+            <a
+              href="/#app"
+              className="flex items-center justify-between gap-4 rounded-2xl bg-[#294B32] p-6 text-white transition hover:bg-[#203E31] sm:p-8"
             >
-              Discover Mind Reliever
-              <span className="ml-2" aria-hidden="true">→</span>
-            </Link>
-
-            <p className="mt-4 text-[11px] text-[#899388]">
-              Explore the 3-day free trial. No payment details required.
-            </p>
-          </section>
-
-          <div className="mt-14 border-t border-[#e0e4db] pt-8">
-            <Link
-              to="/resources"
-              className="inline-flex items-center gap-2 text-[13px] font-medium text-[#496b4c] transition hover:text-[#294b32]"
-            >
-              <span aria-hidden="true">←</span>
-              Explore more resources
-            </Link>
+              <div>
+                <p className="mb-2 text-sm font-medium text-[#D5E1D1]">
+                  Take a moment for yourself
+                </p>
+                <h2 className="font-serif text-2xl font-medium sm:text-3xl">
+                  Make space for a more balanced you.
+                </h2>
+                <p className="mt-3 text-sm text-[#E0E8DC]">
+                  Discover the Mind Reliever app.
+                </p>
+              </div>
+              <ArrowRight size={25} className="shrink-0" />
+            </a>
           </div>
         </div>
       </article>
