@@ -29,6 +29,8 @@ const articleTitle =
 const articleDescription =
   "Understand everyday anxiety, recognise common symptoms and explore practical ways to feel calmer. Discover supportive techniques and when to seek help.";
 
+const downloadUrl = "https://mindreliever.com/#download";
+
 const articleSchema = {
   "@context": "https://schema.org",
   "@type": "Article",
@@ -330,7 +332,7 @@ function UnderstandingAnxietyPage() {
                 your breath to leave slowly, without forcing it.
               </p>
               <a
-                href="/#app"
+                href={downloadUrl}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#55745B] hover:text-[#203E31]"
               >
                 Explore Mind Reliever
@@ -350,7 +352,7 @@ function UnderstandingAnxietyPage() {
                 your thoughts wander.
               </p>
               <a
-                href="/#app"
+                href={downloadUrl}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#55745B] hover:text-[#203E31]"
               >
                 Discover our wellbeing tools
@@ -369,7 +371,7 @@ function UnderstandingAnxietyPage() {
                 You do not need to achieve anything during this time.
               </p>
               <a
-                href="/#app"
+                href={downloadUrl}
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#55745B] hover:text-[#203E31]"
               >
                 Find moments of calm with Mind Reliever
@@ -512,7 +514,7 @@ function UnderstandingAnxietyPage() {
               </p>
 
               <a
-                href="/#app"
+                href={downloadUrl}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#294B32] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#203E31]"
               >
                 Discover Mind Reliever
@@ -559,7 +561,7 @@ function UnderstandingAnxietyPage() {
 
           <div className="border-t border-[#DCE1D5] pt-8">
             <a
-              href="/#app"
+              href={downloadUrl}
               className="flex items-center justify-between gap-4 rounded-2xl bg-[#294B32] p-6 text-white transition hover:bg-[#203E31] sm:p-8"
             >
               <div>
