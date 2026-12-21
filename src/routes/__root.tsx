@@ -31,6 +31,13 @@ const publicRoutes = [
   "/reset-password",
 ];
 
+function isPublicPathname(pathname: string) {
+  return (
+    publicRoutes.includes(pathname) ||
+    pathname.startsWith("/resources/")
+  );
+}
+
 function NotFoundComponent() {
   return (
     <div className="flex min-h-[70vh] items-center justify-center px-4">
@@ -152,7 +159,7 @@ function RootShell({ children }: { children: ReactNode }) {
     select: (state) => state.location.pathname,
   });
 
-  const isPublicRoute = publicRoutes.includes(pathname);
+  const isPublicRoute = isPublicPathname(pathname);
   const isAdminRoute = pathname.startsWith("/admin");
 
   const documentStyle =
@@ -194,7 +201,7 @@ function RootComponent() {
     select: (state) => state.location.pathname,
   });
 
-  const isPublicRoute = publicRoutes.includes(pathname);
+  const isPublicRoute = isPublicPathname(pathname);
   const isAdminRoute = pathname.startsWith("/admin");
 
   return (
