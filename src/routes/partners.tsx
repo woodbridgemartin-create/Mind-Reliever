@@ -1,4 +1,5 @@
 
+
 import { useState, type FormEvent } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -7,6 +8,7 @@ import {
   CheckCircle2,
   HeartHandshake,
   Send,
+  UserPlus,
 } from "lucide-react";
 import { submitPartnerApplication } from "@/lib/account/support.functions";
 
@@ -175,7 +177,7 @@ function PartnersPage() {
             <p className="mb-8 text-sm leading-6 text-[#71806E]">
               Tell us a little about yourself, your audience
               and how you would like to work with Mind Reliever.
-              You do not need to create an account.
+              You do not need to create an account to apply.
             </p>
 
             {success ? (
@@ -193,6 +195,21 @@ function PartnersPage() {
                   been submitted successfully. Please check
                   your email for an acknowledgement.
                 </p>
+                <p className="mt-3 text-sm leading-6 text-[#526B55]">
+                  If you requested complimentary app access,
+                  you will need to create a Mind Reliever
+                  account using the same email address you
+                  supplied in your application. You only need
+                  to do this if your application is approved
+                  and access is granted.
+                </p>
+                <Link
+                  to="/auth"
+                  className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-[#294B32] underline underline-offset-4"
+                >
+                  Create a Mind Reliever account
+                  <ArrowRight size={15} />
+                </Link>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="space-y-6">
@@ -325,7 +342,7 @@ function PartnersPage() {
                 </div>
 
                 {form.partnershipType !== "content_only" && (
-                  <div className="rounded-xl border border-[#DCE3D5] bg-[#F7F8F3] p-5">
+                  <div className="space-y-4 rounded-xl border border-[#DCE3D5] bg-[#F7F8F3] p-5">
                     <label className="flex cursor-pointer items-start gap-3">
                       <input
                         type="checkbox"
@@ -347,6 +364,45 @@ function PartnersPage() {
                         </span>
                       </span>
                     </label>
+
+                    <div className="rounded-lg border border-[#DCE3D5] bg-white p-4">
+                      <div className="flex items-start gap-3">
+                        <UserPlus
+                          size={19}
+                          className="mt-0.5 shrink-0 text-[#526B55]"
+                        />
+                        <div>
+                          <h3 className="text-sm font-semibold">
+                            How complimentary access works
+                          </h3>
+                          <p className="mt-1 text-sm leading-6 text-[#71806E]">
+                            You can submit this application without
+                            creating an account. If your application
+                            is approved and you have requested
+                            complimentary access, you will need to
+                            register for a free Mind Reliever account
+                            before we can activate your access.
+                          </p>
+                          <p className="mt-2 text-sm leading-6 text-[#71806E]">
+                            Please register using the same email
+                            address you enter in this application.
+                            You can do this after applying; there is
+                            no need to register beforehand.
+                          </p>
+                          <Link
+                            to="/auth"
+                            className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#294B32] underline underline-offset-4"
+                          >
+                            Go to account registration
+                            <ArrowRight size={14} />
+                          </Link>
+                          <p className="mt-2 text-xs leading-5 text-[#879184]">
+                            On the sign-in page, select
+                            “Create an account”.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 )}
 
@@ -485,5 +541,4 @@ function PartnersPage() {
     </main>
   );
 }
-
 
