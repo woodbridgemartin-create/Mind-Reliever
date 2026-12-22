@@ -1,5 +1,4 @@
 
-
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import { createClient } from '@supabase/supabase-js';
@@ -1109,7 +1108,9 @@ export const resendPartnerApprovalEmail = createServerFn({
     }
 
     if (application.status !== 'approved') {
-      throw new Error('This application must be approved before sending an acceptance email.');
+      throw new Error(
+        'This application must be approved before sending an acceptance email.',
+      );
     }
 
     const name =
@@ -1138,9 +1139,12 @@ export const resendPartnerApprovalEmail = createServerFn({
       html: `
         <p>Hello ${escapeHtml(name)},</p>
         <p>Good news — your application to become a Mind Reliever Creator Partner has been approved.</p>
-        <p>To get started, visit
+        <p>
+          To get started, visit
           <a href="https://mindreliever.com"
-            style="color:#315840;font-weight:bold;">mindreliever.com</a>
+            style="color:#315840;font-weight:bold;">
+            mindreliever.com
+          </a>
           and create your account using the same email address you used for your application.
         </p>
         <p>If you requested complimentary app access, we will activate it after your account has been created.</p>
@@ -1150,8 +1154,11 @@ export const resendPartnerApprovalEmail = createServerFn({
     });
 
     if (!emailSent) {
-      throw new Error('Resend could not accept the approval email. Please check the Resend logs.');
+      throw new Error(
+        'Resend could not accept the approval email. Please check the Resend logs.',
+      );
     }
 
     return { emailSent: true };
   });
+
