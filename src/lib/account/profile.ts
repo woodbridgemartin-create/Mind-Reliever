@@ -7,6 +7,7 @@ export const preferencesSchema = z.object({
   weeklySummary: z.boolean(),
   gentleMotion: z.boolean(),
   dailyWelcome: z.boolean().default(true),
+  audioGuidance: z.boolean().default(true),
 });
 
 export const profileUpdateSchema = z.object({
@@ -20,9 +21,11 @@ export const defaultAccountPreferences = {
   weeklySummary: false,
   gentleMotion: true,
   dailyWelcome: true,
+  audioGuidance: true,
 };
 
 export type AccountPreferences = z.infer<typeof preferencesSchema>;
+
 export type AccountProfile = {
   id: string;
   displayName: string;
