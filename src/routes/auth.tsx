@@ -1,5 +1,4 @@
 
-
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -63,10 +62,8 @@ function AuthPage() {
     if (!code || !/^[A-Z0-9]{10}$/.test(code)) return;
 
     try {
-      // Retain the code until the visitor has authenticated.
       localStorage.setItem(REFERRAL_STORAGE_KEY, code);
 
-      // Record one click per referral code per browser session.
       const sessionKey = `${REFERRAL_SESSION_PREFIX}${code}`;
 
       if (!sessionStorage.getItem(sessionKey)) {
@@ -86,9 +83,11 @@ function AuthPage() {
     }
   }, []);
 
-  // Attribute the authenticated account to the referring creator.
+  // Attribute the authenticated account before navigating.
   useEffect(() => {
     if (!user || loading) return;
+
+    let cancelled = false;
 
     async function completeReferralAttribution() {
       try {
@@ -103,24 +102,31 @@ function AuthPage() {
           if (error) {
             console.error('[Referral] Attribution failed:', error);
           } else {
-            // The RPC has completed. A false result means the code
-            // was invalid or the account already had an attribution.
-            localStorage.removeItem(REFERRAL_STORAGE_KEY);
+            console.info('[Referral] Attribution result:', data);
+
+            if (data === true || data === false) {
+              localStorage.removeItem(REFERRAL_STORAGE_KEY);
+            }
           }
         }
       } catch (cause) {
         console.error('[Referral] Attribution could not complete:', cause);
       }
 
-      // The server checks welcome_email_sent_at before sending.
+      if (cancelled) return;
+
       void sendWelcomeEmail().catch((cause) => {
         console.error('[Welcome Email] Could not complete request:', cause);
       });
 
-      void navigate({ to: '/app', replace: true });
+      await navigate({ to: '/app', replace: true });
     }
 
     void completeReferralAttribution();
+
+    return () => {
+      cancelled = true;
+    };
   }, [user, loading, navigate]);
 
   async function submit(event: FormEvent) {
@@ -166,9 +172,7 @@ function AuthPage() {
 
         if (result.error) throw result.error;
 
-        // The authenticated account state will trigger the
-        // referral attribution and welcome-email checks above.
-        await navigate({ to: '/app', replace: true });
+        // Navigation and referral attribution are handled by useEffect.
       }
     } catch (cause) {
       setError(
