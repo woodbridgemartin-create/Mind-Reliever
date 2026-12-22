@@ -16,7 +16,10 @@ import {
   LockKeyhole,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
-import { approvePartnerApplication } from '@/lib/account/support.functions';
+import {
+  approvePartnerApplication,
+  resendPartnerApprovalEmail,
+} from '@/lib/account/support.functions';
 
 type PartnerStatus = 'pending' | 'approved' | 'declined';
 
@@ -199,6 +202,50 @@ function AdminPartnersPage() {
         error instanceof Error
           ? `Unable to update application: ${error.message}`
           : 'Unable to update the application.',
+      );
+    } finally {
+      setUpdating(null);
+    }
+  }
+
+  async function resendApprovalEmail(applicationId: string) {
+    const application = applications.find(
+      (item) => item.id === applicationId,
+    );
+
+    if (!application || application.status !== 'approved') {
+      return;
+    }
+
+    if (
+      !window.confirm(
+        `Resend the approval email to ${application.name} at ${application.email}?`,
+      )
+    ) {
+      return;
+    }
+
+    setUpdating(applicationId);
+    setNotice('');
+
+    try {
+      await resendPartnerApprovalEmail({
+        data: { applicationId },
+      });
+
+      setNotice(
+        `Resend request accepted for ${application.email}.`,
+      );
+    } catch (error) {
+      console.error(
+        '[Partner Admin] Approval email resend failed:',
+        error,
+      );
+
+      setNotice(
+        error instanceof Error
+          ? error.message
+          : 'Unable to resend the approval email.',
       );
     } finally {
       setUpdating(null);
@@ -488,6 +535,27 @@ function AdminPartnersPage() {
                       </div>
 
                       <div className="flex flex-wrap gap-2">
+                        {application.status === 'approved' && (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              void resendApprovalEmail(application.id)
+                            }
+                            disabled={isUpdating}
+                            className="inline-flex items-center gap-2 rounded-xl border border-[#dce4dc] bg-white px-4 py-2.5 text-sm font-medium text-[#355746] hover:bg-[#f0f4ef] disabled:opacity-50"
+                          >
+                            {isUpdating ? (
+                              <RefreshCw
+                                size={15}
+                                className="animate-spin"
+                              />
+                            ) : (
+                              <Mail size={15} />
+                            )}
+                            Resend approval email
+                          </button>
+                        )}
+
                         {application.status !== 'approved' && (
                           <button
                             type="button"
@@ -689,4 +757,3 @@ function AdminPartnersPage() {
     </main>
   );
 }
-
