@@ -50,6 +50,7 @@ export type Preferences = {
   weeklySummary: boolean;
   gentleMotion: boolean;
   dailyWelcome: boolean;
+  audioGuidance: boolean;
 };
 
 export type Profile = { id: string; name: string; email: string };
@@ -117,6 +118,7 @@ const defaultState: WellbeingState = {
     weeklySummary: false,
     gentleMotion: true,
     dailyWelcome: true,
+    audioGuidance: true,
   },
   programmeHistory: [],
   currentAttemptId: "attempt-1",
@@ -209,7 +211,14 @@ function readLocalState(key: string): WellbeingState | null {
     const parsed: unknown = JSON.parse(stored);
 
     if (isStoredState(parsed)) {
-      return removeSampleProfile({ ...defaultState, ...parsed });
+      return removeSampleProfile({
+        ...defaultState,
+        ...parsed,
+        preferences: {
+          ...defaultState.preferences,
+          ...parsed.preferences,
+        },
+      });
     }
   } catch {
     // Ignore damaged local data and retain the safe default state.
@@ -254,6 +263,10 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
           const next = removeSampleProfile({
             ...defaultState,
             ...parsed,
+            preferences: {
+              ...defaultState.preferences,
+              ...parsed.preferences,
+            },
           });
 
           setState(next);
@@ -339,7 +352,10 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
             ...defaultState,
             ...remote.data,
             profile: stateRef.current.profile,
-            preferences: stateRef.current.preferences,
+            preferences: {
+              ...defaultState.preferences,
+              ...stateRef.current.preferences,
+            },
           });
 
           setState(next);
@@ -693,8 +709,10 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
               name: account.profile?.displayName || "Your profile",
               email: account.user.email ?? "",
             },
-            preferences:
-              account.profile?.preferences ?? defaultState.preferences,
+            preferences: {
+              ...defaultState.preferences,
+              ...account.profile?.preferences,
+            },
           }
         : state,
       hydrated,
