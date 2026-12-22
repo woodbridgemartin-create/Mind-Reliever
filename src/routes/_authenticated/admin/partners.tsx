@@ -1,4 +1,5 @@
 
+```tsx
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -16,6 +17,7 @@ import {
   LockKeyhole,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { approvePartnerApplication } from '@/lib/account/support.functions';
 
 type PartnerStatus = 'pending' | 'approved' | 'declined';
 
@@ -148,24 +150,46 @@ function AdminPartnersPage() {
     setNotice('');
 
     try {
-      const { error } = await supabase
-        .from('partner_applications')
-        .update({ status })
-        .eq('id', applicationId);
+      if (status === 'approved') {
+        // Securely approve the application and send the acceptance email.
+        const result = await approvePartnerApplication({
+          data: { applicationId },
+        });
 
-      if (error) throw error;
+        setApplications((current) =>
+          current.map((item) =>
+            item.id === applicationId
+              ? { ...item, status: 'approved' }
+              : item,
+          ),
+        );
 
-      setApplications((current) =>
-        current.map((item) =>
-          item.id === applicationId ? { ...item, status } : item,
-        ),
-      );
+        setNotice(
+          result.emailSent
+            ? `${application.name} has been approved and the acceptance email has been sent.`
+            : `${application.name} has been approved, but the acceptance email could not be sent. Please contact them manually.`,
+        );
+      } else {
+        // Declining continues to use the existing Supabase update.
+        const { error } = await supabase
+          .from('partner_applications')
+          .update({ status: 'declined' })
+          .eq('id', applicationId);
 
-      setNotice(
-        status === 'approved'
-          ? `${application.name}'s application has been approved.`
-          : `${application.name}'s application has been declined.`,
-      );
+        if (error) throw error;
+
+        setApplications((current) =>
+          current.map((item) =>
+            item.id === applicationId
+              ? { ...item, status: 'declined' }
+              : item,
+          ),
+        );
+
+        setNotice(
+          `${application.name}'s application has been declined.`,
+        );
+      }
     } catch (error) {
       console.error('[Partner Admin] Status update failed:', error);
       setNotice(
@@ -655,4 +679,4 @@ function AdminPartnersPage() {
     </main>
   );
 }
-
+```
