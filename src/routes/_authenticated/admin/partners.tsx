@@ -1,4 +1,4 @@
-```tsx
+
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, useCallback } from 'react';
 import {
@@ -100,6 +100,7 @@ function AdminPartnersPage() {
       setAccessStatuses((accessData ?? []) as CreatorAccessStatus[]);
     } catch (error) {
       console.error('[Partner Admin] Could not load applications:', error);
+
       setLoadError(
         error instanceof Error
           ? error.message
@@ -133,7 +134,9 @@ function AdminPartnersPage() {
       (item) => item.id === applicationId,
     );
 
-    if (!application) return;
+    if (!application) {
+      return;
+    }
 
     const action = status === 'approved' ? 'approve' : 'decline';
 
@@ -150,7 +153,6 @@ function AdminPartnersPage() {
 
     try {
       if (status === 'approved') {
-        // Securely approve the application and send the acceptance email.
         const result = await approvePartnerApplication({
           data: { applicationId },
         });
@@ -169,13 +171,14 @@ function AdminPartnersPage() {
             : `${application.name} has been approved, but the acceptance email could not be sent. Please contact them manually.`,
         );
       } else {
-        // Declining continues to use the existing Supabase update.
         const { error } = await supabase
           .from('partner_applications')
           .update({ status: 'declined' })
           .eq('id', applicationId);
 
-        if (error) throw error;
+        if (error) {
+          throw error;
+        }
 
         setApplications((current) =>
           current.map((item) =>
@@ -191,6 +194,7 @@ function AdminPartnersPage() {
       }
     } catch (error) {
       console.error('[Partner Admin] Status update failed:', error);
+
       setNotice(
         error instanceof Error
           ? `Unable to update application: ${error.message}`
@@ -209,7 +213,9 @@ function AdminPartnersPage() {
       ? `Grant complimentary Mind Reliever access to ${application.name}? They must already have registered with this email address.`
       : `Revoke complimentary Mind Reliever access for ${application.name}?`;
 
-    if (!window.confirm(confirmation)) return;
+    if (!window.confirm(confirmation)) {
+      return;
+    }
 
     setUpdating(application.id);
     setNotice('');
@@ -221,7 +227,9 @@ function AdminPartnersPage() {
         p_note: 'Complimentary creator partnership access',
       });
 
-      if (error) throw error;
+      if (error) {
+        throw error;
+      }
 
       await loadApplications();
 
@@ -317,9 +325,11 @@ function AdminPartnersPage() {
               <ShieldCheck size={16} />
               Private administration
             </div>
+
             <h1 className="text-3xl font-semibold tracking-tight">
               Partner management
             </h1>
+
             <p className="mt-2 text-sm text-[#718477]">
               Review and manage Mind Reliever creator applications.
             </p>
@@ -458,6 +468,7 @@ function AdminPartnersPage() {
                           >
                             {statusLabel(application.status)}
                           </span>
+
                           <span className="text-xs text-[#829084]">
                             {formatDate(application.created_at)}
                           </span>
@@ -678,4 +689,4 @@ function AdminPartnersPage() {
     </main>
   );
 }
-```
+
