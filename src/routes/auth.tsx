@@ -1,4 +1,5 @@
 
+
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, type FormEvent } from 'react';
 import {
@@ -19,6 +20,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { lovable } from '@/integrations/lovable';
 import { useAccount } from '@/state/account';
 import { sendWelcomeEmail } from '@/lib/account/support.functions';
+
+const REFERRAL_STORAGE_KEY = 'mindreliever_referral_code';
+const REFERRAL_SESSION_PREFIX = 'mindreliever_referral_click_';
 
 export const Route = createFileRoute('/auth')({
   head: () => ({
@@ -51,16 +55,72 @@ function AuthPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+  // Capture a creator referral code from the URL.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get('ref')?.trim().toUpperCase();
+
+    if (!code || !/^[A-Z0-9]{10}$/.test(code)) return;
+
+    try {
+      // Retain the code until the visitor has authenticated.
+      localStorage.setItem(REFERRAL_STORAGE_KEY, code);
+
+      // Record one click per referral code per browser session.
+      const sessionKey = `${REFERRAL_SESSION_PREFIX}${code}`;
+
+      if (!sessionStorage.getItem(sessionKey)) {
+        void supabase.rpc('record_creator_referral_click', {
+          p_code: code,
+        }).then(({ error }) => {
+          if (error) {
+            console.error('[Referral] Click recording failed:', error);
+            return;
+          }
+
+          sessionStorage.setItem(sessionKey, '1');
+        });
+      }
+    } catch (cause) {
+      console.error('[Referral] Could not save referral:', cause);
+    }
+  }, []);
+
+  // Attribute the authenticated account to the referring creator.
   useEffect(() => {
     if (!user || loading) return;
 
-    // This is safe to call on subsequent visits:
-    // the server checks welcome_email_sent_at before sending.
-    void sendWelcomeEmail().catch((cause) => {
-      console.error('[Welcome Email] Could not complete request:', cause);
-    });
+    async function completeReferralAttribution() {
+      try {
+        const code = localStorage.getItem(REFERRAL_STORAGE_KEY);
 
-    void navigate({ to: '/app', replace: true });
+        if (code) {
+          const { data, error } = await supabase.rpc(
+            'attribute_creator_referral',
+            { p_code: code },
+          );
+
+          if (error) {
+            console.error('[Referral] Attribution failed:', error);
+          } else {
+            // The RPC has completed. A false result means the code
+            // was invalid or the account already had an attribution.
+            localStorage.removeItem(REFERRAL_STORAGE_KEY);
+          }
+        }
+      } catch (cause) {
+        console.error('[Referral] Attribution could not complete:', cause);
+      }
+
+      // The server checks welcome_email_sent_at before sending.
+      void sendWelcomeEmail().catch((cause) => {
+        console.error('[Welcome Email] Could not complete request:', cause);
+      });
+
+      void navigate({ to: '/app', replace: true });
+    }
+
+    void completeReferralAttribution();
   }, [user, loading, navigate]);
 
   async function submit(event: FormEvent) {
@@ -88,7 +148,7 @@ function AuthPage() {
           email: email.trim(),
           password,
           options: {
-            emailRedirectTo: window.location.origin,
+            emailRedirectTo: `${window.location.origin}/auth`,
             data: { display_name: name.trim() },
           },
         });
@@ -106,8 +166,8 @@ function AuthPage() {
 
         if (result.error) throw result.error;
 
-        // The authenticated account state will trigger the welcome-email
-        // check above. The server prevents duplicate messages.
+        // The authenticated account state will trigger the
+        // referral attribution and welcome-email checks above.
         await navigate({ to: '/app', replace: true });
       }
     } catch (cause) {
@@ -477,4 +537,3 @@ function AuthPage() {
     </main>
   );
 }
-
