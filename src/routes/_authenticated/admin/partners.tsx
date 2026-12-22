@@ -1,4 +1,3 @@
-
 ```tsx
 import { createFileRoute, redirect, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState, useCallback } from 'react';
