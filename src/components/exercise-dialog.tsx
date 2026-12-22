@@ -33,13 +33,23 @@ export function ExerciseDialog({
   onOpenChange: (open: boolean) => void;
   kind?: ActivityKind;
 }) {
-  const { state, completeExercise } = useWellbeing();
+  const {
+    state,
+    completeExercise,
+    updatePreferences,
+  } = useWellbeing();
+
+  const audioGuidance = state.preferences.audioGuidance;
 
   const [speechState, setSpeechState] = useState<SpeechState>("idle");
 
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const speechRequestRef = useRef(0);
 
   const stopSpeaking = useCallback(() => {
+    // Invalidate any voice request that is still loading.
+    speechRequestRef.current += 1;
+
     if (
       typeof window !== "undefined" &&
       "speechSynthesis" in window
@@ -51,6 +61,14 @@ export function ExerciseDialog({
     setSpeechState("idle");
   }, []);
 
+  // Stop speech immediately if audio guidance is switched OFF.
+  useEffect(() => {
+    if (!audioGuidance) {
+      stopSpeaking();
+    }
+  }, [audioGuidance, stopSpeaking]);
+
+  // Stop speech when the dialog closes or the exercise changes.
   useEffect(() => {
     stopSpeaking();
 
@@ -71,7 +89,7 @@ export function ExerciseDialog({
   const completed = state.completedExercises.includes(exercise.id);
 
   async function startSpeaking() {
-    if (!exercise) return;
+    if (!exercise || !audioGuidance) return;
 
     if (
       typeof window === "undefined" ||
@@ -83,7 +101,17 @@ export function ExerciseDialog({
 
     stopSpeaking();
 
+    const requestId = speechRequestRef.current;
+
     const preferred = await getPreferredSpeechVoice();
+
+    // Do not start speech if audio was switched OFF while loading.
+    if (
+      requestId !== speechRequestRef.current ||
+      !audioGuidance
+    ) {
+      return;
+    }
 
     if (!preferred.voice) {
       toast.error(preferred.message);
@@ -144,6 +172,18 @@ export function ExerciseDialog({
     }
   }
 
+  function toggleAudioGuidance() {
+    const nextValue = !audioGuidance;
+
+    if (!nextValue) {
+      stopSpeaking();
+    }
+
+    updatePreferences({
+      audioGuidance: nextValue,
+    });
+  }
+
   function complete() {
     if (!exercise) return;
 
@@ -189,59 +229,86 @@ export function ExerciseDialog({
       </div>
 
       <div className="mt-5 rounded-xl border border-[#DEDCCF] bg-[#FFFDF7] p-4">
-        <div className="flex items-center gap-2">
-          <Volume2 className="size-4 text-[#45694C]" />
-          <h3 className="text-sm font-semibold text-[#263329]">
-            Listen to this practice
-          </h3>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Volume2 className="size-4 text-[#45694C]" />
+            <h3 className="text-sm font-semibold text-[#263329]">
+              Audio guidance
+            </h3>
+          </div>
+
+          <Button
+            onClick={toggleAudioGuidance}
+            size="sm"
+            variant="outline"
+            aria-pressed={audioGuidance}
+            className={
+              audioGuidance
+                ? "border-[#294B32] bg-[#E5EDE1] text-[#294B32] hover:bg-[#DCE7D6]"
+                : "border-[#DEDCCF] bg-white text-[#68766A] hover:bg-[#F5F3EA]"
+            }
+          >
+            {audioGuidance ? "ON" : "OFF"}
+          </Button>
         </div>
 
-        <p className="mt-1 text-xs leading-5 text-[#68766A]">
-          Uses a British English voice on your device, prioritising a
-          British male voice where one is available. Voice availability
-          depends on your device's speech settings.
-        </p>
+        {audioGuidance ? (
+          <>
+            <p className="mt-2 text-xs leading-5 text-[#68766A]">
+              Listen to the spoken instructions whenever you prefer.
+              Uses a British English voice on your device, prioritising
+              a British male voice where one is available. Voice
+              availability depends on your device's speech settings.
+            </p>
 
-        <div className="mt-4 flex flex-wrap gap-2">
-          {speechState === "idle" && (
-            <Button
-              onClick={startSpeaking}
-              size="sm"
-              className="bg-[#294B32] text-white hover:bg-[#45694C]"
-            >
-              <Play className="size-4" />
-              Listen
-            </Button>
-          )}
-
-          {(speechState === "playing" ||
-            speechState === "paused") && (
-            <>
-              <Button
-                onClick={togglePause}
-                size="sm"
-                className="bg-[#E5EDE1] text-[#294B32] hover:bg-[#DCE7D6]"
-              >
-                {speechState === "paused" ? (
+            <div className="mt-4 flex flex-wrap gap-2">
+              {speechState === "idle" && (
+                <Button
+                  onClick={startSpeaking}
+                  size="sm"
+                  className="bg-[#294B32] text-white hover:bg-[#45694C]"
+                >
                   <Play className="size-4" />
-                ) : (
-                  <Pause className="size-4" />
-                )}
-                {speechState === "paused" ? "Resume" : "Pause"}
-              </Button>
+                  Listen
+                </Button>
+              )}
 
-              <Button
-                onClick={stopSpeaking}
-                size="sm"
-                variant="outline"
-                className="border-[#DEDCCF] bg-white text-[#45694C] hover:bg-[#F5F3EA]"
-              >
-                <Square className="size-3.5" />
-                Stop
-              </Button>
-            </>
-          )}
-        </div>
+              {(speechState === "playing" ||
+                speechState === "paused") && (
+                <>
+                  <Button
+                    onClick={togglePause}
+                    size="sm"
+                    className="bg-[#E5EDE1] text-[#294B32] hover:bg-[#DCE7D6]"
+                  >
+                    {speechState === "paused" ? (
+                      <Play className="size-4" />
+                    ) : (
+                      <Pause className="size-4" />
+                    )}
+                    {speechState === "paused" ? "Resume" : "Pause"}
+                  </Button>
+
+                  <Button
+                    onClick={stopSpeaking}
+                    size="sm"
+                    variant="outline"
+                    className="border-[#DEDCCF] bg-white text-[#45694C] hover:bg-[#F5F3EA]"
+                  >
+                    <Square className="size-3.5" />
+                    Stop
+                  </Button>
+                </>
+              )}
+            </div>
+          </>
+        ) : (
+          <p className="mt-2 text-xs leading-5 text-[#68766A]">
+            Spoken instructions are switched off. You can still read
+            all the instructions below. Switch audio guidance ON
+            whenever you want to listen.
+          </p>
+        )}
       </div>
 
       <div className="mt-6 rounded-xl border border-[#DCE5D8] bg-[#F0F3EB] p-5">
@@ -283,4 +350,5 @@ export function ExerciseDialog({
     </Modal>
   );
 }
+
 
