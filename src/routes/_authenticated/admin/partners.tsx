@@ -14,6 +14,11 @@ import {
   XCircle,
   Gift,
   LockKeyhole,
+  Link2,
+  MousePointerClick,
+  UserPlus,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import {
@@ -42,6 +47,13 @@ type CreatorAccessStatus = {
   application_id: string;
   access_active: boolean;
   granted_at: string | null;
+};
+
+type CreatorReferralStats = {
+  application_id: string;
+  referral_code: string;
+  recorded_clicks: number;
+  attributed_registrations: number;
 };
 
 export const Route = createFileRoute('/_authenticated/admin/partners')({
@@ -73,6 +85,8 @@ function AdminPartnersPage() {
 
   const [applications, setApplications] = useState<PartnerApplication[]>([]);
   const [accessStatuses, setAccessStatuses] = useState<CreatorAccessStatus[]>([]);
+  const [referralStats, setReferralStats] = useState<CreatorReferralStats[]>([]);
+  const [copiedReferralCode, setCopiedReferralCode] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [notice, setNotice] = useState('');
@@ -101,6 +115,13 @@ function AdminPartnersPage() {
       if (accessError) throw accessError;
 
       setAccessStatuses((accessData ?? []) as CreatorAccessStatus[]);
+
+      const { data: referralData, error: referralError } =
+        await supabase.rpc('admin_get_creator_referral_stats');
+
+      if (referralError) throw referralError;
+
+      setReferralStats((referralData ?? []) as CreatorReferralStats[]);
     } catch (error) {
       console.error('[Partner Admin] Could not load applications:', error);
 
@@ -127,6 +148,25 @@ function AdminPartnersPage() {
     }
 
     await navigate({ to: '/auth', replace: true });
+  }
+
+  async function copyReferralLink(code: string) {
+    const referralUrl = `${window.location.origin}/auth?ref=${encodeURIComponent(code)}`;
+
+    try {
+      await navigator.clipboard.writeText(referralUrl);
+      setCopiedReferralCode(code);
+      setNotice('Referral link copied successfully.');
+
+      window.setTimeout(() => {
+        setCopiedReferralCode((current) =>
+          current === code ? null : current,
+        );
+      }, 2500);
+    } catch (error) {
+      console.error('[Partner Admin] Could not copy referral link:', error);
+      setNotice('Unable to copy the referral link. Please copy it manually.');
+    }
   }
 
   async function changeStatus(
@@ -167,6 +207,8 @@ function AdminPartnersPage() {
               : item,
           ),
         );
+
+        await loadApplications();
 
         setNotice(
           result.emailSent
@@ -317,6 +359,12 @@ function AdminPartnersPage() {
 
   function getAccessStatus(applicationId: string) {
     return accessStatuses.find(
+      (item) => item.application_id === applicationId,
+    );
+  }
+
+  function getReferralStats(applicationId: string) {
+    return referralStats.find(
       (item) => item.application_id === applicationId,
     );
   }
@@ -500,6 +548,7 @@ function AdminPartnersPage() {
               {visibleApplications.map((application) => {
                 const access = getAccessStatus(application.id);
                 const accessActive = access?.access_active === true;
+                const referral = getReferralStats(application.id);
                 const isUpdating = updating === application.id;
 
                 return (
@@ -659,6 +708,96 @@ function AdminPartnersPage() {
                       </span>
                     </div>
 
+                    {/* Creator referral tracking */}
+                    <div className="rounded-xl border border-[#dce6dc] bg-[#f8faf6] p-4">
+                      <div className="flex items-center gap-2">
+                        <Link2 size={18} className="text-[#355746]" />
+                        <h4 className="text-sm font-semibold text-[#355746]">
+                          Creator referral tracking
+                        </h4>
+                      </div>
+
+                      {referral ? (
+                        <div className="mt-4 space-y-4">
+                          <div>
+                            <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
+                              Referral code
+                            </p>
+                            <p className="mt-1 font-mono text-sm font-semibold tracking-wide text-[#355746]">
+                              {referral.referral_code}
+                            </p>
+                          </div>
+
+                          <div>
+                            <p className="text-xs font-medium uppercase tracking-wide text-[#829084]">
+                              Referral link
+                            </p>
+
+                            <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                              <div className="min-w-0 flex-1 break-all rounded-lg border border-[#e2e8df] bg-white px-3 py-2.5 text-xs text-[#526459]">
+                                {`${window.location.origin}/auth?ref=${encodeURIComponent(referral.referral_code)}`}
+                              </div>
+
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  void copyReferralLink(referral.referral_code)
+                                }
+                                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-[#355746] px-4 py-2.5 text-sm font-medium text-white hover:bg-[#294536]"
+                              >
+                                {copiedReferralCode === referral.referral_code ? (
+                                  <>
+                                    <Check size={15} />
+                                    Copied
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy size={15} />
+                                    Copy link
+                                  </>
+                                )}
+                              </button>
+                            </div>
+                          </div>
+
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="rounded-lg border border-[#e2e8df] bg-white p-4">
+                              <div className="flex items-center gap-2 text-xs text-[#718477]">
+                                <MousePointerClick size={16} />
+                                Recorded clicks
+                              </div>
+                              <p className="mt-2 text-2xl font-semibold text-[#355746]">
+                                {Number(referral.recorded_clicks) || 0}
+                              </p>
+                            </div>
+
+                            <div className="rounded-lg border border-[#e2e8df] bg-white p-4">
+                              <div className="flex items-center gap-2 text-xs text-[#718477]">
+                                <UserPlus size={16} />
+                                Attributed registrations
+                              </div>
+                              <p className="mt-2 text-2xl font-semibold text-[#355746]">
+                                {Number(referral.attributed_registrations) || 0}
+                              </p>
+                            </div>
+                          </div>
+
+                          <p className="text-xs leading-5 text-[#829084]">
+                            Registrations are attributed to this creator through
+                            their referral link. Commission is based on actual
+                            eligible paid revenue, not clicks or free registrations.
+                          </p>
+                        </div>
+                      ) : (
+                        <p className="mt-3 text-xs leading-5 text-[#829084]">
+                          No referral code is currently available for this
+                          application. Approved creators should have an active
+                          referral code.
+                        </p>
+                      )}
+                    </div>
+
+                    {/* Complimentary app access */}
                     <div className="rounded-xl border border-[#dce6dc] bg-[#f8faf6] p-4">
                       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
@@ -750,8 +889,8 @@ function AdminPartnersPage() {
         <div className="flex items-start gap-3 rounded-xl border border-[#e2e8df] bg-[#f0f4ef] p-4 text-xs leading-5 text-[#627669]">
           <ShieldCheck size={17} className="mt-0.5 shrink-0" />
           Only authorised Mind Reliever administrators can view and manage
-          creator applications and complimentary access. Complimentary access
-          remains active until manually revoked.
+          creator applications, referral statistics and complimentary access.
+          Complimentary access remains active until manually revoked.
         </div>
       </div>
     </main>
