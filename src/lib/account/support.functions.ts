@@ -971,3 +971,120 @@ export const submitPartnerApplication = createServerFn({
     };
   });
 
+const approvePartnerApplicationSchema = z.object({
+  applicationId: z.string().uuid(),
+});
+
+export const approvePartnerApplication = createServerFn({ method: 'POST' })
+  .inputValidator(approvePartnerApplicationSchema)
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context, data }) => {
+    const db = await requireSupportAdmin(context);
+
+    // Find the application
+    const { data: application, error: applicationError } = await db
+      .from('partner_applications')
+      .select('id, name, email, status')
+      .eq('id', data.applicationId)
+      .maybeSingle();
+
+    if (applicationError || !application) {
+      console.error(
+        '[Partner Admin] Could not load application:',
+        applicationError,
+      );
+
+      throw new Error('Unable to find this partner application.');
+    }
+
+    // Prevent duplicate approval emails
+    if (application.status === 'approved') {
+      return {
+        approved: true,
+        emailSent: false,
+        alreadyApproved: true,
+      };
+    }
+
+    // Update the application status
+    const { error: updateError } = await db
+      .from('partner_applications')
+      .update({ status: 'approved' })
+      .eq('id', data.applicationId);
+
+    if (updateError) {
+      console.error(
+        '[Partner Admin] Approval update failed:',
+        updateError,
+      );
+
+      throw new Error('Unable to approve this application.');
+    }
+
+    const name =
+      typeof application.name === 'string'
+        ? application.name
+        : 'there';
+
+    // Send the acceptance email
+    const emailSent = await sendSupportEmail({
+      to: application.email,
+      subject:
+        'Your Mind Reliever Creator Partner application has been approved',
+
+      text: [
+        `Hello ${name},`,
+        '',
+        'Good news — your application to become a Mind Reliever Creator Partner has been approved.',
+        '',
+        'To get started, visit https://mindreliever.com and create your account using the same email address you used for your application.',
+        '',
+        'If you requested complimentary app access, we will activate it after your account has been created.',
+        '',
+        'We will be in touch with the next steps for your partnership.',
+        '',
+        'Thank you,',
+        'Mind Reliever Support',
+      ].join('\n'),
+
+      html: `
+        <p>Hello ${escapeHtml(name)},</p>
+
+        <p>
+          Good news — your application to become a
+          Mind Reliever Creator Partner has been approved.
+        </p>
+
+        <p>
+          To get started, visit
+          <a
+            href="https://mindreliever.com"
+            style="color:#315840;font-weight:bold;"
+          >
+            mindreliever.com
+          </a>
+          and create your account using the same email address
+          you used for your application.
+        </p>
+
+        <p>
+          If you requested complimentary app access,
+          we will activate it after your account has been created.
+        </p>
+
+        <p>
+          We will be in touch with the next steps for your partnership.
+        </p>
+
+        <p>
+          Thank you,<br />
+          Mind Reliever Support
+        </p>
+      `,
+    });
+
+    return {
+      approved: true,
+      emailSent,
+    };
+  });
