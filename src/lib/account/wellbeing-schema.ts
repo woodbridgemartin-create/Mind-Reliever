@@ -27,9 +27,7 @@ export const programmeHistorySchema = z.object({
 // Main account data.
 // Legacy fields remain so existing users' data can be migrated safely.
 export const wellbeingDataSchema = z.object({
-  // Legacy programme progress, retained for compatibility.
   completedDays: z.array(z.number().int().min(1).max(365)),
-
   completedExercises: z.array(z.string()),
 
   checkIns: z.array(
@@ -53,7 +51,6 @@ export const wellbeingDataSchema = z.object({
     }),
   ),
 
-  // Legacy reflections, retained for existing users.
   reflections: z.record(z.string(), z.string()),
 
   activities: z.array(
@@ -75,22 +72,21 @@ export const wellbeingDataSchema = z.object({
 
   preferences: z.never().optional(),
 
-  // Existing programme history is retained.
   programmeHistory: z.array(programmeHistorySchema),
 
   currentAttemptId: z.string(),
   programmeStartedAt: z.string(),
 
-  // New independent progress for each programme.
   programmeProgress: z
     .record(z.enum(programmeIds), programmeProgressSchema)
     .optional(),
 
-  // The programme currently selected by the user.
   activeProgrammeId: z.enum(programmeIds).optional(),
 });
 
 export type CloudData = z.infer<typeof wellbeingDataSchema>;
+
+type ProgressEntry = z.infer<typeof programmeProgressSchema>;
 
 // Reconcile account and device data without mixing separate attempts.
 export function mergeImportedData(
@@ -107,18 +103,18 @@ export function mergeImportedData(
     device.activeProgrammeId ??
     '30-day';
 
-  const legacyProgress = (data: CloudData) => ({
+  const legacyProgress = (data: CloudData): ProgressEntry => ({
     attemptId: data.currentAttemptId,
     startedAt: data.programmeStartedAt,
     completedDays: data.completedDays,
     reflections: data.reflections,
   });
 
-  const accountProgress = {
+  const accountProgress: Partial<Record<ProgrammeId, ProgressEntry>> = {
     ...account.programmeProgress,
   };
 
-  const deviceProgress = {
+  const deviceProgress: Partial<Record<ProgrammeId, ProgressEntry>> = {
     ...device.programmeProgress,
   };
 
@@ -133,63 +129,120 @@ export function mergeImportedData(
       legacyProgress(device);
   }
 
-  const programmeProgress: NonNullable<CloudData['programmeProgress']> = {};
+  const programmeProgress: Partial<
+    Record<ProgrammeId, ProgressEntry>
+  > = {};
+
   const archivedAttempts: CloudData['programmeHistory'] = [];
 
   for (const programmeId of programmeIds) {
     const accountAttempt = accountProgress[programmeId];
     const deviceAttempt = deviceProgress[programmeId];
 
-    if (accountAttempt && deviceAttempt) {
-      if (accountAttempt.attemptId === deviceAttempt.attemptId) {
-        // Same attempt: safely merge completed days and reflections.
-        programmeProgress[programmeId] = {
-          ...accountAttempt,
-          completedDays: [
-            ...new Set([
-              ...accountAttempt.completedDays,
-              ...deviceAttempt.completedDays,
-            ]),
-          ].sort((a, b) => a - b),
-          reflections: {
-            ...deviceAttempt.reflections,
-            ...accountAttempt.reflections,
-          },
-        };
-      } else {
-        // Different attempts: never combine their progress.
-        programmeProgress[programmeId] = accountAttempt;
+    if (!accountAttempt && !deviceAttempt) continue;
 
-        const hasDeviceProgress =
-          deviceAttempt.completedDays.length > 0 ||
-          Object.keys(deviceAttempt.reflections).length > 0;
+    if (!accountAttempt) {
+      programmeProgress[programmeId] = deviceAttempt!;
+      continue;
+    }
 
-        if (hasDeviceProgress) {
-          const lastActivity = device.activities.find((activity) =>
-            activity.id.includes(deviceAttempt.attemptId),
-          );
-
-          archivedAttempts.push({
-            id: deviceAttempt.attemptId,
-            programmeId,
-            startedAt: deviceAttempt.startedAt,
-            completedAt:
-              lastActivity?.completedAt ??
-              deviceAttempt.startedAt ??
-              new Date().toISOString(),
-            completedDays: [...deviceAttempt.completedDays],
-            reflections: { ...deviceAttempt.reflections },
-          });
-        }
-      }
-    } else if (accountAttempt) {
+    if (!deviceAttempt) {
       programmeProgress[programmeId] = accountAttempt;
-    } else if (deviceAttempt) {
-      programmeProgress[programmeId] = deviceAttempt;
+      continue;
+    }
+
+    if (accountAttempt.attemptId === deviceAttempt.attemptId) {
+      // Same attempt: merge completed days and preserve saved reflections.
+      programmeProgress[programmeId] = {
+        ...accountAttempt,
+        completedDays: [
+          ...new Set([
+            ...accountAttempt.completedDays,
+            ...deviceAttempt.completedDays,
+          ]),
+        ].sort((a, b) => a - b),
+        reflections: {
+          ...deviceAttempt.reflections,
+          ...accountAttempt.reflections,
+        },
+      };
+
+      continue;
+    }
+
+    // A history entry indicates that its attempt was ended by a restart.
+    const accountArchivedDevice = account.programmeHistory.some(
+      (entry) =>
+        entry.id === deviceAttempt.attemptId &&
+        (!entry.programmeId || entry.programmeId === programmeId),
+    );
+
+    const deviceArchivedAccount = device.programmeHistory.some(
+      (entry) =>
+        entry.id === accountAttempt.attemptId &&
+        (!entry.programmeId || entry.programmeId === programmeId),
+    );
+
+    // If the device archived the cloud attempt, the device has restarted.
+    // Otherwise retain the account attempt.
+    const deviceIsNewer =
+      deviceArchivedAccount && !accountArchivedDevice;
+
+    const selectedAttempt = deviceIsNewer
+      ? deviceAttempt
+      : accountAttempt;
+
+    const rejectedAttempt = deviceIsNewer
+      ? accountAttempt
+      : deviceAttempt;
+
+    programmeProgress[programmeId] = selectedAttempt;
+
+    // Preserve the rejected attempt if it contains progress and is not
+    // already present in either history.
+    const hasRejectedProgress =
+      rejectedAttempt.completedDays.length > 0 ||
+      Object.keys(rejectedAttempt.reflections).length > 0;
+
+    const alreadyArchived = [
+      ...account.programmeHistory,
+      ...device.programmeHistory,
+    ].some(
+      (entry) =>
+        entry.id === rejectedAttempt.attemptId &&
+        (!entry.programmeId || entry.programmeId === programmeId),
+    );
+
+    if (hasRejectedProgress && !alreadyArchived) {
+      const sourceData = deviceIsNewer ? account : device;
+
+      const lastActivity = sourceData.activities.find((activity) =>
+        activity.id.includes(rejectedAttempt.attemptId),
+      );
+
+      archivedAttempts.push({
+        id: rejectedAttempt.attemptId,
+        programmeId,
+        startedAt: rejectedAttempt.startedAt,
+        completedAt:
+          lastActivity?.completedAt ??
+          rejectedAttempt.startedAt ??
+          new Date().toISOString(),
+        completedDays: [...rejectedAttempt.completedDays],
+        reflections: { ...rejectedAttempt.reflections },
+      });
     }
   }
 
   const activeProgress = programmeProgress[activeProgrammeId];
+
+  const programmeHistory = unique(
+    account.programmeHistory,
+    [
+      ...device.programmeHistory,
+      ...archivedAttempts,
+    ],
+  );
 
   return {
     ...account,
@@ -217,10 +270,7 @@ export function mergeImportedData(
     assessments: unique(account.assessments, device.assessments),
     activities: unique(account.activities, device.activities),
 
-    programmeHistory: unique(
-      account.programmeHistory,
-      [...device.programmeHistory, ...archivedAttempts],
-    ),
+    programmeHistory,
 
     programmeProgress,
 
