@@ -1,5 +1,3 @@
-
-
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -62,13 +60,15 @@ const features = [
 const stages = [
   {
     days: "30 DAYS",
-    title: "A gentle place to begin.",
+    title: "Build your foundations.",
     description:
-      "A shorter, structured introduction to everyday wellbeing. Explore your thoughts and feelings, learn about stress and everyday challenges, and try practical exercises, breathing techniques and relaxation activities. The aim is to help you understand yourself a little better and find useful practices you can return to.",
+      "A practical introduction to understanding yourself and supporting your everyday wellbeing. Across 30 structured lessons, explore stress, worry, emotional awareness, personal triggers, breathing, relaxation, sleep, confidence and healthy routines. You will also look at boundaries, self-compassion, communication, supportive relationships and ways to respond when everyday life becomes difficult.",
     focus:
-      "Explore the foundations of everyday wellbeing, discover helpful tools and begin taking small steps at your own pace.",
+      "Start by understanding your thoughts, feelings and personal needs. Then explore practical ways to manage everyday pressure, develop helpful habits and respond more thoughtfully to challenges.",
     suitable:
-      "A good starting point if you are new to structured wellbeing activities or would prefer a shorter journey.",
+      "A good starting point if you are new to structured wellbeing activities, want to explore a broad range of practical topics or would prefer a shorter, focused journey.",
+    benefits:
+      "Build greater awareness of your personal patterns, discover techniques you can return to, explore more supportive everyday habits and begin creating a personal wellbeing toolkit.",
     image:
       "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
     theme: "Getting started",
@@ -76,27 +76,31 @@ const stages = [
   },
   {
     days: "90 DAYS",
-    title: "Make space for lasting progress.",
+    title: "Develop skills for everyday life.",
     description:
-      "A longer journey that gives you more time to explore different aspects of everyday wellbeing. Work through guided learning, practical activities and reflections while revisiting ideas that feel useful. Use the additional time to explore helpful techniques and develop routines that fit into your everyday life.",
+      "A more in-depth journey organised into three stages. The first 30 days help you understand your wellbeing, personal triggers, emotional needs, values and the influences on your everyday life. The next 30 days focus on developing practical skills, including emotional regulation, managing unhelpful thoughts, communication, boundaries, problem-solving and resilience. The final 30 days help you apply what you have explored to everyday responsibilities, relationships, pressure and unexpected challenges.",
     focus:
-      "Give yourself more time to explore, practise, reflect and develop supportive everyday routines.",
+      "Move from awareness to practical skills and then to applying those skills in real-life situations. There is time to revisit ideas, reflect on your experiences and explore how different techniques may work for you.",
     suitable:
-      "A good choice if you want a more extended programme and time to explore a wider range of wellbeing topics.",
+      "A good choice if you want more time to understand your patterns, practise a wider range of skills and explore how to use them in different areas of everyday life.",
+    benefits:
+      "Develop a clearer understanding of what affects your wellbeing, practise more considered responses to difficult situations, strengthen communication and boundaries, and build a collection of approaches to draw on when life becomes demanding.",
     image:
       "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85",
-    theme: "Building consistency",
+    theme: "Developing lasting skills",
     number: "02",
   },
   {
     days: "365 DAYS",
     title: "A year of personal growth.",
     description:
-      "A longer-term approach to everyday wellbeing, with more time to learn, reflect and revisit helpful practices. Explore different topics and activities throughout your journey, making room to recognise what works for you and what you may want to focus on next. There is no need to rush or expect every day to be the same.",
+      "A year-long journey with 365 daily lessons organised around twelve monthly themes. Begin with self-awareness and understanding your thoughts and emotions. Move through daily foundations, confidence, relationships, resilience, purpose, boundaries, adaptability and compassion. Later months focus on sustaining progress, recognising early signs of overload, maintaining supportive routines and bringing your learning together into a personal plan for the future.",
     focus:
-      "Take a longer-term approach, with space for ongoing learning, reflection and personal development.",
+      "Take a longer-term approach to wellbeing through monthly themes, daily learning, practical exercises and regular reflection. Each month explores a different area of life, helping you consider how your needs, priorities and experiences connect.",
     suitable:
-      "A good choice if you prefer a longer journey and want to make wellbeing an ongoing part of your year.",
+      "A good choice if you prefer a longer, structured journey with plenty of time for reflection, gradual development and revisiting what matters to you throughout the year.",
+    benefits:
+      "Explore a wide range of personal development topics, build a deeper understanding of your needs and values, practise skills for handling change and pressure, and create a flexible wellbeing approach that you can continue beyond the programme.",
     image:
       "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85",
     theme: "Long-term wellbeing",
@@ -113,17 +117,32 @@ const faqs = [
   {
     question: "What is the difference between the three programmes?",
     answer:
-      "The 30-day programme offers a shorter introduction to everyday wellbeing and practical activities. The 90-day programme gives you more time to explore different topics, practise techniques and develop helpful routines. The 365-day programme provides a longer-term journey with more time for learning, reflection and revisiting useful practices. Each is a separate programme, so you can choose the length that best suits your needs.",
+      "The 30-day programme provides a shorter introduction to everyday wellbeing, covering topics such as stress, emotional awareness, breathing, relaxation, sleep, confidence and healthy routines. The 90-day programme takes a deeper approach, moving through awareness and understanding, developing practical skills, and applying those skills to everyday life. The 365-day programme is a year-long journey organised around twelve monthly themes, covering areas such as self-awareness, emotional skills, daily foundations, confidence, resilience, purpose, relationships, boundaries, adaptability and sustaining progress. Each is a separate programme with its own progress.",
   },
   {
     question: "Which programme should I choose?",
     answer:
-      "There is no single right choice. If you would prefer a shorter introduction, the 30-day programme may be a good place to begin. If you want more time to explore and practise, you may prefer the 90-day programme. If you like the idea of a longer-term journey throughout the year, the 365-day programme may suit you. Choose the option that feels manageable and right for you.",
+      "There is no single right choice. If you would prefer a shorter introduction and a practical starting point, the 30-day programme may suit you. If you want more time to understand your patterns, practise skills and apply them to everyday situations, consider the 90-day programme. If you like the idea of a longer journey with a different wellbeing theme each month, the 365-day programme may be right for you. Choose the option that feels manageable and appropriate for your circumstances.",
   },
   {
-    question: "What will I explore in the programmes?",
+    question: "What will I explore in the 30-day programme?",
     answer:
-      "The programmes include structured wellbeing learning, practical exercises and opportunities for reflection. Topics and activities explore areas of everyday wellbeing, such as understanding your thoughts and feelings, managing everyday stress, breathing practices, relaxation and developing helpful habits. The aim is to give you ideas and techniques that you can explore at your own pace.",
+      "The 30-day programme starts with understanding stress, worry, personal triggers and emotional awareness. You will explore breathing and relaxation techniques, overthinking, sleep habits, confidence, uncertainty and healthy routines. Later lessons cover personal needs, boundaries, self-compassion, frustration, communication, supportive relationships and resilience. The final lessons bring these ideas together into a personal collection of practical approaches and a plan for continuing.",
+  },
+  {
+    question: "What will I explore in the 90-day programme?",
+    answer:
+      "The 90-day programme is divided into three stages. Days 1–30 focus on awareness and understanding, helping you explore your personal stress patterns, emotional needs, thinking habits, values, relationships and wider circumstances. Days 31–60 focus on developing lasting skills, including emotional regulation, communication, boundaries, problem-solving, flexibility, resilience and self-trust. Days 61–90 focus on applying your learning to everyday life, including busy days, responsibilities, relationships, family pressures and unexpected setbacks.",
+  },
+  {
+    question: "What will I explore in the 365-day programme?",
+    answer:
+      "The 365-day programme is organised around twelve monthly themes. It begins with knowing yourself and understanding thoughts and emotions, followed by building steadier daily foundations and developing confidence and self-trust. Later themes explore relationships, resilience, problem-solving, purpose, values, boundaries, self-care, adaptability, compassion and belonging. The final months focus on sustaining progress, preventing overload, reviewing what you have learned and creating a personal plan for your next chapter.",
+  },
+  {
+    question: "What could I gain from the programmes?",
+    answer:
+      "The programmes give you opportunities to develop greater self-awareness, understand personal patterns, explore practical ways of responding to pressure, strengthen everyday routines and reflect on your needs and priorities. Depending on the topics you explore, you may also practise communication, boundaries, problem-solving, self-compassion and ways of responding to change. Everyone's experience is different, and the programmes do not promise specific outcomes.",
   },
   {
     question: "Do I have to complete a programme every day?",
@@ -342,7 +361,16 @@ function SecondaryPhone() {
     <div className="relative mx-auto w-full max-w-[270px]">
       <div className="rotate-[-3deg] overflow-hidden rounded-[35px] border-[7px] border-[#1d2a23] bg-[#1d2a23] p-1.5 shadow-[0_35px_70px_rgba(25,42,32,0.2)]">
         <div className="overflow-hidden rounded-[25px] bg-[#f6f4ed] px-5 pb-7 pt-8">
-          <div className="mx-auto mb-7 h-1.5 w-16 rounded-full bg-[#1d2a23]" />
+          <div className="mx-auto mb-5 h-1.5 w-16 rounded-full bg-[#1d2a23]" />
+
+          <div className="mb-6 flex items-center justify-center">
+            <img
+              src="/images/mind-reliever-logo.png"
+              alt="Mind Reliever"
+              className="h-9 w-auto max-w-[150px] object-contain"
+            />
+          </div>
+
           <p className="text-[9px] font-semibold uppercase tracking-[1.6px] text-[#82917f]">
             TAKE A MOMENT
           </p>
@@ -670,10 +698,11 @@ function HomePage() {
               </span>
             </h2>
             <p className="mx-auto mt-6 max-w-[560px] text-[14px] leading-7 text-[#788277]">
-              Everyone's journey is different. Choose a shorter introduction,
-              give yourself more time to explore and practise, or take a
-              longer-term approach to everyday wellbeing. Each programme is a
-              separate journey, with its own progress.
+              Everyone's journey is different. Choose a 30-day introduction
+              to build your foundations, a 90-day programme to develop and
+              apply practical skills, or a 365-day journey with twelve
+              monthly themes and a full year of learning and reflection.
+              Each programme is a separate journey, with its own progress.
             </p>
           </div>
 
@@ -713,6 +742,15 @@ function HomePage() {
                     </p>
                     <p className="mt-2 text-[12px] leading-6 text-[#647365]">
                       {stage.focus}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 border-l-2 border-[#d9dfd3] pl-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#73876f]">
+                      What you may develop
+                    </p>
+                    <p className="mt-2 text-[12px] leading-6 text-[#647365]">
+                      {stage.benefits}
                     </p>
                   </div>
 
