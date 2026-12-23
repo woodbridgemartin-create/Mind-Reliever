@@ -1,4 +1,5 @@
 
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -25,6 +26,11 @@ import {
   nextLesson,
   isLegacyAssessment,
 } from "@/lib/wellbeing";
+import {
+  getProgrammeDuration,
+  getProgrammeLessons,
+} from "@/data/programmes";
+import type { ProgrammeId } from "@/data/programmes";
 import { useWellbeing } from "@/state/wellbeing";
 import { useAccount } from "@/state/account";
 import {
@@ -64,9 +70,35 @@ function HomePage() {
   const welcomeAttempted = useRef<string | null>(null);
   const welcomeSessionRef = useRef(0);
 
-  const completed = state.completedDays.length;
-  const progress = Math.round((completed / 15) * 100);
-  const lesson = nextLesson(state.completedDays);
+  // Read progress from the currently selected programme.
+  const activeProgrammeId: ProgrammeId =
+    state.activeProgrammeId ?? "30-day";
+
+  const programmeDuration = getProgrammeDuration(activeProgrammeId);
+  const programmeLessons = getProgrammeLessons(activeProgrammeId);
+
+  const programmeProgress =
+    state.programmeProgress?.[activeProgrammeId];
+
+  // Keep existing 15-day progress as the fallback for the migrated 30-day track.
+  const completedDays =
+    programmeProgress?.completedDays ??
+    (activeProgrammeId === "30-day" ? state.completedDays : []);
+
+  const completed = completedDays.length;
+  const isProgrammeComplete = completed >= programmeDuration;
+
+  const progress = Math.min(
+    100,
+    Math.round((completed / programmeDuration) * 100)
+  );
+
+  const lesson = nextLesson(
+    completedDays,
+    programmeDuration,
+    programmeLessons
+  );
+
   const latestAssessment = state.assessments[0];
 
   const recommendations =
@@ -127,7 +159,6 @@ function HomePage() {
     utterance.onstart = () => {
       if (session !== welcomeSessionRef.current) return;
 
-      // Only mark the greeting as played once speech actually starts.
       try {
         window.localStorage.setItem(storageKey, dateKey);
       } catch {
@@ -365,26 +396,26 @@ function HomePage() {
               </div>
 
               <span className="rounded-full border border-white/15 bg-white/[0.08] px-3 py-2 text-[10px] font-semibold text-[#E8EDE3]">
-                {completed} / 15 days completed
+                {completed} / {programmeDuration} days completed
               </span>
             </div>
 
             <div className="mt-8 max-w-xl">
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#D4E0C8]">
-                {completed === 15
+                {isProgrammeComplete
                   ? "Programme completed"
                   : `Your next step · Day ${lesson.day}`}
               </p>
 
               <h2 className="mt-3 font-display text-3xl font-semibold leading-[1.12] tracking-[-0.04em] text-white sm:text-4xl">
-                {completed === 15
+                {isProgrammeComplete
                   ? "Keep building on your progress."
                   : lesson.title}
               </h2>
 
               <p className="mt-4 max-w-lg text-sm leading-7 text-[#E0E8DB]">
-                {completed === 15
-                  ? "Your 15-day programme is complete. Revisit a lesson or return to the practices that work for you."
+                {isProgrammeComplete
+                  ? `Your ${programmeDuration}-day programme is complete. Revisit a lesson or return to the practices that work for you.`
                   : lesson.subtitle}
               </p>
             </div>
@@ -420,7 +451,11 @@ function HomePage() {
                 params={{ day: String(lesson.day) }}
                 className="inline-flex min-h-12 items-center gap-3 rounded-xl bg-[#E5EDDB] px-5 text-sm font-bold text-[#294B32] shadow-lg shadow-black/10 transition-all hover:-translate-y-0.5 hover:bg-white hover:shadow-xl"
               >
-                {completed ? "Continue programme" : "Begin day one"}
+                {isProgrammeComplete
+                  ? "Review programme"
+                  : completed > 0
+                    ? "Continue programme"
+                    : "Begin day one"}
                 <ArrowRight className="size-4" />
               </Link>
 
@@ -645,7 +680,7 @@ function HomePage() {
             label="Lessons completed"
             value={completed}
             icon={<BookOpen className="size-5" />}
-            detail="Of 15 programme days"
+            detail={`Of ${programmeDuration} programme days`}
             accent="green"
           />
 
@@ -804,5 +839,4 @@ function StatCard({
     </div>
   );
 }
-
 
