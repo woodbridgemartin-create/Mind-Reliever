@@ -1,5 +1,4 @@
 
-
 import {
   createFileRoute,
   Link,
@@ -23,7 +22,8 @@ import {
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card } from "@/components/ui";
-import { getLesson } from "@/data/programme";
+import type { ProgrammeLesson } from "@/data/programmes/types";
+import { getProgrammeDuration } from "@/data/programmes";
 import { readLesson } from "@/lib/programme/lesson.functions";
 import {
   configureSpeech,
@@ -36,53 +36,30 @@ export const Route = createFileRoute("/_authenticated/programme/$day")({
   loader: async ({ params }) => {
     const day = Number(params.day);
 
-    if (!Number.isInteger(day) || !getLesson(day)) {
+    if (!Number.isInteger(day) || day < 1 || day > 365) {
       throw notFound();
     }
 
-    try {
-      const lesson = await readLesson({ data: day });
-
-      return {
-        day,
-        lesson,
-        accessRequired: false,
-      };
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : String(error);
-
-      if (
-        message.toLowerCase().includes(
-          "an active trial or membership is required"
-        )
-      ) {
-        return {
-          day,
-          lesson: null,
-          accessRequired: true,
-        };
-      }
-
-      throw error;
-    }
+    return { day };
   },
 
   head: ({ loaderData }) => {
-    const lesson = loaderData?.lesson;
-    const title = lesson
-      ? `Day ${loaderData.day}: ${lesson.title} · Mind Reliever`
+    const title = loaderData
+      ? `Day ${loaderData.day} · Mind Reliever`
       : "Guided lesson · Mind Reliever";
-
-    const description =
-      lesson?.subtitle ?? "A guided Mind Reliever wellbeing lesson.";
 
     return {
       meta: [
         { title },
-        { name: "description", content: description },
+        {
+          name: "description",
+          content: "Your guided Mind Reliever wellbeing lesson.",
+        },
         { property: "og:title", content: title },
-        { property: "og:description", content: description },
+        {
+          property: "og:description",
+          content: "Your guided Mind Reliever wellbeing lesson.",
+        },
         { property: "og:type", content: "article" },
         { name: "twitter:card", content: "summary" },
       ],
@@ -95,13 +72,37 @@ export const Route = createFileRoute("/_authenticated/programme/$day")({
 type PlaybackStatus = "idle" | "playing" | "paused";
 
 function LessonPage() {
-  const { day, lesson, accessRequired } = Route.useLoaderData();
+  const { day } = Route.useLoaderData();
 
-  const { state, hydrated, completeDay, saveReflection } = useWellbeing();
+  const {
+    state,
+    hydrated,
+    completeDay,
+    saveReflection,
+  } = useWellbeing();
+
   const navigate = useNavigate();
 
+  const programmeId = state.activeProgrammeId ?? "30-day";
+  const programmeDuration = getProgrammeDuration(programmeId);
+
+  const programmeProgress = state.programmeProgress?.[programmeId];
+
+  const completedDays =
+    programmeProgress?.completedDays ??
+    (programmeId === "30-day" ? state.completedDays : []);
+
+  const reflections =
+    programmeProgress?.reflections ??
+    (programmeId === "30-day" ? state.reflections : {});
+
+  const [lesson, setLesson] = useState<ProgrammeLesson | null>(null);
+  const [accessRequired, setAccessRequired] = useState(false);
+  const [loadingLesson, setLoadingLesson] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+
   const [reflection, setReflection] = useState(
-    state.reflections[day] ?? ""
+    reflections[day] ?? ""
   );
 
   const [playbackStatus, setPlaybackStatus] =
@@ -116,8 +117,13 @@ function LessonPage() {
   const playbackSessionRef = useRef(0);
   const mountedRef = useRef(true);
 
-  const unlocked = isDayUnlocked(day, state.completedDays);
-  const isComplete = state.completedDays.includes(day);
+  const unlocked = isDayUnlocked(
+    day,
+    completedDays,
+    programmeDuration
+  );
+
+  const isComplete = completedDays.includes(day);
 
   const recommended = state.assessments[0]
     ? recommendedAreas(state.assessments[0].areas).some(
@@ -125,11 +131,61 @@ function LessonPage() {
       )
     : false;
 
+  // Load the lesson belonging to the currently selected programme.
+  useEffect(() => {
+    let cancelled = false;
+
+    setLoadingLesson(true);
+    setLesson(null);
+    setAccessRequired(false);
+    setLoadError(false);
+
+    const load = async () => {
+      try {
+        const result = await readLesson({
+          data: {
+            programmeId,
+            day,
+          },
+        });
+
+        if (!cancelled) {
+          setLesson(result as ProgrammeLesson);
+          setLoadingLesson(false);
+        }
+      } catch (error) {
+        if (cancelled) return;
+
+        const message =
+          error instanceof Error ? error.message : String(error);
+
+        if (
+          message.toLowerCase().includes(
+            "an active trial or membership is required"
+          )
+        ) {
+          setAccessRequired(true);
+        } else {
+          setLoadError(true);
+          toast.error("We couldn't load this lesson. Please try again.");
+        }
+
+        setLoadingLesson(false);
+      }
+    };
+
+    void load();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [programmeId, day]);
+
   useEffect(() => {
     if (hydrated) {
-      setReflection(state.reflections[day] ?? "");
+      setReflection(reflections[day] ?? "");
     }
-  }, [hydrated, day, state.reflections]);
+  }, [hydrated, day, programmeId, state.programmeProgress, state.reflections]);
 
   const stopLessonAudio = useCallback(() => {
     playbackSessionRef.current += 1;
@@ -211,6 +267,8 @@ function LessonPage() {
   );
 
   const startLessonAudio = useCallback(async () => {
+    if (!lesson) return;
+
     if (typeof window === "undefined" || !("speechSynthesis" in window)) {
       toast.error("Spoken lessons are not supported by this browser.");
       return;
@@ -361,8 +419,34 @@ function LessonPage() {
     );
   }
 
-  if (!lesson) {
-    return null;
+  if (loadingLesson || !hydrated) {
+    return (
+      <div className="mx-auto max-w-3xl py-16 text-center">
+        <div className="mx-auto size-9 animate-spin rounded-full border-2 border-[#D5E1D0] border-t-[#527B50]" />
+        <p className="mt-4 text-sm text-[#69766A]">
+          Preparing your lesson...
+        </p>
+      </div>
+    );
+  }
+
+  if (loadError || !lesson) {
+    return (
+      <div className="mx-auto max-w-xl py-12 text-center">
+        <h1 className="font-display text-2xl font-semibold text-[#294B32]">
+          This lesson is unavailable
+        </h1>
+        <p className="mt-3 text-sm leading-7 text-[#69766A]">
+          Please return to your programme and try opening the lesson again.
+        </p>
+        <Button asChild className="mt-6">
+          <Link to="/programme">
+            <ArrowLeft />
+            Back to my programme
+          </Link>
+        </Button>
+      </div>
+    );
   }
 
   if (!unlocked) {
@@ -394,16 +478,18 @@ function LessonPage() {
   function handleComplete() {
     stopLessonAudio();
 
-    completeDay(day, reflection.trim());
+    completeDay(day, reflection.trim(), programmeId);
 
     toast.success(
       isComplete
         ? "Your reflection has been updated."
-        : `Day ${day} complete. Day ${Math.min(day + 1, 15)} is now ready.`
+        : day >= programmeDuration
+          ? "You've completed this programme. Well done."
+          : `Day ${day} complete. Day ${day + 1} is now ready.`
     );
 
     void navigate({
-      to: day === 15 ? "/programme/complete" : "/programme",
+      to: day >= programmeDuration ? "/programme/complete" : "/programme",
     });
   }
 
@@ -425,7 +511,7 @@ function LessonPage() {
         <div className="relative">
           <div className="flex flex-wrap items-center gap-2">
             <Badge className="border border-white/20 bg-white/10 text-white">
-              Day {day} of 15
+              Day {day} of {programmeDuration}
             </Badge>
 
             <Badge className="border border-white/20 bg-white/10 text-white">
@@ -616,14 +702,16 @@ function LessonPage() {
           value={reflection}
           onChange={(event) => setReflection(event.target.value)}
           className="input-calm mt-3 min-h-36 w-full resize-y rounded-xl border border-[#DCE4D7] bg-[#F9FAF6] p-4 text-sm leading-6 text-[#344238] placeholder:text-[#929B90] focus:border-[#789675] focus:outline-none focus:ring-2 focus:ring-[#9BB895]/25"
-          onBlur={() => saveReflection(day, reflection.trim())}
+          onBlur={() =>
+            saveReflection(day, reflection.trim(), programmeId)
+          }
           placeholder="Write as much or as little as feels useful…"
           maxLength={5000}
         />
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-[10px] text-[#788378]">
-            Saved only on this device
+            Your reflection is saved with this programme.
           </p>
 
           <Button
@@ -631,7 +719,7 @@ function LessonPage() {
             size="sm"
             className="text-[#527B50] hover:bg-[#E5EDE1] hover:text-[#294B32]"
             onClick={() => {
-              saveReflection(day, reflection.trim());
+              saveReflection(day, reflection.trim(), programmeId);
               toast.success("Reflection saved.");
             }}
           >
@@ -677,7 +765,7 @@ function LessonPage() {
         >
           {isComplete
             ? "Save and return"
-            : day === 15
+            : day >= programmeDuration
               ? "Complete programme"
               : "Mark complete and continue"}
           <ArrowRight />
