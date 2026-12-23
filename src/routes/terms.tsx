@@ -236,21 +236,34 @@ function TermsPage() {
             </p>
           </TermsSection>
 
-          <TermsSection title="8. Subscriptions and payments">
+          <TermsSection title="8. Memberships, trials and payments">
             <p>
-              The current version of Mind Reliever does not have an active
-              subscription checkout or connected payment service.
+              Mind Reliever offers membership options designed to provide access
+              to its wellbeing programmes. These include 90-day and annual
+              membership options. The 30-day programme is available as a
+              programme choice and does not require a separate membership.
             </p>
             <p>
-              Any prices, plans or subscription descriptions displayed
-              as previews are for information only and do not create a
-              payment obligation.
+              Eligible users may be offered a three-day free trial. The trial
+              provides access to the relevant membership features for the
+              stated trial period.
             </p>
             <p>
-              If paid services are introduced, the applicable prices,
-              billing arrangements, renewal terms, trial conditions and
-              cancellation rights will be presented before you make a
-              purchase. Additional terms may apply.
+              Membership access and trial activation may be available before
+              paid subscription checkout is enabled. At present, payment
+              processing is not connected, and paid subscriptions cannot
+              be purchased or charged through the service.
+            </p>
+            <p>
+              Any prices or plan descriptions displayed before paid checkout
+              becomes available are for information only and do not create
+              a payment obligation.
+            </p>
+            <p>
+              Before paid subscriptions are introduced, we will clearly
+              present the applicable prices, billing periods, renewal
+              arrangements, trial conditions, cancellation process and
+              any applicable refund information before you make a purchase.
             </p>
             <p>
               Nothing in these terms removes any cancellation or other
@@ -399,3 +412,4 @@ function TermsPage() {
     </main>
   );
 }
+
