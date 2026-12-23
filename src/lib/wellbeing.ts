@@ -4,7 +4,7 @@ import {
   areaGuidance,
   type WellbeingArea,
 } from "@/data/assessment";
-import { lessons } from "@/data/programme";
+import { getProgrammeLessons } from "@/data/programmes";
 import type { ProgrammeId } from "@/state/wellbeing-schema";
 
 export type ActivityKind =
@@ -226,8 +226,8 @@ export function isDayUnlocked(
 
 export function nextLesson(
   completedDays: number[],
-  programmeLength = lessons.length,
-  availableLessons = lessons
+  programmeLength = 30,
+  availableLessons = getProgrammeLessons("30-day")
 ) {
   const available = availableLessons.filter(
     (lesson) => lesson.day >= 1 && lesson.day <= programmeLength
@@ -333,5 +333,4 @@ export function formatActivityDate(value: string) {
     minute: "2-digit",
   }).format(new Date(value));
 }
-
 
