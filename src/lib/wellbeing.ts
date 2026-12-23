@@ -1,6 +1,11 @@
 
-import { assessmentQuestions, areaGuidance, type WellbeingArea } from "@/data/assessment";
+import {
+  assessmentQuestions,
+  areaGuidance,
+  type WellbeingArea,
+} from "@/data/assessment";
 import { lessons } from "@/data/programme";
+import type { ProgrammeId } from "@/state/wellbeing-schema";
 
 export type ActivityKind =
   | "lesson"
@@ -18,9 +23,64 @@ export type Activity = {
   minutes?: number;
 };
 
+export type ProgrammeDefinition = {
+  id: ProgrammeId;
+  title: string;
+  duration: number;
+  description: string;
+  stages: number;
+};
+
+export const programmes: ProgrammeDefinition[] = [
+  {
+    id: "30-day",
+    title: "30-day programme",
+    duration: 30,
+    description:
+      "Build a stronger foundation for everyday wellbeing, understand your stress and develop practical habits.",
+    stages: 4,
+  },
+  {
+    id: "90-day",
+    title: "90-day programme",
+    duration: 90,
+    description:
+      "Develop lasting change through deeper self-awareness, confidence, resilience and healthier relationships.",
+    stages: 3,
+  },
+  {
+    id: "365-day",
+    title: "365-day programme",
+    duration: 365,
+    description:
+      "A year-long journey of personal development, emotional wellbeing and sustainable everyday change.",
+    stages: 12,
+  },
+];
+
+export function getProgramme(programmeId: ProgrammeId) {
+  const programme = programmes.find((item) => item.id === programmeId);
+
+  if (!programme) {
+    throw new Error("This programme is unavailable.");
+  }
+
+  return programme;
+}
+
+export function getProgrammeLength(programmeId: ProgrammeId) {
+  return getProgramme(programmeId).duration;
+}
+
 export function calculateAssessment(answers: Record<string, number>) {
-  if (assessmentQuestions.some((question) => answers[question.id] === undefined)) {
-    throw new Error("Every question must be answered before calculating a score.");
+  if (
+    assessmentQuestions.some(
+      (question) => answers[question.id] === undefined
+    )
+  ) {
+    throw new Error(
+      "Every question must be answered before calculating a score."
+    );
   }
 
   const areas = {} as Record<WellbeingArea, number>;
@@ -29,7 +89,12 @@ export function calculateAssessment(answers: Record<string, number>) {
   for (const question of assessmentQuestions) {
     const answer = answers[question.id];
 
-    if (answer === undefined || answer < 0 || answer > 4 || !Number.isInteger(answer)) {
+    if (
+      answer === undefined ||
+      answer < 0 ||
+      answer > 4 ||
+      !Number.isInteger(answer)
+    ) {
       throw new Error(`Invalid response for ${question.id}.`);
     }
 
@@ -54,7 +119,10 @@ export function calculateAssessment(answers: Record<string, number>) {
   return { score, areas, scoringVersion: "wellbeing-v2" as const };
 }
 
-export function isLegacyAssessment(result: { score: number; scoringVersion?: string }) {
+export function isLegacyAssessment(result: {
+  score: number;
+  scoringVersion?: string;
+}) {
   return result.scoringVersion !== "wellbeing-v2";
 }
 
@@ -102,6 +170,8 @@ export type ProgrammeAttempt = {
   startedAt: string;
   completedAt: string;
   completedDays: number[];
+  programmeId?: ProgrammeId;
+  reflections?: Record<string, string>;
 };
 
 export function restartedProgramme(
@@ -110,6 +180,8 @@ export function restartedProgramme(
   startedAt: string,
   history: ProgrammeAttempt[],
   now = new Date(),
+  programmeId?: ProgrammeId,
+  reflections?: Record<string, string>
 ) {
   const timestamp = now.toISOString();
 
@@ -121,6 +193,8 @@ export function restartedProgramme(
             startedAt: startedAt || timestamp,
             completedAt: timestamp,
             completedDays: [...completedDays].sort((a, b) => a - b),
+            ...(programmeId ? { programmeId } : {}),
+            ...(reflections ? { reflections: { ...reflections } } : {}),
           },
           ...history,
         ]
@@ -134,20 +208,54 @@ export function restartedProgramme(
   };
 }
 
-export function isDayUnlocked(day: number, completedDays: number[]) {
+export function isDayUnlocked(
+  day: number,
+  completedDays: number[],
+  programmeLength = 365
+) {
+  if (
+    !Number.isInteger(day) ||
+    day < 1 ||
+    day > programmeLength
+  ) {
+    return false;
+  }
+
   return day === 1 || completedDays.includes(day - 1);
 }
 
-export function nextLesson(completedDays: number[]) {
-  const lesson = (
-    lessons.find(
-      (lesson) =>
-        !completedDays.includes(lesson.day) &&
-        isDayUnlocked(lesson.day, completedDays)
-    ) ?? lessons[lessons.length - 1]
+export function nextLesson(
+  completedDays: number[],
+  programmeLength = lessons.length,
+  availableLessons = lessons
+) {
+  const available = availableLessons.filter(
+    (lesson) => lesson.day >= 1 && lesson.day <= programmeLength
   );
-  if (!lesson) throw new Error("The programme has no lessons available.");
-  return lesson;
+
+  const lesson = available.find(
+    (item) =>
+      !completedDays.includes(item.day) &&
+      isDayUnlocked(item.day, completedDays, programmeLength)
+  );
+
+  if (lesson) return lesson;
+
+  const lastAvailable = available
+    .filter((item) => completedDays.includes(item.day))
+    .sort((a, b) => b.day - a.day)[0];
+
+  if (lastAvailable && available.length === programmeLength) {
+    return lastAvailable;
+  }
+
+  if (available.length === 0) {
+    throw new Error("The programme has no lessons available.");
+  }
+
+  throw new Error(
+    "The next lesson is not available yet. Please try again later."
+  );
 }
 
 export function localDateKey(date: Date | string) {
@@ -159,7 +267,10 @@ export function localDateKey(date: Date | string) {
   return `${year}-${month}-${day}`;
 }
 
-export function activityStreak(activities: Activity[], now = new Date()) {
+export function activityStreak(
+  activities: Activity[],
+  now = new Date()
+) {
   const activeDays = new Set(
     activities.map((activity) => localDateKey(activity.completedAt))
   );
@@ -180,7 +291,10 @@ export function activityStreak(activities: Activity[], now = new Date()) {
   return streak;
 }
 
-export function weeklyActivity(activities: Activity[], now = new Date()) {
+export function weeklyActivity(
+  activities: Activity[],
+  now = new Date()
+) {
   return Array.from({ length: 7 }, (_, index) => {
     const date = new Date(now);
     date.setHours(12, 0, 0, 0);
