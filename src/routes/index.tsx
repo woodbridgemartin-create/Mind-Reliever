@@ -1,4 +1,5 @@
 
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -8,7 +9,6 @@ import {
   ChevronDown,
   Headphones,
   Instagram,
-  Leaf,
   Moon,
   Play,
   Sparkles,
@@ -64,7 +64,11 @@ const stages = [
     days: "30 DAYS",
     title: "A gentle place to begin.",
     description:
-      "Build a foundation for everyday wellbeing. Explore your thoughts and feelings, practise helpful techniques and begin developing positive habits at your own pace.",
+      "A shorter, structured introduction to everyday wellbeing. Explore your thoughts and feelings, learn about stress and everyday challenges, and try practical exercises, breathing techniques and relaxation activities. The aim is to help you understand yourself a little better and find useful practices you can return to.",
+    focus:
+      "Explore the foundations of everyday wellbeing, discover helpful tools and begin taking small steps at your own pace.",
+    suitable:
+      "A good starting point if you are new to structured wellbeing activities or would prefer a shorter journey.",
     image:
       "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
     theme: "Getting started",
@@ -74,7 +78,11 @@ const stages = [
     days: "90 DAYS",
     title: "Make space for lasting progress.",
     description:
-      "Give yourself more time to explore different aspects of wellbeing, strengthen helpful routines and develop practical ways to navigate everyday challenges.",
+      "A longer journey that gives you more time to explore different aspects of everyday wellbeing. Work through guided learning, practical activities and reflections while revisiting ideas that feel useful. Use the additional time to explore helpful techniques and develop routines that fit into your everyday life.",
+    focus:
+      "Give yourself more time to explore, practise, reflect and develop supportive everyday routines.",
+    suitable:
+      "A good choice if you want a more extended programme and time to explore a wider range of wellbeing topics.",
     image:
       "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85",
     theme: "Building consistency",
@@ -84,7 +92,11 @@ const stages = [
     days: "365 DAYS",
     title: "A year of personal growth.",
     description:
-      "Take a longer-term approach to your wellbeing. Explore new ideas, revisit useful practices and make time for reflection and gradual personal development.",
+      "A longer-term approach to everyday wellbeing, with more time to learn, reflect and revisit helpful practices. Explore different topics and activities throughout your journey, making room to recognise what works for you and what you may want to focus on next. There is no need to rush or expect every day to be the same.",
+    focus:
+      "Take a longer-term approach, with space for ongoing learning, reflection and personal development.",
+    suitable:
+      "A good choice if you prefer a longer journey and want to make wellbeing an ongoing part of your year.",
     image:
       "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85",
     theme: "Long-term wellbeing",
@@ -96,22 +108,47 @@ const faqs = [
   {
     question: "What is Mind Reliever?",
     answer:
-      "Mind Reliever is an online wellbeing space with guided exercises, breathing practices, relaxation tools, ambient sounds and three structured wellbeing programmes lasting 30, 90 and 365 days.",
+      "Mind Reliever is an online wellbeing space with guided exercises, breathing practices, relaxation tools, ambient sounds and three structured wellbeing programmes lasting 30, 90 and 365 days. It is designed to help you make time for yourself, explore practical techniques and focus on your everyday wellbeing at your own pace.",
+  },
+  {
+    question: "What is the difference between the three programmes?",
+    answer:
+      "The 30-day programme offers a shorter introduction to everyday wellbeing and practical activities. The 90-day programme gives you more time to explore different topics, practise techniques and develop helpful routines. The 365-day programme provides a longer-term journey with more time for learning, reflection and revisiting useful practices. Each is a separate programme, so you can choose the length that best suits your needs.",
+  },
+  {
+    question: "Which programme should I choose?",
+    answer:
+      "There is no single right choice. If you would prefer a shorter introduction, the 30-day programme may be a good place to begin. If you want more time to explore and practise, you may prefer the 90-day programme. If you like the idea of a longer-term journey throughout the year, the 365-day programme may suit you. Choose the option that feels manageable and right for you.",
+  },
+  {
+    question: "What will I explore in the programmes?",
+    answer:
+      "The programmes include structured wellbeing learning, practical exercises and opportunities for reflection. Topics and activities explore areas of everyday wellbeing, such as understanding your thoughts and feelings, managing everyday stress, breathing practices, relaxation and developing helpful habits. The aim is to give you ideas and techniques that you can explore at your own pace.",
+  },
+  {
+    question: "Do I have to complete a programme every day?",
+    answer:
+      "The programmes are designed as structured journeys, but there is no need to put yourself under unnecessary pressure. You can work through the available material at a pace that feels manageable. Everyday life can be busy, and taking a little time when you can is more important than feeling you have to rush.",
+  },
+  {
+    question: "Can I use the exercises outside my programme?",
+    answer:
+      "Yes. Mind Reliever also includes wellbeing tools such as breathing practices, guided relaxation, ambient sounds and everyday exercises. You can explore these tools and return to activities whenever you want, rather than treating the programme as the only part of the app.",
+  },
+  {
+    question: "Is my progress saved?",
+    answer:
+      "Your programme progress is saved separately for each programme. This means your progress in one journey is kept separate from the others, rather than being combined into a single set of completed days. Your reflections and other wellbeing activity can also form part of your saved account information.",
+  },
+  {
+    question: "Can I change to a different programme?",
+    answer:
+      "You can select a different programme journey in the app. Each programme has its own progress, so changing your active programme does not mean that the progress recorded in another programme becomes part of the new one. You can return to your other programme and continue from its saved progress.",
   },
   {
     question: "How much time do I need?",
     answer:
-      "You can choose activities to suit the time you have available. The aim is to make it easier to build small moments of wellbeing into everyday life.",
-  },
-  {
-    question: "What are the 30, 90 and 365-day programmes?",
-    answer:
-      "Mind Reliever offers three separate programmes, each designed around a different length of journey. The 30-day programme offers a shorter introduction, the 90-day programme provides more time to explore and build helpful routines, and the 365-day programme offers a longer-term approach to everyday wellbeing. You can choose the programme that suits you and work through it at your own pace.",
-  },
-  {
-    question: "Can I use the exercises whenever I need them?",
-    answer:
-      "Yes. You can revisit the exercises and tools whenever you want. Choose an activity based on what feels useful at that moment.",
+      "The time you need will depend on the activity you choose. Some tools and exercises are designed to fit into a short break, while programme lessons and reflections may take longer. You can choose activities to suit the time you have available and work through your programme at a comfortable pace.",
   },
   {
     question: "How much does Mind Reliever cost?",
@@ -119,9 +156,24 @@ const faqs = [
       "Mind Reliever offers a three-day free trial, followed by a choice of subscription plans. Full pricing and plan details will be displayed clearly before you decide to subscribe.",
   },
   {
+    question: "Do I need a subscription to use Mind Reliever?",
+    answer:
+      "Some tools and features are available to explore, while access to the full programme experience and certain recorded audio is part of the subscription offering. The available plans and their terms are shown before you subscribe.",
+  },
+  {
+    question: "Is Mind Reliever available on iPhone?",
+    answer:
+      "The Android app is available through Google Play. The iOS version is currently shown as coming soon. You can check back for updates as availability develops.",
+  },
+  {
+    question: "Can I use Mind Reliever on my own schedule?",
+    answer:
+      "Yes. Mind Reliever is intended to fit around everyday life. You can choose when to explore the tools and work through your programme without needing to follow someone else's timetable.",
+  },
+  {
     question: "Is Mind Reliever a replacement for professional support?",
     answer:
-      "No. Mind Reliever is intended for general wellbeing and self-reflection. It is not a medical service, a diagnostic tool or a substitute for professional mental health support.",
+      "No. Mind Reliever is intended for general wellbeing and self-reflection. It is not a medical service, a diagnostic tool or a substitute for professional mental health support. If you are concerned about your mental health, please consider speaking to a suitably qualified health professional.",
   },
 ];
 
@@ -200,13 +252,12 @@ function PhoneScreen() {
 
           <div className="px-5 pb-7 pt-10">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#203e31] text-[#dce8d5]">
-                  <Leaf size={15} />
-                </div>
-                <span className="text-[12px] font-bold tracking-[-0.4px] text-[#243a2e]">
-                  mindreliever
-                </span>
+              <div className="flex items-center">
+                <img
+                  src="/images/mind-reliever-logo.png"
+                  alt="Mind Reliever"
+                  className="h-8 w-auto max-w-[145px] object-contain object-left"
+                />
               </div>
               <span className="text-[9px] text-[#849084]">Your space</span>
             </div>
@@ -618,10 +669,11 @@ function HomePage() {
                 own journey.
               </span>
             </h2>
-            <p className="mx-auto mt-6 max-w-[500px] text-[14px] leading-7 text-[#788277]">
-              Everyone's journey is different. Choose from three separate
-              programmes designed to give you time and space to focus on your
-              everyday wellbeing.
+            <p className="mx-auto mt-6 max-w-[560px] text-[14px] leading-7 text-[#788277]">
+              Everyone's journey is different. Choose a shorter introduction,
+              give yourself more time to explore and practise, or take a
+              longer-term approach to everyday wellbeing. Each programme is a
+              separate journey, with its own progress.
             </p>
           </div>
 
@@ -651,9 +703,27 @@ function HomePage() {
                   <h3 className="max-w-[330px] text-[24px] font-medium leading-tight tracking-[-0.8px] text-[#2b3e30]">
                     {stage.title}
                   </h3>
-                  <p className="mt-4 max-w-[350px] text-[12px] leading-7 text-[#7b877b]">
+                  <p className="mt-4 max-w-[390px] text-[12px] leading-7 text-[#7b877b]">
                     {stage.description}
                   </p>
+
+                  <div className="mt-5 border-l-2 border-[#b7c6ad] pl-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#73876f]">
+                      Programme focus
+                    </p>
+                    <p className="mt-2 text-[12px] leading-6 text-[#647365]">
+                      {stage.focus}
+                    </p>
+                  </div>
+
+                  <div className="mt-5 border-l-2 border-[#d9dfd3] pl-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[1.5px] text-[#73876f]">
+                      Who it may suit
+                    </p>
+                    <p className="mt-2 text-[12px] leading-6 text-[#647365]">
+                      {stage.suitable}
+                    </p>
+                  </div>
                 </div>
               </article>
             ))}
@@ -842,7 +912,8 @@ function HomePage() {
               </span>
             </h2>
             <p className="mt-6 max-w-[330px] text-[13px] leading-7 text-[#788277]">
-              Some more information about Mind Reliever and how it works.
+              Find out more about the programmes, the tools and how Mind
+              Reliever fits into everyday life.
             </p>
           </div>
 
@@ -987,4 +1058,3 @@ function HomePage() {
     </main>
   );
 }
-
