@@ -28,7 +28,7 @@ const sections = [
     title: "1. What Mind Reliever is",
     content: [
       "Mind Reliever is a self-guided wellbeing resource designed to help adults explore everyday stress, develop helpful routines and practise relaxation techniques.",
-      "Its content may include educational material, breathing exercises, relaxation activities, reflections, wellbeing check-ins and progress tracking.",
+      "Its content may include educational material, breathing exercises, relaxation activities, reflections, wellbeing check-ins and progress tracking. It offers separate 30-day, 90-day and 365-day wellbeing programmes, allowing users to choose a journey that suits their needs and pace.",
       "The service is intended to support personal reflection and everyday wellbeing. It is not a clinical or medical service.",
     ],
   },
@@ -258,4 +258,5 @@ function DisclaimerPage() {
     </main>
   );
 }
+
 
