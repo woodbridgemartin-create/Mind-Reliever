@@ -1,4 +1,3 @@
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
@@ -126,7 +125,7 @@ export const Route = createRootRouteWithContext<{
       {
         property: "og:description",
         content:
-          "Gentle guidance, practical tools, and a personalised 15-day wellbeing programme.",
+          "Gentle guidance, practical tools, and personalised 30, 90 and 365-day wellbeing programmes.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
