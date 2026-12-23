@@ -1,26 +1,33 @@
 
 import { z } from 'zod';
 
-const programmeIds = ['30-day', '90-day', '365-day'] as const;
+// Available programme journeys.
+export const programmeIds = ['30-day', '90-day', '365-day'] as const;
 
-const programmeProgressSchema = z.object({
+export type ProgrammeId = (typeof programmeIds)[number];
+
+// Progress is stored separately for each programme.
+export const programmeProgressSchema = z.object({
   attemptId: z.string(),
   startedAt: z.string(),
   completedDays: z.array(z.number().int().min(1).max(365)),
   reflections: z.record(z.string(), z.string()),
 });
 
-const programmeHistorySchema = z.object({
+// Historical programme attempts are retained.
+export const programmeHistorySchema = z.object({
   id: z.string(),
+  programmeId: z.enum(programmeIds).optional(),
   startedAt: z.string(),
   completedAt: z.string(),
   completedDays: z.array(z.number().int().min(1).max(365)),
   reflections: z.record(z.string(), z.string()).optional(),
-  programmeId: z.enum(programmeIds).optional(),
 });
 
+// Main account data.
+// Legacy fields remain so existing users' data can be migrated safely.
 export const wellbeingDataSchema = z.object({
-  // Legacy progress is retained for existing accounts.
+  // Legacy programme progress, retained for compatibility.
   completedDays: z.array(z.number().int().min(1).max(365)),
 
   completedExercises: z.array(z.string()),
@@ -46,7 +53,7 @@ export const wellbeingDataSchema = z.object({
     }),
   ),
 
-  // Legacy reflections are retained during migration.
+  // Legacy reflections, retained for existing users.
   reflections: z.record(z.string(), z.string()),
 
   activities: z.array(
@@ -68,24 +75,24 @@ export const wellbeingDataSchema = z.object({
 
   preferences: z.never().optional(),
 
+  // Existing programme history is retained.
   programmeHistory: z.array(programmeHistorySchema),
 
   currentAttemptId: z.string(),
   programmeStartedAt: z.string(),
 
   // New independent progress for each programme.
-  // Optional so existing cloud records remain valid.
   programmeProgress: z
-    .object({
-      '30-day': programmeProgressSchema.optional(),
-      '90-day': programmeProgressSchema.optional(),
-      '365-day': programmeProgressSchema.optional(),
-    })
+    .record(z.enum(programmeIds), programmeProgressSchema)
     .optional(),
+
+  // The programme currently selected by the user.
+  activeProgrammeId: z.enum(programmeIds).optional(),
 });
 
 export type CloudData = z.infer<typeof wellbeingDataSchema>;
 
+// Merge account and device data without discarding existing records.
 export function mergeImportedData(
   account: CloudData,
   device: CloudData,
@@ -117,41 +124,52 @@ export function mergeImportedData(
         ]
       : [];
 
-  const mergedProgrammeProgress = Object.fromEntries(
-    programmeIds.map((programmeId) => {
-      const accountProgress =
-        account.programmeProgress?.[programmeId];
-      const deviceProgress =
-        device.programmeProgress?.[programmeId];
+  // Merge progress independently for each programme.
+  const programmeProgress = { ...device.programmeProgress };
 
-      if (!accountProgress) {
-        return [programmeId, deviceProgress];
-      }
+  for (const programmeId of programmeIds) {
+    const accountProgress = account.programmeProgress?.[programmeId];
+    const deviceProgress = device.programmeProgress?.[programmeId];
 
-      if (!deviceProgress) {
-        return [programmeId, accountProgress];
-      }
-
-      return [
-        programmeId,
-        {
-          // Prefer the account attempt identity where both exist.
-          ...deviceProgress,
-          ...accountProgress,
-          completedDays: [
-            ...new Set([
-              ...deviceProgress.completedDays,
-              ...accountProgress.completedDays,
-            ]),
-          ],
-          reflections: {
-            ...deviceProgress.reflections,
-            ...accountProgress.reflections,
-          },
+    if (accountProgress && deviceProgress) {
+      programmeProgress[programmeId] = {
+        attemptId: accountProgress.attemptId,
+        startedAt: accountProgress.startedAt,
+        completedDays: [
+          ...new Set([
+            ...accountProgress.completedDays,
+            ...deviceProgress.completedDays,
+          ]),
+        ].sort((a, b) => a - b),
+        reflections: {
+          ...deviceProgress.reflections,
+          ...accountProgress.reflections,
         },
-      ];
-    }),
-  ) as CloudData['programmeProgress'];
+      };
+    } else if (accountProgress) {
+      programmeProgress[programmeId] = accountProgress;
+    } else if (deviceProgress) {
+      programmeProgress[programmeId] = deviceProgress;
+    }
+  }
+
+  // Migrate legacy progress into the 30-day programme when appropriate.
+  if (!programmeProgress['30-day']) {
+    programmeProgress['30-day'] = {
+      attemptId: emptyProgramme
+        ? device.currentAttemptId
+        : account.currentAttemptId,
+      startedAt: emptyProgramme
+        ? device.programmeStartedAt
+        : account.programmeStartedAt,
+      completedDays: emptyProgramme
+        ? device.completedDays
+        : account.completedDays,
+      reflections: emptyProgramme
+        ? device.reflections
+        : account.reflections,
+    };
+  }
 
   return {
     ...account,
@@ -180,7 +198,9 @@ export function mergeImportedData(
     ],
 
     checkIns: unique(account.checkIns, device.checkIns),
+
     assessments: unique(account.assessments, device.assessments),
+
     activities: unique(account.activities, device.activities),
 
     programmeHistory: unique(account.programmeHistory, [
@@ -188,6 +208,11 @@ export function mergeImportedData(
       ...archivedDevice,
     ]),
 
-    programmeProgress: mergedProgrammeProgress,
+    programmeProgress,
+
+    activeProgrammeId:
+      account.activeProgrammeId ??
+      device.activeProgrammeId ??
+      '30-day',
   };
 }
