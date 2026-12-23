@@ -1,4 +1,5 @@
 
+
 import {
   createContext,
   useCallback,
@@ -12,11 +13,11 @@ import {
 import type { WellbeingArea } from "@/data/assessment";
 import {
   localDateKey,
-  restartedProgramme,
   type Activity,
   type ActivityKind,
   type ProgrammeAttempt,
 } from "@/lib/wellbeing";
+import type { ProgrammeId } from "@/state/wellbeing-schema";
 import { useAccount } from "@/state/account";
 import {
   readWellbeingData,
@@ -55,6 +56,18 @@ export type Preferences = {
 
 export type Profile = { id: string; name: string; email: string };
 
+export type ProgrammeProgress = {
+  attemptId: string;
+  startedAt: string;
+  completedDays: number[];
+  reflections: Record<string, string>;
+};
+
+export type ProgrammeHistoryEntry = ProgrammeAttempt & {
+  programmeId?: ProgrammeId;
+  reflections?: Record<string, string>;
+};
+
 type WellbeingState = {
   profile: Profile;
   completedDays: number[];
@@ -64,9 +77,11 @@ type WellbeingState = {
   reflections: Record<number, string>;
   activities: Activity[];
   preferences: Preferences;
-  programmeHistory: ProgrammeAttempt[];
+  programmeHistory: ProgrammeHistoryEntry[];
   currentAttemptId: string;
   programmeStartedAt: string;
+  programmeProgress: Partial<Record<ProgrammeId, ProgrammeProgress>>;
+  activeProgrammeId: ProgrammeId;
 };
 
 type CloudWellbeingData = Omit<WellbeingState, "profile" | "preferences">;
@@ -81,8 +96,9 @@ type NewActivity = {
 type WellbeingContextValue = {
   state: WellbeingState;
   hydrated: boolean;
-  completeDay: (day: number, reflection: string) => void;
-  saveReflection: (day: number, reflection: string) => void;
+  completeDay: (day: number, reflection: string, programmeId?: ProgrammeId) => void;
+  saveReflection: (day: number, reflection: string, programmeId?: ProgrammeId) => void;
+  setActiveProgramme: (programmeId: ProgrammeId) => void;
   saveCheckIn: (mood: Mood, stress: number, reflection: string) => void;
   saveAssessment: (
     result: Omit<AssessmentResult, "id" | "completedAt">
@@ -96,13 +112,28 @@ type WellbeingContextValue = {
   ) => void;
   updateProfile: (profile: Pick<Profile, "name" | "email">) => Promise<void>;
   updatePreferences: (preferences: Partial<Preferences>) => void;
-  restartProgramme: () => void;
+  restartProgramme: (programmeId?: ProgrammeId) => void;
   clearData: () => void;
 };
 
 const STORAGE_KEY = "mind-reliever.wellbeing.v1";
 const LEGACY_STORAGE_KEY = ["anxi", "ethe", "wellbeing", "v1"].join(".");
 const OWNER_KEY = "mind-reliever.wellbeing.owner.v1";
+
+const programmeLengths: Record<ProgrammeId, number> = {
+  "30-day": 30,
+  "90-day": 90,
+  "365-day": 365,
+};
+
+const defaultPreferences: Preferences = {
+  notifications: false,
+  reminderTime: "19:00",
+  weeklySummary: false,
+  gentleMotion: true,
+  dailyWelcome: true,
+  audioGuidance: true,
+};
 
 const defaultState: WellbeingState = {
   profile: { id: "local-guest", name: "", email: "" },
@@ -112,17 +143,12 @@ const defaultState: WellbeingState = {
   assessments: [],
   reflections: {},
   activities: [],
-  preferences: {
-    notifications: false,
-    reminderTime: "19:00",
-    weeklySummary: false,
-    gentleMotion: true,
-    dailyWelcome: true,
-    audioGuidance: true,
-  },
+  preferences: defaultPreferences,
   programmeHistory: [],
   currentAttemptId: "attempt-1",
   programmeStartedAt: "",
+  programmeProgress: {},
+  activeProgrammeId: "30-day",
 };
 
 const WellbeingContext = createContext<WellbeingContextValue | null>(null);
@@ -133,6 +159,99 @@ function makeId(prefix: string) {
 
 function accountStorageKey(userId: string) {
   return `${STORAGE_KEY}.account.${userId}`;
+}
+
+function isProgrammeId(value: unknown): value is ProgrammeId {
+  return (
+    value === "30-day" ||
+    value === "90-day" ||
+    value === "365-day"
+  );
+}
+
+function normaliseProgress(
+  progress: Partial<Record<ProgrammeId, ProgrammeProgress>> | undefined
+): Partial<Record<ProgrammeId, ProgrammeProgress>> {
+  const result: Partial<Record<ProgrammeId, ProgrammeProgress>> = {};
+
+  if (!progress || typeof progress !== "object") return result;
+
+  for (const programmeId of Object.keys(programmeLengths) as ProgrammeId[]) {
+    const item = progress[programmeId];
+
+    if (!item || typeof item !== "object") continue;
+
+    result[programmeId] = {
+      attemptId:
+        typeof item.attemptId === "string"
+          ? item.attemptId
+          : makeId("attempt"),
+      startedAt:
+        typeof item.startedAt === "string" ? item.startedAt : "",
+      completedDays: Array.isArray(item.completedDays)
+        ? [...new Set(
+            item.completedDays.filter(
+              (day) =>
+                Number.isInteger(day) &&
+                day >= 1 &&
+                day <= programmeLengths[programmeId]
+            )
+          )].sort((a, b) => a - b)
+        : [],
+      reflections:
+        item.reflections && typeof item.reflections === "object"
+          ? item.reflections
+          : {},
+    };
+  }
+
+  return result;
+}
+
+/**
+ * Migrate the original single-programme progress into the new 30-day journey.
+ * Existing completed days and reflections are preserved.
+ */
+function migrateProgrammeState(state: WellbeingState): WellbeingState {
+  const programmeProgress = normaliseProgress(state.programmeProgress);
+
+  if (!programmeProgress["30-day"]) {
+    programmeProgress["30-day"] = {
+      attemptId: state.currentAttemptId || "attempt-1",
+      startedAt: state.programmeStartedAt || "",
+      completedDays: [...state.completedDays]
+        .filter((day) => Number.isInteger(day) && day >= 1 && day <= 30)
+        .sort((a, b) => a - b),
+      reflections: Object.fromEntries(
+        Object.entries(state.reflections).map(([day, reflection]) => [
+          String(day),
+          reflection,
+        ])
+      ),
+    };
+  }
+
+  const activeProgrammeId = isProgrammeId(state.activeProgrammeId)
+    ? state.activeProgrammeId
+    : "30-day";
+
+  const activeProgress = programmeProgress[activeProgrammeId];
+
+  return {
+    ...state,
+    activeProgrammeId,
+    programmeProgress,
+    completedDays: activeProgress?.completedDays ?? [],
+    reflections: Object.fromEntries(
+      Object.entries(activeProgress?.reflections ?? {}).map(
+        ([day, reflection]) => [Number(day), reflection]
+      )
+    ),
+    currentAttemptId:
+      activeProgress?.attemptId ?? state.currentAttemptId,
+    programmeStartedAt:
+      activeProgress?.startedAt ?? state.programmeStartedAt,
+  };
 }
 
 /**
@@ -157,8 +276,18 @@ function removeSampleProfile(state: WellbeingState): WellbeingState {
   };
 }
 
-function isStoredState(value: unknown): value is WellbeingState {
+function isStoredState(value: unknown): value is Partial<WellbeingState> & {
+  profile: Profile;
+  completedDays: number[];
+  completedExercises: string[];
+  checkIns: CheckIn[];
+  assessments: AssessmentResult[];
+  activities: Activity[];
+  reflections: Record<number, string>;
+  preferences: Preferences;
+} {
   if (!value || typeof value !== "object") return false;
+
   const candidate = value as Partial<WellbeingState>;
 
   return Boolean(
@@ -170,6 +299,7 @@ function isStoredState(value: unknown): value is WellbeingState {
       Array.isArray(candidate.assessments) &&
       Array.isArray(candidate.activities) &&
       candidate.reflections &&
+      typeof candidate.reflections === "object" &&
       candidate.preferences
   );
 }
@@ -200,7 +330,17 @@ function toCloudData(state: WellbeingState): CloudWellbeingData {
     ...data
   } = state;
 
-  return data;
+  return {
+    ...data,
+    reflections: Object.fromEntries(
+      Object.entries(state.reflections).map(([day, reflection]) => [
+        String(day),
+        reflection,
+      ])
+    ),
+    programmeProgress: normaliseProgress(state.programmeProgress),
+    activeProgrammeId: state.activeProgrammeId,
+  };
 }
 
 function readLocalState(key: string): WellbeingState | null {
@@ -211,14 +351,21 @@ function readLocalState(key: string): WellbeingState | null {
     const parsed: unknown = JSON.parse(stored);
 
     if (isStoredState(parsed)) {
-      return removeSampleProfile({
-        ...defaultState,
-        ...parsed,
-        preferences: {
-          ...defaultState.preferences,
-          ...parsed.preferences,
-        },
-      });
+      return removeSampleProfile(
+        migrateProgrammeState({
+          ...defaultState,
+          ...parsed,
+          preferences: {
+            ...defaultPreferences,
+            ...parsed.preferences,
+          },
+          programmeHistory: parsed.programmeHistory ?? [],
+          programmeProgress: parsed.programmeProgress ?? {},
+          activeProgrammeId: isProgrammeId(parsed.activeProgrammeId)
+            ? parsed.activeProgrammeId
+            : "30-day",
+        })
+      );
     }
   } catch {
     // Ignore damaged local data and retain the safe default state.
@@ -260,14 +407,21 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
         const parsed: unknown = JSON.parse(stored);
 
         if (isStoredState(parsed)) {
-          const next = removeSampleProfile({
-            ...defaultState,
-            ...parsed,
-            preferences: {
-              ...defaultState.preferences,
-              ...parsed.preferences,
-            },
-          });
+          const next = removeSampleProfile(
+            migrateProgrammeState({
+              ...defaultState,
+              ...parsed,
+              preferences: {
+                ...defaultPreferences,
+                ...parsed.preferences,
+              },
+              programmeHistory: parsed.programmeHistory ?? [],
+              programmeProgress: parsed.programmeProgress ?? {},
+              activeProgrammeId: isProgrammeId(parsed.activeProgrammeId)
+                ? parsed.activeProgrammeId
+                : "30-day",
+            })
+          );
 
           setState(next);
           stateRef.current = next;
@@ -348,15 +502,22 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
 
           cloudUpdatedAtRef.current = remote.updatedAt;
 
-          const next: WellbeingState = removeSampleProfile({
-            ...defaultState,
-            ...remote.data,
-            profile: stateRef.current.profile,
-            preferences: {
-              ...defaultState.preferences,
-              ...stateRef.current.preferences,
-            },
-          });
+          const next = removeSampleProfile(
+            migrateProgrammeState({
+              ...defaultState,
+              ...remote.data,
+              profile: stateRef.current.profile,
+              preferences: {
+                ...defaultPreferences,
+                ...stateRef.current.preferences,
+              },
+              programmeHistory: remote.data.programmeHistory ?? [],
+              programmeProgress: remote.data.programmeProgress ?? {},
+              activeProgrammeId: isProgrammeId(remote.data.activeProgrammeId)
+                ? remote.data.activeProgrammeId
+                : "30-day",
+            })
+          );
 
           setState(next);
           stateRef.current = next;
@@ -496,47 +657,163 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const completeDay = useCallback((day: number, reflection: string) => {
+  const setActiveProgramme = useCallback((programmeId: ProgrammeId) => {
     setState((current) => {
-      const alreadyComplete = current.completedDays.includes(day);
-      const id = `lesson-${current.currentAttemptId}-${day}`;
-      const now = new Date().toISOString();
-
-      const activity: Activity = {
-        id,
-        kind: "lesson",
-        title: `Day ${day} completed`,
-        completedAt: now,
-        minutes: 8,
+      const migrated = migrateProgrammeState(current);
+      const progress = migrated.programmeProgress[programmeId] ?? {
+        attemptId: makeId("attempt"),
+        startedAt: "",
+        completedDays: [],
+        reflections: {},
       };
 
-      const completedInCurrentAttempt = current.activities.some(
-        (item) =>
-          item.id === id ||
-          (current.currentAttemptId === "attempt-1" &&
-            item.id === `lesson-${day}`)
-      );
-
       return {
-        ...current,
-        completedDays: alreadyComplete
-          ? current.completedDays
-          : [...current.completedDays, day].sort((a, b) => a - b),
-        reflections: { ...current.reflections, [day]: reflection },
-        activities: completedInCurrentAttempt
-          ? current.activities
-          : [activity, ...current.activities],
-        programmeStartedAt: current.programmeStartedAt || now,
+        ...migrated,
+        activeProgrammeId: programmeId,
+        completedDays: progress.completedDays,
+        reflections: Object.fromEntries(
+          Object.entries(progress.reflections).map(([day, reflection]) => [
+            Number(day),
+            reflection,
+          ])
+        ),
+        currentAttemptId: progress.attemptId,
+        programmeStartedAt: progress.startedAt,
       };
     });
   }, []);
 
-  const saveReflection = useCallback((day: number, reflection: string) => {
-    setState((current) => ({
-      ...current,
-      reflections: { ...current.reflections, [day]: reflection },
-    }));
-  }, []);
+  const completeDay = useCallback(
+    (day: number, reflection: string, requestedProgrammeId?: ProgrammeId) => {
+      setState((current) => {
+        const migrated = migrateProgrammeState(current);
+        const programmeId =
+          requestedProgrammeId ?? migrated.activeProgrammeId;
+
+        if (
+          !Number.isInteger(day) ||
+          day < 1 ||
+          day > programmeLengths[programmeId]
+        ) {
+          return current;
+        }
+
+        const existing = migrated.programmeProgress[programmeId] ?? {
+          attemptId: makeId("attempt"),
+          startedAt: "",
+          completedDays: [],
+          reflections: {},
+        };
+
+        const now = new Date().toISOString();
+        const alreadyComplete = existing.completedDays.includes(day);
+        const activityId = `lesson-${existing.attemptId}-${programmeId}-${day}`;
+
+        const activity: Activity = {
+          id: activityId,
+          kind: "lesson",
+          title: `Day ${day} completed`,
+          completedAt: now,
+          minutes: 8,
+        };
+
+        const alreadyRecorded = migrated.activities.some(
+          (item) => item.id === activityId
+        );
+
+        const updatedProgress: ProgrammeProgress = {
+          ...existing,
+          startedAt: existing.startedAt || now,
+          completedDays: alreadyComplete
+            ? existing.completedDays
+            : [...existing.completedDays, day].sort((a, b) => a - b),
+          reflections: {
+            ...existing.reflections,
+            [String(day)]: reflection,
+          },
+        };
+
+        const programmeProgress = {
+          ...migrated.programmeProgress,
+          [programmeId]: updatedProgress,
+        };
+
+        const next: WellbeingState = {
+          ...migrated,
+          programmeProgress,
+          activities: alreadyRecorded
+            ? migrated.activities
+            : [activity, ...migrated.activities].slice(0, 500),
+        };
+
+        if (programmeId === next.activeProgrammeId) {
+          next.completedDays = updatedProgress.completedDays;
+          next.reflections = Object.fromEntries(
+            Object.entries(updatedProgress.reflections).map(
+              ([key, value]) => [Number(key), value]
+            )
+          );
+          next.currentAttemptId = updatedProgress.attemptId;
+          next.programmeStartedAt = updatedProgress.startedAt;
+        }
+
+        return next;
+      });
+    },
+    []
+  );
+
+  const saveReflection = useCallback(
+    (day: number, reflection: string, requestedProgrammeId?: ProgrammeId) => {
+      setState((current) => {
+        const migrated = migrateProgrammeState(current);
+        const programmeId =
+          requestedProgrammeId ?? migrated.activeProgrammeId;
+
+        if (
+          !Number.isInteger(day) ||
+          day < 1 ||
+          day > programmeLengths[programmeId]
+        ) {
+          return current;
+        }
+
+        const existing = migrated.programmeProgress[programmeId] ?? {
+          attemptId: makeId("attempt"),
+          startedAt: "",
+          completedDays: [],
+          reflections: {},
+        };
+
+        const updatedProgress = {
+          ...existing,
+          reflections: {
+            ...existing.reflections,
+            [String(day)]: reflection,
+          },
+        };
+
+        const next: WellbeingState = {
+          ...migrated,
+          programmeProgress: {
+            ...migrated.programmeProgress,
+            [programmeId]: updatedProgress,
+          },
+        };
+
+        if (programmeId === next.activeProgrammeId) {
+          next.reflections = Object.fromEntries(
+            Object.entries(updatedProgress.reflections).map(
+              ([key, value]) => [Number(key), value]
+            )
+          );
+        }
+
+        return next;
+      });
+    },
+    []
+  );
 
   // Each submission is stored as a separate check-in.
   const saveCheckIn = useCallback(
@@ -680,17 +957,62 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
     [account]
   );
 
-  const restartProgramme = useCallback(() => {
-    setState((current) => ({
-      ...current,
-      ...restartedProgramme(
-        current.currentAttemptId,
-        current.completedDays,
-        current.programmeStartedAt,
-        current.programmeHistory
-      ),
-    }));
-  }, []);
+  const restartProgramme = useCallback(
+    (requestedProgrammeId?: ProgrammeId) => {
+      setState((current) => {
+        const migrated = migrateProgrammeState(current);
+        const programmeId =
+          requestedProgrammeId ?? migrated.activeProgrammeId;
+
+        const existing = migrated.programmeProgress[programmeId] ?? {
+          attemptId: makeId("attempt"),
+          startedAt: "",
+          completedDays: [],
+          reflections: {},
+        };
+
+        const now = new Date().toISOString();
+
+        const historyEntry: ProgrammeHistoryEntry = {
+          id: existing.attemptId,
+          programmeId,
+          startedAt: existing.startedAt || now,
+          completedAt: now,
+          completedDays: [...existing.completedDays],
+          reflections: { ...existing.reflections },
+        };
+
+        const updatedProgress: ProgrammeProgress = {
+          attemptId: makeId("attempt"),
+          startedAt: "",
+          completedDays: [],
+          reflections: {},
+        };
+
+        const next: WellbeingState = {
+          ...migrated,
+          programmeHistory: [
+            ...migrated.programmeHistory,
+            historyEntry,
+          ],
+          programmeProgress: {
+            ...migrated.programmeProgress,
+            [programmeId]: updatedProgress,
+          },
+        };
+
+        if (programmeId === next.activeProgrammeId) {
+          next.completedDays = [];
+          next.reflections = {};
+          next.currentAttemptId = updatedProgress.attemptId;
+          next.programmeStartedAt = "";
+        }
+
+        return next;
+      });
+    },
+    []
+  );
 
   const clearData = useCallback(() => {
     setState((current) => ({
@@ -710,7 +1032,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
               email: account.user.email ?? "",
             },
             preferences: {
-              ...defaultState.preferences,
+              ...defaultPreferences,
               ...account.profile?.preferences,
             },
           }
@@ -718,6 +1040,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
       hydrated,
       completeDay,
       saveReflection,
+      setActiveProgramme,
       saveCheckIn,
       saveAssessment,
       recordActivity,
@@ -734,6 +1057,7 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
       hydrated,
       completeDay,
       saveReflection,
+      setActiveProgramme,
       saveCheckIn,
       saveAssessment,
       recordActivity,
@@ -769,5 +1093,4 @@ export function getStoredStateForExport() {
     JSON.stringify(defaultState, null, 2)
   );
 }
-
 
