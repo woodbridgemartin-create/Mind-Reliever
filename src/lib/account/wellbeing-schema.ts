@@ -77,8 +77,9 @@ export const wellbeingDataSchema = z.object({
   currentAttemptId: z.string(),
   programmeStartedAt: z.string(),
 
+  // Users only need records for programmes they have started.
   programmeProgress: z
-    .record(z.enum(programmeIds), programmeProgressSchema)
+    .partialRecord(z.enum(programmeIds), programmeProgressSchema)
     .optional(),
 
   activeProgrammeId: z.enum(programmeIds).optional(),
@@ -277,3 +278,4 @@ export function mergeImportedData(
     activeProgrammeId,
   };
 }
+
