@@ -1,5 +1,4 @@
 
-
 import {
   createContext,
   useCallback,
@@ -18,6 +17,7 @@ import {
   type ProgrammeAttempt,
 } from "@/lib/wellbeing";
 import type { ProgrammeId } from "@/state/wellbeing-schema";
+import { mergeImportedData } from "@/lib/account/wellbeing-schema";
 import { useAccount } from "@/state/account";
 import {
   readWellbeingData,
@@ -119,6 +119,7 @@ type WellbeingContextValue = {
 const STORAGE_KEY = "mind-reliever.wellbeing.v1";
 const LEGACY_STORAGE_KEY = ["anxi", "ethe", "wellbeing", "v1"].join(".");
 const OWNER_KEY = "mind-reliever.wellbeing.owner.v1";
+const CLEAR_KEY_PREFIX = "mind-reliever.wellbeing.cleared.";
 
 const programmeLengths: Record<ProgrammeId, number> = {
   "30-day": 30,
@@ -502,19 +503,48 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
 
           cloudUpdatedAtRef.current = remote.updatedAt;
 
+          const clearMarker = `${CLEAR_KEY_PREFIX}${userId}`;
+          const wasCleared = window.localStorage.getItem(clearMarker);
+
+          // An intentional deletion takes priority over older cloud data.
+          // Otherwise, reconcile matching attempts and preserve offline data.
+          const reconciledData = wasCleared
+            ? toCloudData(stateRef.current)
+            : mergeImportedData(
+                remote.data,
+                toCloudData(stateRef.current)
+              );
+
+          const saved = await writeCloud({
+            data: {
+              data: reconciledData,
+              expectedUpdatedAt: remote.updatedAt,
+            },
+          });
+
+          if (!active || cloudIdentityRef.current !== userId) return;
+
+          cloudUpdatedAtRef.current = saved.updatedAt;
+
+          if (wasCleared) {
+            window.localStorage.removeItem(clearMarker);
+          }
+
           const next = removeSampleProfile(
             migrateProgrammeState({
               ...defaultState,
-              ...remote.data,
+              ...saved.data,
               profile: stateRef.current.profile,
               preferences: {
                 ...defaultPreferences,
                 ...stateRef.current.preferences,
               },
-              programmeHistory: remote.data.programmeHistory ?? [],
-              programmeProgress: remote.data.programmeProgress ?? {},
-              activeProgrammeId: isProgrammeId(remote.data.activeProgrammeId)
-                ? remote.data.activeProgrammeId
+              programmeHistory: saved.data.programmeHistory ?? [],
+              programmeProgress: saved.data.programmeProgress ?? {},
+              activeProgrammeId: isProgrammeId(
+                saved.data.activeProgrammeId
+              )
+                ? saved.data.activeProgrammeId
                 : "30-day",
             })
           );
@@ -1015,11 +1045,40 @@ export function WellbeingProvider({ children }: { children: ReactNode }) {
   );
 
   const clearData = useCallback(() => {
-    setState((current) => ({
-      ...defaultState,
-      profile: current.profile,
-    }));
-  }, []);
+    setState((current) => {
+      const next: WellbeingState = {
+        ...defaultState,
+        profile: current.profile,
+      };
+
+      try {
+        const userId = account.user?.id;
+
+        if (userId) {
+          window.localStorage.setItem(
+            `${CLEAR_KEY_PREFIX}${userId}`,
+            "true"
+          );
+
+          window.localStorage.setItem(
+            accountStorageKey(userId),
+            JSON.stringify(next)
+          );
+        } else {
+          window.localStorage.setItem(
+            `${STORAGE_KEY}.guest`,
+            JSON.stringify(next)
+          );
+        }
+      } catch {
+        toast.error(
+          "Your data was cleared on this device, but the deletion marker could not be saved."
+        );
+      }
+
+      return next;
+    });
+  }, [account.user?.id]);
 
   const value = useMemo(
     () => ({
