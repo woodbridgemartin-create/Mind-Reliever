@@ -13,6 +13,7 @@ import {
 import { useState, type ReactNode } from "react";
 import { toast } from "sonner";
 import { Button, Modal } from "@/components/ui";
+import { getProgrammeDuration, getProgrammeLessons } from "@/data/programmes";
 import { nextLesson } from "@/lib/wellbeing";
 import { useWellbeing } from "@/state/wellbeing";
 
@@ -23,13 +24,12 @@ export const Route = createFileRoute("/_authenticated/programme/complete")({
       {
         name: "description",
         content:
-          "Acknowledge your 15-day progress and choose an ongoing routine or a history-preserving new programme attempt.",
+          "Celebrate your progress and choose what comes next in your wellbeing journey.",
       },
       { property: "og:title", content: "Programme completion · Mind Reliever" },
       {
         property: "og:description",
-        content:
-          "Your 15-day progress is complete, with gentle choices for what comes next.",
+        content: "Your wellbeing progress, with gentle choices for what comes next.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -38,14 +38,37 @@ export const Route = createFileRoute("/_authenticated/programme/complete")({
   component: ProgrammeCompletePage,
 });
 
+const programmeNames = {
+  "30-day": "30-day programme",
+  "90-day": "90-day programme",
+  "365-day": "365-day programme",
+} as const;
+
 function ProgrammeCompletePage() {
   const { state, restartProgramme } = useWellbeing();
   const navigate = useNavigate();
   const [restartOpen, setRestartOpen] = useState(false);
-  const complete = state.completedDays.length === 15;
+
+  const programmeId = state.activeProgrammeId ?? "30-day";
+  const programmeDuration = getProgrammeDuration(programmeId);
+  const programmeName = programmeNames[programmeId];
+  const lessons = getProgrammeLessons(programmeId);
+
+  const programmeProgress = state.programmeProgress?.[programmeId];
+
+  const completedDays =
+    programmeProgress?.completedDays ??
+    (programmeId === "30-day" ? state.completedDays : []);
+
+  const completedCount = completedDays.length;
+  const complete = completedCount >= programmeDuration;
 
   if (!complete) {
-    const next = nextLesson(state.completedDays);
+    const next = nextLesson(
+      completedDays,
+      programmeDuration,
+      lessons,
+    );
 
     return (
       <div className="mx-auto max-w-xl py-12 text-center">
@@ -58,8 +81,8 @@ function ProgrammeCompletePage() {
         </h1>
 
         <p className="mt-3 text-sm leading-7 text-[#586B5B]">
-          You have completed {state.completedDays.length} of 15 days. Continue
-          from your next available lesson.
+          You have completed {completedCount} of {programmeDuration} days
+          in your {programmeName}. Continue from your next available lesson.
         </p>
 
         <Button
@@ -105,7 +128,7 @@ function ProgrammeCompletePage() {
           style={{ backgroundColor: "rgba(255,255,255,0.10)", color: "#F1F5ED" }}
         >
           <Sparkles className="size-4" style={{ color: "#D8E6CF" }} />
-          15 days complete
+          {programmeDuration} days complete
         </div>
 
         <h1
@@ -136,7 +159,7 @@ function ProgrammeCompletePage() {
           </div>
           <div className="text-left">
             <p className="text-2xl font-bold tracking-tight" style={{ color: "#FFFFFF" }}>
-              15 / 15
+              {programmeDuration} / {programmeDuration}
             </p>
             <p
               className="mt-1 text-[10px] font-bold uppercase tracking-[0.15em]"
@@ -157,8 +180,8 @@ function ProgrammeCompletePage() {
         </h2>
         <p className="mt-3 max-w-3xl text-sm leading-7 text-[#586B5B] sm:text-base">
           There is no automatic restart and no new sequence to complete.
-          Choose an ongoing routine, or voluntarily begin a fresh 15-day
-          attempt.
+          Choose an ongoing routine, or voluntarily begin a fresh attempt
+          of this programme.
         </p>
       </section>
 
@@ -226,12 +249,13 @@ function ProgrammeCompletePage() {
           </p>
 
           <h3 className="mt-2 font-display text-2xl font-semibold text-[#654B3D] sm:text-3xl">
-            Begin the 15 days again
+            Begin the programme again
           </h3>
 
           <p className="mt-3 flex-1 text-sm leading-7 text-[#725747]">
-            Start voluntarily from Day 1. This attempt stays in your history,
-            and no activity or statistics are deleted.
+            Start voluntarily from Day 1 of your {programmeName}. This
+            attempt stays in your history, and no activity or statistics
+            are deleted.
           </p>
 
           <Button
@@ -248,11 +272,11 @@ function ProgrammeCompletePage() {
       <Modal
         open={restartOpen}
         onOpenChange={setRestartOpen}
-        title="Start a fresh 15-day attempt?"
+        title="Start a fresh programme attempt?"
         description="Your completed attempt, previous reflections, check-ins, assessments, and activity history will all be preserved."
       >
         <div className="rounded-xl border border-[#D5E0D0] bg-[#EDF2E9] p-4 text-xs leading-6 text-[#465A48]">
-          The programme will return to Day 1. Previous lessons remain
+          The {programmeName} will return to Day 1. Previous lessons remain
           represented in your history and total statistics.
         </div>
 
@@ -267,7 +291,7 @@ function ProgrammeCompletePage() {
           <Button
             className="!bg-[#294B32] !text-white hover:!bg-[#365D3F]"
             onClick={() => {
-              restartProgramme();
+              restartProgramme(programmeId);
               setRestartOpen(false);
               toast.success(
                 "Your new attempt is ready. Previous history is preserved.",
