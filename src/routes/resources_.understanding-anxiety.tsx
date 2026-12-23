@@ -503,8 +503,8 @@ function UnderstandingAnxietyPage() {
                 At Mind Reliever, we believe that looking after your wellbeing
                 can start with small, achievable steps. Our app brings together
                 breathing exercises, relaxation activities, calming audio and
-                a structured 15-day programme to help you build supportive
-                habits.
+                structured programmes lasting 30, 90 or 365 days, giving you
+                different ways to build supportive habits at your own pace.
               </p>
 
               <p className="mb-6 text-base leading-8 text-[#536653]">
@@ -583,4 +583,5 @@ function UnderstandingAnxietyPage() {
     </main>
   );
 }
+
 
