@@ -27,6 +27,8 @@ import {
   isLegacyAssessment,
   weeklyActivity,
 } from "@/lib/wellbeing";
+import { getProgrammeDuration } from "@/data/programmes";
+import type { ProgrammeId } from "@/data/programmes/types";
 import { useWellbeing } from "@/state/wellbeing";
 
 export const Route = createFileRoute("/_authenticated/progress")({
@@ -62,22 +64,38 @@ const moodLabels = {
 function ProgressPage() {
   const { state } = useWellbeing();
 
+  const activeProgrammeId: ProgrammeId =
+    state.activeProgrammeId ?? "30-day";
+  const programmeDuration = getProgrammeDuration(activeProgrammeId);
+
+  const activeProgrammeProgress =
+    state.programmeProgress?.[activeProgrammeId];
+
+  const completedDays =
+    activeProgrammeProgress?.completedDays ??
+    (activeProgrammeId === "30-day" ? state.completedDays : []);
+
+  const completedCount = completedDays.length;
+  const isProgrammeComplete = completedCount >= programmeDuration;
+
+  const currentPercent = Math.min(
+    100,
+    Math.round((completedCount / programmeDuration) * 100),
+  );
+
   const streak = activityStreak(state.activities);
   const week = weeklyActivity(state.activities);
   const maxActivity = Math.max(1, ...week.map((day) => day.count));
-  const currentPercent = Math.round(
-    (state.completedDays.length / 15) * 100
-  );
 
   const previousLessons = state.programmeHistory.reduce(
     (sum, attempt) => sum + (attempt.completedDays?.length ?? 0),
-    0
+    0,
   );
 
-  const totalLessons = previousLessons + state.completedDays.length;
+  const totalLessons = previousLessons + completedCount;
 
   const exerciseSessions = state.activities.filter((item) =>
-    ["exercise", "breathing", "relaxation"].includes(item.kind)
+    ["exercise", "breathing", "relaxation"].includes(item.kind),
   ).length;
 
   return (
@@ -127,7 +145,7 @@ function ProgressPage() {
           <div className="mb-5 flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-[#D6E5D1]">
-                YOUR 15-DAY JOURNEY
+                YOUR {programmeDuration}-DAY JOURNEY
               </p>
               <h2 className="mt-2 font-display text-2xl">
                 Your programme
@@ -139,9 +157,9 @@ function ProgressPage() {
           </div>
 
           <p className="mb-5 text-sm leading-6 text-[#E0E9DC]">
-            {state.completedDays.length === 15
+            {isProgrammeComplete
               ? "This attempt is complete. Your next choice is waiting."
-              : `${15 - state.completedDays.length} days remain in this attempt.`}
+              : `${programmeDuration - completedCount} days remain in this attempt.`}
           </p>
 
           <div className="flex items-end justify-between gap-3">
@@ -149,7 +167,7 @@ function ProgressPage() {
               {currentPercent}%
             </p>
             <p className="pb-1 text-xs font-semibold text-[#D6E5D1]">
-              {state.completedDays.length} of 15 days
+              {completedCount} of {programmeDuration} days
             </p>
           </div>
 
@@ -170,13 +188,13 @@ function ProgressPage() {
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <ButtonLink
               to={
-                state.completedDays.length === 15
+                isProgrammeComplete
                   ? "/programme/complete"
                   : "/programme"
               }
               light
             >
-              {state.completedDays.length === 15
+              {isProgrammeComplete
                 ? "View completion choices"
                 : "Continue programme"}
             </ButtonLink>
@@ -480,3 +498,4 @@ function ButtonLink({
     </Link>
   );
 }
+
