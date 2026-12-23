@@ -61,33 +61,33 @@ const features = [
 
 const stages = [
   {
-    days: "DAYS 01—05",
-    title: "Understand where you are.",
+    days: "30 DAYS",
+    title: "A gentle place to begin.",
     description:
-      "Begin by noticing your thoughts, feelings and everyday patterns. Create a little space to understand what is going on.",
+      "Build a foundation for everyday wellbeing. Explore your thoughts and feelings, practise helpful techniques and begin developing positive habits at your own pace.",
     image:
       "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1200&q=85",
-    theme: "Awareness",
+    theme: "Getting started",
     number: "01",
   },
   {
-    days: "DAYS 06—10",
-    title: "Make room for calm.",
+    days: "90 DAYS",
+    title: "Make space for lasting progress.",
     description:
-      "Explore breathing, relaxation and simple ways to pause when life feels busy or overwhelming.",
+      "Give yourself more time to explore different aspects of wellbeing, strengthen helpful routines and develop practical ways to navigate everyday challenges.",
     image:
       "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=1200&q=85",
-    theme: "Relaxation",
+    theme: "Building consistency",
     number: "02",
   },
   {
-    days: "DAYS 11—15",
-    title: "Build helpful habits.",
+    days: "365 DAYS",
+    title: "A year of personal growth.",
     description:
-      "Bring together what you have explored and discover practical ways to support your everyday wellbeing.",
+      "Take a longer-term approach to your wellbeing. Explore new ideas, revisit useful practices and make time for reflection and gradual personal development.",
     image:
       "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=85",
-    theme: "Moving forward",
+    theme: "Long-term wellbeing",
     number: "03",
   },
 ];
@@ -96,7 +96,7 @@ const faqs = [
   {
     question: "What is Mind Reliever?",
     answer:
-      "Mind Reliever is an online wellbeing space with guided exercises, breathing practices, relaxation tools, ambient sounds and a structured 15-day programme.",
+      "Mind Reliever is an online wellbeing space with guided exercises, breathing practices, relaxation tools, ambient sounds and three structured wellbeing programmes lasting 30, 90 and 365 days.",
   },
   {
     question: "How much time do I need?",
@@ -104,9 +104,9 @@ const faqs = [
       "You can choose activities to suit the time you have available. The aim is to make it easier to build small moments of wellbeing into everyday life.",
   },
   {
-    question: "How does the 15-day programme work?",
+    question: "What are the 30, 90 and 365-day programmes?",
     answer:
-      "The programme is organised into three five-day stages. Each stage explores a different aspect of everyday wellbeing. You can work through it at your own pace.",
+      "Mind Reliever offers three separate programmes, each designed around a different length of journey. The 30-day programme offers a shorter introduction, the 90-day programme provides more time to explore and build helpful routines, and the 365-day programme offers a longer-term approach to everyday wellbeing. You can choose the programme that suits you and work through it at your own pace.",
   },
   {
     question: "Can I use the exercises whenever I need them?",
@@ -116,7 +116,7 @@ const faqs = [
   {
     question: "How much does Mind Reliever cost?",
     answer:
-      "Mind Reliever will offer a three-day free trial, followed by a choice of subscription plans. Full pricing and plan details will be displayed clearly before you decide to subscribe.",
+      "Mind Reliever offers a three-day free trial, followed by a choice of subscription plans. Full pricing and plan details will be displayed clearly before you decide to subscribe.",
   },
   {
     question: "Is Mind Reliever a replacement for professional support?",
@@ -213,7 +213,7 @@ function PhoneScreen() {
 
             <div className="mt-8">
               <p className="text-[9px] font-semibold uppercase tracking-[1.7px] text-[#82917f]">
-                YOUR 15-DAY JOURNEY
+                YOUR WELLBEING JOURNEY
               </p>
               <h3 className="mt-2 text-[28px] font-medium leading-[1.08] tracking-[-1.3px] text-[#24382d]">
                 A little progress.
@@ -232,7 +232,7 @@ function PhoneScreen() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#14291f]/75 via-transparent to-black/10" />
               <div className="absolute left-4 top-4 rounded-full border border-white/30 bg-white/20 px-3 py-1.5 text-[8px] font-semibold tracking-[1px] text-white backdrop-blur-md">
-                DAY 04 OF 15
+                YOUR NEXT STEP
               </div>
               <div className="absolute bottom-4 left-4 text-white">
                 <p className="text-[20px] font-semibold tracking-[-0.5px]">
@@ -409,8 +409,8 @@ function HomePage() {
 
             <p className="mt-8 max-w-[460px] text-[15px] leading-8 text-white/75 sm:text-[17px]">
               A guided space for everyday wellbeing. Explore practical
-              exercises, calming audio and a 15-day journey to help you make
-              time for yourself.
+              exercises, calming audio and three structured programmes
+              lasting 30, 90 and 365 days. Take things at your own pace.
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
@@ -439,7 +439,7 @@ function HomePage() {
               </span>
               <span className="flex items-center gap-2">
                 <Check size={14} className="text-[#c2d1b4]" />
-                A 15-day journey
+                Three programme choices
               </span>
             </div>
           </div>
@@ -577,7 +577,7 @@ function HomePage() {
               {[
                 "Choose an exercise to suit the moment.",
                 "Listen to guided relaxation and ambient sounds.",
-                "Work through the 15-day programme at your own pace.",
+                "Choose a 30, 90 or 365-day programme to suit your journey.",
               ].map((item) => (
                 <div key={item} className="flex items-start gap-3">
                   <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#d4dfce] text-[#527653]">
@@ -601,7 +601,7 @@ function HomePage() {
         </div>
       </section>
 
-      {/* 15 day programme */}
+      {/* Three wellbeing programmes */}
       <section
         id="how-it-works"
         className="scroll-mt-20 bg-[#f7f6f0] px-5 py-24 sm:px-8 lg:px-14 lg:py-32"
@@ -609,18 +609,19 @@ function HomePage() {
         <div className="mx-auto max-w-[1440px]">
           <div className="mx-auto max-w-[700px] text-center">
             <p className="text-[10px] font-semibold uppercase tracking-[2.3px] text-[#788b73]">
-              The 15-day programme
+              Three wellbeing programmes
             </p>
             <h2 className="mt-5 text-[43px] font-medium leading-[1.05] tracking-[-2px] text-[#293b2e] sm:text-[59px]">
-              A journey, in
+              Choose your
               <br />
               <span className="font-serif font-normal italic text-[#718b70]">
-                three stages.
+                own journey.
               </span>
             </h2>
             <p className="mx-auto mt-6 max-w-[500px] text-[14px] leading-7 text-[#788277]">
-              A structured introduction to everyday wellbeing, divided into
-              three manageable five-day stages.
+              Everyone's journey is different. Choose from three separate
+              programmes designed to give you time and space to focus on your
+              everyday wellbeing.
             </p>
           </div>
 
@@ -813,8 +814,9 @@ function HomePage() {
             </span>
           </h2>
           <p className="mx-auto mt-7 max-w-[480px] text-[14px] leading-7 text-white/65">
-            Explore practical tools, guided audio and a 15-day journey
-            designed to help you make more space for everyday wellbeing.
+            Explore practical tools, guided audio and three wellbeing
+            programmes lasting 30, 90 and 365 days. Find the journey that
+            feels right for you.
           </p>
           <div className="mt-10 flex justify-center">
             <StoreButtons light />
