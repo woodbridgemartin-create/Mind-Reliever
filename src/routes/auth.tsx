@@ -16,7 +16,6 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui';
 import { supabase } from '@/integrations/supabase/client';
-import { lovable } from '@/integrations/lovable';
 import { useAccount } from '@/state/account';
 import { sendWelcomeEmail } from '@/lib/account/support.functions';
 
@@ -65,7 +64,6 @@ function AuthPage() {
       localStorage.setItem(REFERRAL_STORAGE_KEY, code);
 
       const sessionKey = `${REFERRAL_SESSION_PREFIX}${code}`;
-
       if (!sessionStorage.getItem(sessionKey)) {
         void supabase.rpc('record_creator_referral_click', {
           p_code: code,
@@ -171,7 +169,6 @@ function AuthPage() {
         });
 
         if (result.error) throw result.error;
-
         // Navigation and referral attribution are handled by useEffect.
       }
     } catch (cause) {
@@ -185,18 +182,25 @@ function AuthPage() {
     }
   }
 
-  async function social(provider: 'google' | 'lovable') {
+  async function social() {
     setBusy(true);
     setError('');
 
     try {
-      const result = await lovable.auth.signInWithOAuth(provider, {
-        redirect_uri: `${window.location.origin}/auth`,
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth`,
+        },
       });
 
-      if (result.error) throw result.error;
-    } catch {
-      setError('Sign-in could not be completed. Please retry.');
+      if (error) throw error;
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : 'Google sign-in could not be completed. Please retry.',
+      );
       setBusy(false);
     }
   }
@@ -317,6 +321,7 @@ function AuthPage() {
                     >
                       Display name
                     </label>
+
                     <input
                       id="account-name"
                       className="h-13 w-full rounded-xl border border-[#DDE2D7] bg-[#FBFAF6] px-4 py-3 text-sm text-[#294536] outline-none transition placeholder:text-[#A0A99C] hover:border-[#B9C8B7] focus:border-[#54765B] focus:ring-4 focus:ring-[#54765B]/10"
@@ -337,11 +342,13 @@ function AuthPage() {
                   >
                     Email address
                   </label>
+
                   <div className="relative">
                     <Mail
                       size={18}
                       className="absolute left-4 top-1/2 -translate-y-1/2 text-[#879486]"
                     />
+
                     <input
                       id="account-email"
                       className="h-13 w-full rounded-xl border border-[#DDE2D7] bg-[#FBFAF6] py-3 pl-11 pr-4 text-sm text-[#294536] outline-none transition placeholder:text-[#A0A99C] hover:border-[#B9C8B7] focus:border-[#54765B] focus:ring-4 focus:ring-[#54765B]/10"
@@ -385,6 +392,7 @@ function AuthPage() {
                         size={18}
                         className="absolute left-4 top-1/2 -translate-y-1/2 text-[#879486]"
                       />
+
                       <input
                         id="account-password"
                         className="h-13 w-full rounded-xl border border-[#DDE2D7] bg-[#FBFAF6] py-3 pl-11 pr-12 text-sm text-[#294536] outline-none transition placeholder:text-[#A0A99C] hover:border-[#B9C8B7] focus:border-[#54765B] focus:ring-4 focus:ring-[#54765B]/10"
@@ -398,6 +406,7 @@ function AuthPage() {
                           mode === 'signup' ? 'new-password' : 'current-password'
                         }
                       />
+
                       <button
                         type="button"
                         onClick={() => setShowPassword((current) => !current)}
@@ -450,11 +459,13 @@ function AuthPage() {
                       ) : (
                         <LogIn size={17} />
                       )}
+
                       {mode === 'signup'
                         ? 'Create account'
                         : mode === 'forgot'
                           ? 'Send reset link'
                           : 'Sign in'}
+
                       <ArrowRight size={17} className="ml-auto" />
                     </>
                   )}
@@ -471,24 +482,15 @@ function AuthPage() {
                     <div className="h-px flex-1 bg-[#E1E3D9]" />
                   </div>
 
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 gap-3">
                     <Button
                       variant="outline"
                       disabled={busy}
                       className="h-12 rounded-xl border-[#DDE2D7] bg-[#FBFAF6] text-sm font-medium text-[#425746] hover:bg-[#EDF1E9]"
-                      onClick={() => void social('google')}
+                      onClick={() => void social()}
                     >
                       <span className="font-semibold text-base">G</span>
                       Google
-                    </Button>
-
-                    <Button
-                      variant="outline"
-                      disabled={busy}
-                      className="h-12 rounded-xl border-[#DDE2D7] bg-[#FBFAF6] text-sm font-medium text-[#425746] hover:bg-[#EDF1E9]"
-                      onClick={() => void social('lovable')}
-                    >
-                      Lovable
                     </Button>
                   </div>
                 </div>
@@ -541,3 +543,4 @@ function AuthPage() {
     </main>
   );
 }
+
