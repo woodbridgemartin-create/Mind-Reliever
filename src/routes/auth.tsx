@@ -1,6 +1,6 @@
 
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -22,6 +22,42 @@ import { sendWelcomeEmail } from '@/lib/account/support.functions';
 const REFERRAL_STORAGE_KEY = 'mindreliever_referral_code';
 const REFERRAL_SESSION_PREFIX = 'mindreliever_referral_click_';
 
+const GOOGLE_CLIENT_ID =
+  '552182990409-pb6hf7duh4lju1greh42uqaa7e1j18hu.apps.googleusercontent.com';
+
+type GoogleCredentialResponse = {
+  credential?: string;
+};
+
+type GoogleIdentity = {
+  initialize: (options: {
+    client_id: string;
+    nonce: string;
+    callback: (response: GoogleCredentialResponse) => void;
+  }) => void;
+  renderButton: (
+    element: HTMLElement,
+    options: {
+      theme: 'outline';
+      size: 'large';
+      text: 'continue_with';
+      shape: 'rectangular';
+      width: number;
+      logo_alignment: 'left';
+    },
+  ) => void;
+};
+
+declare global {
+  interface Window {
+    google?: {
+      accounts: {
+        id: GoogleIdentity;
+      };
+    };
+  }
+}
+
 export const Route = createFileRoute('/auth')({
   head: () => ({
     meta: [
@@ -40,9 +76,28 @@ export const Route = createFileRoute('/auth')({
   component: AuthPage,
 });
 
+function createNonce(): string {
+  const bytes = new Uint8Array(32);
+  crypto.getRandomValues(bytes);
+
+  return Array.from(bytes)
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
+async function hashNonce(nonce: string): Promise<string> {
+  const encoded = new TextEncoder().encode(nonce);
+  const digest = await crypto.subtle.digest('SHA-256', encoded);
+
+  return Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, '0'))
+    .join('');
+}
+
 function AuthPage() {
   const { user, loading } = useAccount();
   const navigate = useNavigate();
+  const googleButtonRef = useRef<HTMLDivElement>(null);
 
   const [mode, setMode] = useState<'signin' | 'signup' | 'forgot'>('signin');
   const [name, setName] = useState('');
@@ -64,6 +119,7 @@ function AuthPage() {
       localStorage.setItem(REFERRAL_STORAGE_KEY, code);
 
       const sessionKey = `${REFERRAL_SESSION_PREFIX}${code}`;
+
       if (!sessionStorage.getItem(sessionKey)) {
         void supabase.rpc('record_creator_referral_click', {
           p_code: code,
@@ -80,6 +136,125 @@ function AuthPage() {
       console.error('[Referral] Could not save referral:', cause);
     }
   }, []);
+
+  // Load Google's official sign-in button.
+  useEffect(() => {
+    if (mode !== 'signin') return;
+
+    let cancelled = false;
+    let script: HTMLScriptElement | null = null;
+    let scriptWasCreated = false;
+
+    async function renderGoogleButton() {
+      if (!window.google?.accounts?.id || !googleButtonRef.current) return;
+
+      try {
+        const rawNonce = createNonce();
+        const hashedNonce = await hashNonce(rawNonce);
+
+        if (cancelled || !googleButtonRef.current) return;
+
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          nonce: hashedNonce,
+          callback: async (response) => {
+            if (!response.credential) {
+              setError('Google did not return a sign-in credential. Please try again.');
+              return;
+            }
+
+            setBusy(true);
+            setError('');
+            setMessage('');
+
+            try {
+              const { error: signInError } =
+                await supabase.auth.signInWithIdToken({
+                  provider: 'google',
+                  token: response.credential,
+                  nonce: rawNonce,
+                });
+
+              if (signInError) throw signInError;
+            } catch (cause) {
+              console.error('[Google Sign-In] Failed:', cause);
+
+              setError(
+                cause instanceof Error
+                  ? cause.message
+                  : 'Google sign-in could not be completed. Please try again.',
+              );
+
+              // Prepare a fresh nonce for another attempt.
+              await renderGoogleButton();
+            } finally {
+              setBusy(false);
+            }
+          },
+        });
+
+        googleButtonRef.current.replaceChildren();
+
+        window.google.accounts.id.renderButton(
+          googleButtonRef.current,
+          {
+            theme: 'outline',
+            size: 'large',
+            text: 'continue_with',
+            shape: 'rectangular',
+            width: Math.min(
+              googleButtonRef.current.clientWidth || 360,
+              400,
+            ),
+            logo_alignment: 'left',
+          },
+        );
+      } catch (cause) {
+        console.error('[Google Sign-In] Button setup failed:', cause);
+        setError('Google sign-in could not be loaded. Please refresh and try again.');
+      }
+    }
+
+    function onScriptLoad() {
+      void renderGoogleButton();
+    }
+
+    function onScriptError() {
+      if (!cancelled) {
+        setError('Google sign-in could not be loaded. Please check your connection.');
+      }
+    }
+
+    if (window.google?.accounts?.id) {
+      void renderGoogleButton();
+    } else {
+      script = document.querySelector<HTMLScriptElement>(
+        'script[src="https://accounts.google.com/gsi/client"]',
+      );
+
+      if (!script) {
+        script = document.createElement('script');
+        script.src = 'https://accounts.google.com/gsi/client';
+        script.async = true;
+        script.defer = true;
+        scriptWasCreated = true;
+      }
+
+      script.addEventListener('load', onScriptLoad);
+      script.addEventListener('error', onScriptError);
+
+      if (scriptWasCreated) {
+        document.head.appendChild(script);
+      }
+    }
+
+    return () => {
+      cancelled = true;
+
+      script?.removeEventListener('load', onScriptLoad);
+      script?.removeEventListener('error', onScriptError);
+    };
+  }, [mode]);
 
   // Attribute the authenticated account before navigating.
   useEffect(() => {
@@ -169,7 +344,6 @@ function AuthPage() {
         });
 
         if (result.error) throw result.error;
-        // Navigation and referral attribution are handled by useEffect.
       }
     } catch (cause) {
       setError(
@@ -178,29 +352,6 @@ function AuthPage() {
           : 'Unable to continue. Please retry.',
       );
     } finally {
-      setBusy(false);
-    }
-  }
-
-  async function social() {
-    setBusy(true);
-    setError('');
-
-    try {
-      const { error } = await supabase.auth.signInWithOAuth({
-        provider: 'google',
-        options: {
-          redirectTo: `${window.location.origin}/auth`,
-        },
-      });
-
-      if (error) throw error;
-    } catch (cause) {
-      setError(
-        cause instanceof Error
-          ? cause.message
-          : 'Google sign-in could not be completed. Please retry.',
-      );
       setBusy(false);
     }
   }
@@ -482,16 +633,14 @@ function AuthPage() {
                     <div className="h-px flex-1 bg-[#E1E3D9]" />
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3">
-                    <Button
-                      variant="outline"
-                      disabled={busy}
-                      className="h-12 rounded-xl border-[#DDE2D7] bg-[#FBFAF6] text-sm font-medium text-[#425746] hover:bg-[#EDF1E9]"
-                      onClick={() => void social()}
-                    >
-                      <span className="font-semibold text-base">G</span>
-                      Google
-                    </Button>
+                  <div
+                    ref={googleButtonRef}
+                    className={`flex min-h-12 w-full justify-center transition-opacity ${
+                      busy ? 'pointer-events-none opacity-50' : ''
+                    }`}
+                    aria-label="Continue with Google"
+                  >
+                    <span className="sr-only">Loading Google sign-in</span>
                   </div>
                 </div>
               )}
@@ -543,4 +692,3 @@ function AuthPage() {
     </main>
   );
 }
-
