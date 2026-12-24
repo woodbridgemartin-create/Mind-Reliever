@@ -8,16 +8,17 @@ import {
   CreditCard,
   LockKeyhole,
   ShieldCheck,
-  Sparkles,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card, PageHeader } from "@/components/ui";
 import { membershipOptions, trialDays } from "@/lib/membership";
+import { readMembership } from "@/lib/membership.functions";
 import {
-  activateTrial,
-  readMembership,
-} from "@/lib/membership.functions";
+  buyPlaySubscription,
+  getPlayPrices,
+  restorePlayPurchases,
+} from "@/lib/google-play-billing";
 
 type MembershipData = {
   trial: {
@@ -34,14 +35,26 @@ type MembershipData = {
   serverNow: string;
 };
 
+type PlayPrice = {
+  itemId: string;
+  price: {
+    currency: string;
+    value: string;
+  };
+};
+
+const productIds: Record<string, string> = {
+  quarterly: "mindreliever_quarterly",
+  annual: "mindreliever_annual",
+};
+
 export const Route = createFileRoute("/_authenticated/subscription")({
   head: () => ({
     meta: [
       { title: "Membership · Mind Reliever" },
       {
         name: "description",
-        content:
-          "Manage your Mind Reliever membership and three-day trial.",
+        content: "Manage your Mind Reliever membership.",
       },
     ],
   }),
@@ -52,9 +65,12 @@ function SubscriptionPage() {
   const [membership, setMembership] =
     useState<MembershipData | null>(null);
 
+  const [prices, setPrices] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
-  const [activating, setActivating] = useState(false);
+  const [buying, setBuying] = useState<string | null>(null);
+  const [restoring, setRestoring] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [billingAvailable, setBillingAvailable] = useState(false);
 
   async function refreshMembership() {
     setLoading(true);
@@ -64,51 +80,91 @@ function SubscriptionPage() {
       const result = await readMembership();
       setMembership(result);
       return result;
-    } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : "Membership information could not be loaded.";
-
-      setError(message);
+    } catch {
+      setError("Membership information could not be verified. Please try again.");
       return null;
     } finally {
       setLoading(false);
     }
   }
 
+  async function loadPrices() {
+    try {
+      const details = await getPlayPrices();
+      const formatted: Record<string, string> = {};
+
+      for (const item of details as PlayPrice[]) {
+        formatted[item.itemId] = new Intl.NumberFormat(
+          navigator.language,
+          {
+            style: "currency",
+            currency: item.price.currency,
+          }
+        ).format(Number(item.price.value));
+      }
+
+      setPrices(formatted);
+      setBillingAvailable(true);
+    } catch {
+      setBillingAvailable(false);
+    }
+  }
+
   useEffect(() => {
     void refreshMembership();
+    void loadPrices();
   }, []);
 
-  async function handleActivateTrial() {
-    setActivating(true);
+  async function handlePurchase(productId: string) {
+    setBuying(productId);
     setError(null);
 
     try {
-      await activateTrial();
+      const result = await buyPlaySubscription(productId);
 
-      const result = await readMembership();
-
-      setMembership(result);
-
-      if (!result?.access) {
-        throw new Error(
-          "Your trial was requested, but access could not yet be verified. Please refresh the page."
-        );
+      if (!result?.verified) {
+        throw new Error("Your purchase could not be verified.");
       }
 
-      toast.success("Your 3-day free trial is now active.");
+      await refreshMembership();
+
+      toast.success("Your Google Play purchase has been verified.");
     } catch (err) {
       const message =
         err instanceof Error
           ? err.message
-          : "Your trial could not be activated.";
+          : "Purchase could not be completed.";
 
       setError(message);
       toast.error(message);
     } finally {
-      setActivating(false);
+      setBuying(null);
+    }
+  }
+
+  async function handleRestore() {
+    setRestoring(true);
+    setError(null);
+
+    try {
+      const count = await restorePlayPurchases();
+      const result = await refreshMembership();
+
+      if (count > 0 && result?.access) {
+        toast.success("Your membership has been restored.");
+      } else {
+        toast.info("No active Google Play membership was found.");
+      }
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Purchases could not be restored.";
+
+      setError(message);
+      toast.error(message);
+    } finally {
+      setRestoring(false);
     }
   }
 
@@ -121,11 +177,6 @@ function SubscriptionPage() {
 
   const membershipActive =
     Boolean(membership?.access) && !trialActive;
-
-  const canStartTrial =
-    Boolean(membership) &&
-    !membership?.access &&
-    !trial;
 
   const trialExpired = Boolean(trial) && !trialActive;
 
@@ -142,7 +193,7 @@ function SubscriptionPage() {
       <PageHeader
         eyebrow="YOUR MEMBERSHIP"
         title="One membership. Two ways to renew."
-        description="Choose quarterly or annual billing when subscriptions become available. Start your eligible free trial below."
+        description="Choose quarterly or annual membership through Google Play."
       />
 
       <Card className="mt-7 overflow-hidden rounded-2xl border border-[#D5E2D1] bg-[#FAF9F4] p-6 shadow-sm sm:p-7">
@@ -161,9 +212,8 @@ function SubscriptionPage() {
                 Checking your membership…
               </p>
             ) : error && !membership ? (
-              <p className="mt-2 text-sm leading-6 text-[#A15D48]">
-                Membership information could not be verified. Please try
-                again.
+              <p className="mt-2 text-sm text-[#A15D48]">
+                Membership could not be verified.
               </p>
             ) : trialActive ? (
               <>
@@ -171,15 +221,11 @@ function SubscriptionPage() {
                   <Check className="size-3.5" />
                   Free trial active
                 </Badge>
-
-                <p className="mt-3 text-sm leading-6 text-[#68786A]">
-                  Your three-day trial is active. Your programme lessons
-                  should now be available.
+                <p className="mt-3 text-sm text-[#68786A]">
+                  Your trial is active and your programme should be available.
                 </p>
-
                 <p className="mt-2 text-xs text-[#788578]">
-                  Trial ends:{" "}
-                  {new Date(trial!.expires_at).toLocaleString("en-GB")}
+                  Trial ends: {new Date(trial!.expires_at).toLocaleString("en-GB")}
                 </p>
               </>
             ) : membershipActive ? (
@@ -188,32 +234,36 @@ function SubscriptionPage() {
                   <Check className="size-3.5" />
                   Membership access active
                 </Badge>
-
-                <p className="mt-3 text-sm leading-6 text-[#68786A]">
-                  Your membership currently provides access to the
-                  programme.
+                <p className="mt-3 text-sm text-[#68786A]">
+                  Your membership currently provides programme access.
                 </p>
+                {membership?.membership?.access_until && (
+                  <p className="mt-2 text-xs text-[#788578]">
+                    Access until: {new Date(membership.membership.access_until).toLocaleString("en-GB")}
+                  </p>
+                )}
+                {membership?.membership?.cancel_at_period_end && (
+                  <p className="mt-2 text-xs text-[#956B52]">
+                    Your subscription is set not to renew.
+                  </p>
+                )}
               </>
             ) : trialExpired ? (
               <>
                 <Badge className="mt-3 border border-[#E5D8CD] bg-[#F3EAE2] text-[#956B52]">
                   Trial ended
                 </Badge>
-
-                <p className="mt-3 text-sm leading-6 text-[#68786A]">
-                  Your previous trial has expired. A second trial cannot be
-                  started using the same verified email.
+                <p className="mt-3 text-sm text-[#68786A]">
+                  Your previous trial has expired. Choose a membership below to continue.
                 </p>
               </>
             ) : (
               <>
                 <Badge className="mt-3 border border-[#E5D8CD] bg-[#F3EAE2] text-[#956B52]">
-                  No active trial or membership
+                  No active membership
                 </Badge>
-
-                <p className="mt-3 text-sm leading-6 text-[#68786A]">
-                  If you are eligible, you can start your free three-day
-                  trial below. No payment details are required.
+                <p className="mt-3 text-sm text-[#68786A]">
+                  Choose a membership below. Eligible new subscribers can receive a three-day Google Play trial.
                 </p>
               </>
             )}
@@ -223,208 +273,196 @@ function SubscriptionPage() {
         {error && (
           <div
             role="alert"
-            className="mt-5 rounded-xl border border-[#E8D8CE] bg-[#F8F0EA] p-4 text-sm leading-6 text-[#875B45]"
+            className="mt-5 rounded-xl border border-[#E8D8CE] bg-[#F8F0EA] p-4 text-sm text-[#875B45]"
           >
             {error}
           </div>
         )}
 
         <div className="mt-6 border-t border-[#E2E8DE] pt-5">
-          {canStartTrial && (
-            <Button
-              size="lg"
-              onClick={() => void handleActivateTrial()}
-              disabled={activating || loading}
-              className="w-full bg-[#294B32] text-white hover:bg-[#365D3F] sm:w-auto"
-            >
-              <Sparkles className="size-4" />
-              {activating ? "Activating your trial…" : "Start my free 3-day trial"}
-              {!activating && <ArrowRight className="size-4" />}
-            </Button>
-          )}
-
           {(trialActive || membershipActive) && (
-            <Button asChild className="bg-[#294B32] text-white hover:bg-[#365D3F]">
+            <Button asChild className="bg-[#294B32] text-white">
               <Link to="/programme">
-                Go to my programme
-                <ArrowRight />
+                Go to my programme <ArrowRight />
               </Link>
             </Button>
           )}
 
-          {trialExpired && (
-            <Button asChild variant="outline">
-              <Link to="/support">Contact membership support</Link>
-            </Button>
-          )}
-
-          {!membership && (
-            <Button
-              variant="outline"
-              onClick={() => void refreshMembership()}
-              disabled={loading}
-              className="border-[#B8CBB4] text-[#34543A]"
-            >
-              Try again
-            </Button>
-          )}
+          <Button
+            variant="outline"
+            onClick={() => void refreshMembership()}
+            disabled={loading}
+            className="ml-2 border-[#B8CBB4] text-[#34543A]"
+          >
+            Refresh status
+          </Button>
         </div>
       </Card>
 
       <div className="mt-9">
-        <div className="mb-5">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#66805F]">
-            Membership options
-          </p>
-          <h2 className="mt-2 font-display text-2xl font-semibold text-[#294B32]">
-            One membership, two billing options
-          </h2>
-          <p className="mt-2 text-sm leading-6 text-[#788578]">
-            Payment integration is not yet available. No subscription
-            payment can be taken through this page.
-          </p>
-        </div>
+        <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#66805F]">
+          Membership options
+        </p>
+        <h2 className="mt-2 font-display text-2xl font-semibold text-[#294B32]">
+          Choose your membership
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-[#788578]">
+          Payments are processed securely through Google Play.
+          Your eligible three-day trial and renewal terms are shown at checkout.
+        </p>
 
-        <div className="grid gap-5 sm:grid-cols-2">
-          {membershipOptions.map((plan) => (
-            <Card
-              key={plan.id}
-              className="flex flex-col rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 shadow-sm sm:p-7"
-            >
-              <div className="flex size-10 items-center justify-center rounded-xl bg-[#E8EFE5] text-[#456A49]">
-                <CreditCard className="size-5" />
-              </div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2">
+          {membershipOptions.map((plan) => {
+            const productId = productIds[plan.id];
 
-              <p className="mt-5 text-xs font-bold uppercase tracking-[0.12em] text-[#66805F]">
-                Mind Reliever membership
-              </p>
+            return (
+              <Card
+                key={plan.id}
+                className="flex flex-col rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 shadow-sm sm:p-7"
+              >
+                <div className="flex size-10 items-center justify-center rounded-xl bg-[#E8EFE5] text-[#456A49]">
+                  <CreditCard className="size-5" />
+                </div>
 
-              <h3 className="mt-2 font-display text-2xl font-semibold text-[#294B32]">
-                {plan.name}
-              </h3>
+                <p className="mt-5 text-xs font-bold uppercase tracking-[0.12em] text-[#66805F]">
+                  Mind Reliever membership
+                </p>
 
-              <p className="mt-3 text-sm text-[#788578]">
-                {plan.renewal}
-              </p>
+                <h3 className="mt-2 font-display text-2xl font-semibold text-[#294B32]">
+                  {plan.name}
+                </h3>
 
-              <p className="mt-6 text-2xl font-semibold text-[#344238]">
-                {plan.price}
-              </p>
+                <p className="mt-3 text-sm text-[#788578]">
+                  {plan.renewal}
+                </p>
 
-              <p className="mt-1 text-xs text-[#788578]">
-                Indicative planned price, not currently payable
-              </p>
+                <p className="mt-6 text-2xl font-semibold text-[#344238]">
+                  {prices[productId] ?? plan.price}
+                </p>
 
-              <ul className="my-6 flex-1 space-y-3 text-sm leading-6 text-[#68786A]">
-                <li className="flex gap-2">
-                  <Check className="mt-1 size-4 shrink-0 text-[#66805F]" />
-                  The same membership on either billing option
-                </li>
-                <li className="flex gap-2">
-                  <Check className="mt-1 size-4 shrink-0 text-[#66805F]" />
-                  {trialDays}-day trial for eligible new subscribers
-                </li>
-                <li className="flex gap-2">
-                  <Check className="mt-1 size-4 shrink-0 text-[#66805F]" />
-                  Your saved wellbeing history is retained
-                </li>
-              </ul>
+                <p className="mt-1 text-xs text-[#788578]">
+                  {prices[productId]
+                    ? "Price supplied by Google Play"
+                    : "Store price will be confirmed at checkout"}
+                </p>
 
-              <div className="mb-5 border-t border-[#E2E8DE] pt-4">
-                <Link
-                  to="/refunds"
-                  className="inline-flex items-center gap-1 text-sm font-semibold text-[#456A49] underline underline-offset-4 hover:text-[#294B32]"
+                <ul className="my-6 flex-1 space-y-3 text-sm leading-6 text-[#68786A]">
+                  <li className="flex gap-2">
+                    <Check className="mt-1 size-4 shrink-0 text-[#66805F]" />
+                    Full programme membership
+                  </li>
+                  <li className="flex gap-2">
+                    <Check className="mt-1 size-4 shrink-0 text-[#66805F]" />
+                    {trialDays}-day trial for eligible new subscribers
+                  </li>
+                  <li className="flex gap-2">
+                    <Check className="mt-1 size-4 shrink-0 text-[#66805F]" />
+                    Saved wellbeing history retained
+                  </li>
+                </ul>
+
+                <Button
+                  size="lg"
+                  disabled={!billingAvailable || buying !== null || loading || membershipActive || trialActive}
+                  onClick={() => void handlePurchase(productId)}
+                  className="w-full bg-[#294B32] text-white hover:bg-[#365D3F]"
                 >
-                  14-day refund policy and cancellations
-                  <ArrowRight className="size-4" />
-                </Link>
-              </div>
+                  {buying === productId
+                    ? "Opening Google Play…"
+                    : "Continue with Google Play"}
+                  {!buying && <ArrowRight className="size-4" />}
+                </Button>
 
-              <Badge className="w-fit border border-[#E5D8CD] bg-[#F3EAE2] text-[#956B52]">
-                Payments not connected
-              </Badge>
-            </Card>
-          ))}
+                {!billingAvailable && (
+                  <p className="mt-3 text-xs leading-5 text-[#956B52]">
+                    Open the installed Mind Reliever Android app to use Google Play checkout.
+                  </p>
+                )}
+
+                <div className="mt-5 border-t border-[#E2E8DE] pt-4">
+                  <Link
+                    to="/refunds"
+                    className="text-sm font-semibold text-[#456A49] underline underline-offset-4"
+                  >
+                    Refund policy and cancellations
+                  </Link>
+                </div>
+              </Card>
+            );
+          })}
         </div>
       </div>
 
       <section className="mt-9 rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 sm:p-7">
         <h2 className="font-display text-xl font-semibold text-[#294B32]">
+          Restore a previous purchase
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-[#788578]">
+          If you have already subscribed through Google Play, restore your purchase to reconnect it to your account.
+        </p>
+        <Button
+          variant="outline"
+          onClick={() => void handleRestore()}
+          disabled={!billingAvailable || restoring}
+          className="mt-4 border-[#B8CBB4] text-[#34543A]"
+        >
+          {restoring ? "Checking purchases…" : "Restore purchases"}
+        </Button>
+      </section>
+
+      <section className="mt-9 rounded-2xl border border-[#DDE5D8] bg-[#FAF9F4] p-6 sm:p-7">
+        <h2 className="font-display text-xl font-semibold text-[#294B32]">
           Trial, renewal and cancellation
         </h2>
-
         <div className="mt-5 grid gap-5 sm:grid-cols-3">
           <div>
             <Clock3 className="size-5 text-[#66805F]" />
-            <h3 className="mt-3 text-sm font-semibold text-[#344238]">
-              Three-day trial
-            </h3>
+            <h3 className="mt-3 text-sm font-semibold">Three-day trial</h3>
             <p className="mt-2 text-xs leading-6 text-[#788578]">
-              Eligible new subscribers receive three days of membership
-              access. The trial starts only when you activate it.
+              Eligible new subscribers receive a three-day trial through Google Play.
             </p>
           </div>
-
           <div>
             <CreditCard className="size-5 text-[#66805F]" />
-            <h3 className="mt-3 text-sm font-semibold text-[#344238]">
-              Clear renewal terms
-            </h3>
+            <h3 className="mt-3 text-sm font-semibold">Clear renewal terms</h3>
             <p className="mt-2 text-xs leading-6 text-[#788578]">
-              Quarterly subscriptions are planned to renew every three
-              months; annual subscriptions every twelve months. Payment
-              terms will be shown before purchase.
+              Quarterly subscriptions renew every three months; annual subscriptions every twelve months.
             </p>
           </div>
-
           <div>
             <LockKeyhole className="size-5 text-[#66805F]" />
-            <h3 className="mt-3 text-sm font-semibold text-[#344238]">
-              Your data stays yours
-            </h3>
+            <h3 className="mt-3 text-sm font-semibold">Your data stays yours</h3>
             <p className="mt-2 text-xs leading-6 text-[#788578]">
-              Membership expiry does not delete your saved wellbeing
-              information or block account and billing support.
+              Membership expiry does not delete your saved wellbeing information.
             </p>
           </div>
         </div>
-
         <p className="mt-5 border-t border-[#E2E8DE] pt-4 text-sm text-[#788578]">
           Please read our{" "}
-          <Link
-            to="/refunds"
-            className="font-semibold text-[#456A49] underline underline-offset-4 hover:text-[#294B32]"
-          >
+          <Link to="/refunds" className="font-semibold text-[#456A49] underline">
             refund and cancellation policy
           </Link>{" "}
-          before purchasing a membership.
+          before purchasing.
         </p>
       </section>
 
       <section className="mt-8 border-t border-[#DDE5D8] pt-6">
         <h2 className="text-base font-semibold text-[#344238]">
-          Android payment options
+          Need membership help?
         </h2>
-
-        <p className="mt-2 text-sm leading-7 text-[#788578]">
-          Google Play purchases are not configured. Stripe will remain
-          unavailable in the Android app until the applicable Google Play
-          billing requirements are satisfied.
-        </p>
-
         <Button
           asChild
           variant="outline"
           className="mt-4 border-[#B8CBB4] text-[#34543A]"
         >
           <Link to="/support">
-            Membership and billing help
-            <ArrowRight />
+            Contact support <ArrowRight />
           </Link>
         </Button>
       </section>
     </div>
   );
 }
+
 
 
