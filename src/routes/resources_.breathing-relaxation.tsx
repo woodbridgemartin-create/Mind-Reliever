@@ -23,17 +23,13 @@ const articleDescription =
 
 const downloadUrl = "https://mindreliever.com/#download";
 
-const googlePlayUrl =
-  "https://play.google.com/store/search?q=Mind%20Reliever&c=apps";
-
 const images = {
-  hero: "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1800&q=85",
-
+  hero:
+    "https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=1800",
   breathing:
-    "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1400&q=85",
-
+    "https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg?auto=compress&cs=tinysrgb&w=1400",
   reflection:
-    "https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=1400&q=85",
+    "https://images.pexels.com/photos/3759657/pexels-photo-3759657.jpeg?auto=compress&cs=tinysrgb&w=1400",
 };
 
 const articleSchema = {
@@ -128,7 +124,6 @@ function BreathingRelaxationPage() {
   return (
     <main className="min-h-screen bg-[#F5F3EA] text-[#294B32]">
       <article className="mx-auto max-w-5xl px-5 pb-20 pt-8 sm:px-8 lg:px-10">
-
         <a
           href="/resources"
           className="mb-8 inline-flex items-center gap-2 text-sm font-medium text-[#55745B] transition hover:text-[#294B32]"
@@ -160,9 +155,7 @@ function BreathingRelaxationPage() {
               <BookOpen size={16} />
               Mind Reliever
             </span>
-
             <span>{publishedDate}</span>
-
             <span className="inline-flex items-center gap-2">
               <Clock size={16} />
               6–8 minute read
@@ -174,14 +167,13 @@ function BreathingRelaxationPage() {
         <div className="mb-12 overflow-hidden rounded-3xl">
           <img
             src={images.hero}
-            alt="A peaceful person taking a quiet moment for mindfulness"
+            alt="A quiet, softly lit moment of relaxation"
             className="h-[260px] w-full object-cover sm:h-[420px]"
             fetchPriority="high"
           />
         </div>
 
         <div className="mx-auto max-w-3xl">
-
           <section className="mb-12">
             <h2 className="mb-5 font-serif text-3xl font-medium text-[#203E31]">
               Why take a moment to focus on your breathing?
@@ -212,7 +204,7 @@ function BreathingRelaxationPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.breathing}
-              alt="A person practising a gentle relaxation exercise"
+              alt="A calm and comfortable setting for practising breathing exercises"
               className="h-[240px] w-full object-cover sm:h-[350px]"
               loading="lazy"
             />
@@ -337,7 +329,7 @@ function BreathingRelaxationPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.reflection}
-              alt="A peaceful green landscape offering a moment of quiet reflection"
+              alt="A quiet natural setting for a moment of reflection"
               className="h-[240px] w-full object-cover sm:h-[350px]"
               loading="lazy"
             />
@@ -443,13 +435,10 @@ function BreathingRelaxationPage() {
               space for yourself, one small step at a time.
             </p>
           </section>
-
         </div>
 
-        {/* App download call to action */}
-        <section
-          className="my-16 overflow-hidden rounded-3xl bg-[#203E31] px-7 py-12 text-center text-white sm:px-12 sm:py-16"
-        >
+        {/* App call to action */}
+        <section className="my-16 overflow-hidden rounded-3xl bg-[#203E31] px-7 py-12 text-center text-white sm:px-12 sm:py-16">
           <div className="mx-auto max-w-2xl">
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-[#C2D1B4]">
               <Wind size={27} strokeWidth={1.5} />
@@ -476,10 +465,6 @@ function BreathingRelaxationPage() {
               Explore Mind Reliever
               <ArrowRight size={17} />
             </a>
-
-            <p className="mt-5 text-xs leading-6 text-white/55">
-              Visit our download section to find the app.
-            </p>
           </div>
         </section>
 
@@ -506,8 +491,8 @@ function BreathingRelaxationPage() {
           It is not a medical service or a substitute for
           professional support.
         </p>
-
       </article>
     </main>
   );
 }
+
