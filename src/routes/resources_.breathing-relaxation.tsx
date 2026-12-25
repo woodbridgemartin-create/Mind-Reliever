@@ -25,11 +25,11 @@ const downloadUrl = "https://mindreliever.com/#download";
 
 const images = {
   hero:
-    "https://images.pexels.com/photos/3768131/pexels-photo-3768131.jpeg?auto=compress&cs=tinysrgb&w=1800",
+    "https://images.pexels.com/photos/6962541/pexels-photo-6962541.jpeg?auto=compress&dpr=1&h=750&w=1260",
   breathing:
-    "https://images.pexels.com/photos/3822622/pexels-photo-3822622.jpeg?auto=compress&cs=tinysrgb&w=1400",
+    "https://images.pexels.com/photos/17832444/pexels-photo-17832444/free-photo-of-side-view-of-young-woman-breathing-air.jpeg?auto=compress&dpr=1&h=750&w=1260",
   reflection:
-    "https://images.pexels.com/photos/3759657/pexels-photo-3759657.jpeg?auto=compress&cs=tinysrgb&w=1400",
+    "https://images.pexels.com/photos/9741068/pexels-photo-9741068.jpeg?auto=compress&dpr=1&h=750&w=1260",
 };
 
 const articleSchema = {
@@ -167,7 +167,7 @@ function BreathingRelaxationPage() {
         <div className="mb-12 overflow-hidden rounded-3xl">
           <img
             src={images.hero}
-            alt="A quiet, softly lit moment of relaxation"
+            alt="Two people taking a moment to practise gentle breathing outdoors in a green park."
             className="h-[260px] w-full object-cover sm:h-[420px]"
             fetchPriority="high"
           />
@@ -204,7 +204,7 @@ function BreathingRelaxationPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.breathing}
-              alt="A calm and comfortable setting for practising breathing exercises"
+              alt="A close-up side profile of a woman enjoying a quiet breath of fresh air outdoors."
               className="h-[240px] w-full object-cover sm:h-[350px]"
               loading="lazy"
             />
@@ -329,7 +329,7 @@ function BreathingRelaxationPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.reflection}
-              alt="A quiet natural setting for a moment of reflection"
+              alt="A woman enjoying the fresh sea air in a peaceful coastal setting."
               className="h-[240px] w-full object-cover sm:h-[350px]"
               loading="lazy"
             />
@@ -495,4 +495,3 @@ function BreathingRelaxationPage() {
     </main>
   );
 }
-
