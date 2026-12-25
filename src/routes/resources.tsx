@@ -39,8 +39,8 @@ const topics = [
       "Explore everyday anxiety, how it can affect us and practical ways to understand what we are feeling.",
     href: "/resources/understanding-anxiety",
     image:
-      "https://images.pexels.com/photos/5542977/pexels-photo-5542977.jpeg?auto=compress&cs=tinysrgb&w=1200",
-    imageAlt: "A woman sitting outdoors looking stressed and touching her forehead",
+      "https://images.pexels.com/photos/17458315/pexels-photo-17458315.jpeg",
+    imageAlt: "A black and white outdoor portrait of a woman expressing anxiety",
     readTime: "6 minute read",
   },
   {
