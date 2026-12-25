@@ -14,11 +14,11 @@ const publishedDate = "21 December 2026";
 
 const images = {
   hero:
-    "https://images.pexels.com/photos/6383160/pexels-photo-6383160.jpeg?cs=srgb&dl=pexels-liza-summer-6383160.jpg&fm=jpg",
+    "https://migrainetrail.com/blog/early-warning-signs-migraine.webp",
   reflection:
-    "https://images.pexels.com/photos/29354036/pexels-photo-29354036.jpeg?cs=srgb&dl=pexels-yi-ren-57040649-29354036.jpg&fm=jpg",
+    "https://static.wixstatic.com/media/cf8b95_5e97ef50883246d9ba28b26c4ccac247~mv2.png/v1/fill/w_1000%2Ch_571%2Cal_c%2Cq_90%2Cusm_0.66_1.00_0.01/cf8b95_5e97ef50883246d9ba28b26c4ccac247~mv2.png",
   journaling:
-    "https://images.pexels.com/photos/7255300/pexels-photo-7255300.jpeg?cs=srgb&dl=pexels-mart-production-7255300.jpg&fm=jpg",
+    "https://images.squarespace-cdn.com/content/v1/61ef045ff4c9615d7461514b/19cff215-6f02-4272-b4c1-18de508806e4/notebook_storytelling_midjourney-min.png",
 };
 
 const articleUrl =
@@ -186,7 +186,7 @@ function UnderstandingAnxietyPage() {
         <div className="mb-12 overflow-hidden rounded-3xl">
           <img
             src={images.hero}
-            alt="A thoughtful moment beside a window in a softly lit home"
+            alt="A woman sitting quietly in a naturally lit, comfortable home"
             className="h-[260px] w-full object-cover sm:h-[420px]"
           />
         </div>
@@ -258,7 +258,7 @@ function UnderstandingAnxietyPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.reflection}
-              alt="A quiet moment of personal reflection beside a window"
+              alt="A quiet, naturally lit living space with soft neutral furnishings"
               className="h-[240px] w-full object-cover sm:h-[350px]"
             />
           </div>
@@ -428,7 +428,7 @@ function UnderstandingAnxietyPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.journaling}
-              alt="A person writing their thoughts in a notebook"
+              alt="An open notebook with handwritten notes and a pen in natural light"
               className="h-[240px] w-full object-cover sm:h-[350px]"
             />
           </div>
@@ -604,5 +604,4 @@ function UnderstandingAnxietyPage() {
     </main>
   );
 }
-
 
