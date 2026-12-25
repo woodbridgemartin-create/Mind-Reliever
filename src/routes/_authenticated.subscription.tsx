@@ -13,7 +13,10 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Badge, Button, Card, PageHeader } from "@/components/ui";
 import { membershipOptions, trialDays } from "@/lib/membership";
-import { readMembership } from "@/lib/membership.functions";
+import {
+  activateTrial,
+  readMembership,
+} from "@/lib/membership.functions";
 import {
   buyPlaySubscription,
   getPlayPrices,
@@ -68,6 +71,7 @@ function SubscriptionPage() {
   const [prices, setPrices] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [buying, setBuying] = useState<string | null>(null);
+  const [trialActivating, setTrialActivating] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [billingAvailable, setBillingAvailable] = useState(false);
@@ -81,10 +85,45 @@ function SubscriptionPage() {
       setMembership(result);
       return result;
     } catch {
-      setError("Membership information could not be verified. Please try again.");
+      setError(
+        "Membership information could not be verified. Please try again."
+      );
       return null;
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleActivateTrial() {
+    setTrialActivating(true);
+    setError(null);
+
+    try {
+      const result = await activateTrial();
+
+      if (!result?.activated) {
+        throw new Error("Your free trial could not be activated.");
+      }
+
+      const updated = await refreshMembership();
+
+      if (!updated?.trial) {
+        throw new Error(
+          "Your trial was activated, but its status could not be refreshed. Please refresh your membership status."
+        );
+      }
+
+      toast.success("Your 3-day free trial is now active.");
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : "Your free trial could not be activated.";
+
+      setError(message);
+      toast.error(message);
+    } finally {
+      setTrialActivating(false);
     }
   }
 
@@ -180,6 +219,13 @@ function SubscriptionPage() {
 
   const trialExpired = Boolean(trial) && !trialActive;
 
+  const canActivateTrial =
+    !loading &&
+    Boolean(membership) &&
+    !trial &&
+    !membership?.membership &&
+    !membershipActive;
+
   return (
     <div className="mx-auto max-w-4xl pb-10 text-[#344238]">
       <Link
@@ -193,7 +239,7 @@ function SubscriptionPage() {
       <PageHeader
         eyebrow="YOUR MEMBERSHIP"
         title="One membership. Two ways to renew."
-        description="Choose quarterly or annual membership through Google Play."
+        description="Start with a free trial or choose quarterly or annual membership through Google Play."
       />
 
       <Card className="mt-7 overflow-hidden rounded-2xl border border-[#D5E2D1] bg-[#FAF9F4] p-6 shadow-sm sm:p-7">
@@ -225,7 +271,8 @@ function SubscriptionPage() {
                   Your trial is active and your programme should be available.
                 </p>
                 <p className="mt-2 text-xs text-[#788578]">
-                  Trial ends: {new Date(trial!.expires_at).toLocaleString("en-GB")}
+                  Trial ends:{" "}
+                  {new Date(trial!.expires_at).toLocaleString("en-GB")}
                 </p>
               </>
             ) : membershipActive ? (
@@ -239,7 +286,10 @@ function SubscriptionPage() {
                 </p>
                 {membership?.membership?.access_until && (
                   <p className="mt-2 text-xs text-[#788578]">
-                    Access until: {new Date(membership.membership.access_until).toLocaleString("en-GB")}
+                    Access until:{" "}
+                    {new Date(
+                      membership.membership.access_until
+                    ).toLocaleString("en-GB")}
                   </p>
                 )}
                 {membership?.membership?.cancel_at_period_end && (
@@ -263,7 +313,7 @@ function SubscriptionPage() {
                   No active membership
                 </Badge>
                 <p className="mt-3 text-sm text-[#68786A]">
-                  Choose a membership below. Eligible new subscribers can receive a three-day Google Play trial.
+                  Eligible new members can activate a three-day free trial directly through Mind Reliever.
                 </p>
               </>
             )}
@@ -299,16 +349,43 @@ function SubscriptionPage() {
         </div>
       </Card>
 
+      {canActivateTrial && (
+        <Card className="mt-6 rounded-2xl border border-[#C8DCC3] bg-[#E8EFE5] p-6">
+          <h2 className="font-display text-xl font-semibold text-[#294B32]">
+            Start your 3-day free trial
+          </h2>
+
+          <p className="mt-2 text-sm leading-6 text-[#456A49]">
+            Activate your free trial directly through Mind Reliever.
+            No Google Play checkout or payment card is required.
+          </p>
+
+          <Button
+            size="lg"
+            disabled={trialActivating || buying !== null}
+            onClick={() => void handleActivateTrial()}
+            className="mt-5 w-full bg-[#294B32] text-white hover:bg-[#365D3F]"
+          >
+            {trialActivating
+              ? "Activating your free trial…"
+              : "Activate my 3-day free trial"}
+            {!trialActivating && <ArrowRight className="size-4" />}
+          </Button>
+        </Card>
+      )}
+
       <div className="mt-9">
         <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#66805F]">
           Membership options
         </p>
+
         <h2 className="mt-2 font-display text-2xl font-semibold text-[#294B32]">
           Choose your membership
         </h2>
+
         <p className="mt-2 text-sm leading-6 text-[#788578]">
           Payments are processed securely through Google Play.
-          Your eligible three-day trial and renewal terms are shown at checkout.
+          The separate three-day free trial is activated directly through Mind Reliever.
         </p>
 
         <div className="mt-5 grid gap-5 sm:grid-cols-2">
@@ -353,7 +430,7 @@ function SubscriptionPage() {
                   </li>
                   <li className="flex gap-2">
                     <Check className="mt-1 size-4 shrink-0 text-[#66805F]" />
-                    {trialDays}-day trial for eligible new subscribers
+                    {trialDays}-day free trial available separately for eligible new members
                   </li>
                   <li className="flex gap-2">
                     <Check className="mt-1 size-4 shrink-0 text-[#66805F]" />
@@ -363,7 +440,13 @@ function SubscriptionPage() {
 
                 <Button
                   size="lg"
-                  disabled={!billingAvailable || buying !== null || loading || membershipActive || trialActive}
+                  disabled={
+                    !billingAvailable ||
+                    buying !== null ||
+                    loading ||
+                    membershipActive ||
+                    trialActive
+                  }
                   onClick={() => void handlePurchase(productId)}
                   className="w-full bg-[#294B32] text-white hover:bg-[#365D3F]"
                 >
@@ -397,9 +480,11 @@ function SubscriptionPage() {
         <h2 className="font-display text-xl font-semibold text-[#294B32]">
           Restore a previous purchase
         </h2>
+
         <p className="mt-2 text-sm leading-6 text-[#788578]">
           If you have already subscribed through Google Play, restore your purchase to reconnect it to your account.
         </p>
+
         <Button
           variant="outline"
           onClick={() => void handleRestore()}
@@ -414,14 +499,16 @@ function SubscriptionPage() {
         <h2 className="font-display text-xl font-semibold text-[#294B32]">
           Trial, renewal and cancellation
         </h2>
+
         <div className="mt-5 grid gap-5 sm:grid-cols-3">
           <div>
             <Clock3 className="size-5 text-[#66805F]" />
             <h3 className="mt-3 text-sm font-semibold">Three-day trial</h3>
             <p className="mt-2 text-xs leading-6 text-[#788578]">
-              Eligible new subscribers receive a three-day trial through Google Play.
+              Eligible new members can activate a three-day trial directly through Mind Reliever, without Google Play checkout.
             </p>
           </div>
+
           <div>
             <CreditCard className="size-5 text-[#66805F]" />
             <h3 className="mt-3 text-sm font-semibold">Clear renewal terms</h3>
@@ -429,6 +516,7 @@ function SubscriptionPage() {
               Quarterly subscriptions renew every three months; annual subscriptions every twelve months.
             </p>
           </div>
+
           <div>
             <LockKeyhole className="size-5 text-[#66805F]" />
             <h3 className="mt-3 text-sm font-semibold">Your data stays yours</h3>
@@ -437,9 +525,13 @@ function SubscriptionPage() {
             </p>
           </div>
         </div>
+
         <p className="mt-5 border-t border-[#E2E8DE] pt-4 text-sm text-[#788578]">
           Please read our{" "}
-          <Link to="/refunds" className="font-semibold text-[#456A49] underline">
+          <Link
+            to="/refunds"
+            className="font-semibold text-[#456A49] underline"
+          >
             refund and cancellation policy
           </Link>{" "}
           before purchasing.
@@ -450,6 +542,7 @@ function SubscriptionPage() {
         <h2 className="text-base font-semibold text-[#344238]">
           Need membership help?
         </h2>
+
         <Button
           asChild
           variant="outline"
@@ -463,6 +556,5 @@ function SubscriptionPage() {
     </div>
   );
 }
-
 
 
