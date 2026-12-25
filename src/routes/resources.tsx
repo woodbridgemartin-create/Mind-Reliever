@@ -1,4 +1,5 @@
 
+
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -39,8 +40,8 @@ const topics = [
       "Explore everyday anxiety, how it can affect us and practical ways to understand what we are feeling.",
     href: "/resources/understanding-anxiety",
     image:
-      "https://images.pexels.com/photos/17458315/pexels-photo-17458315.jpeg",
-    imageAlt: "A black and white outdoor portrait of a woman expressing anxiety",
+      "https://cdn.pixabay.com/photo/2023/07/03/14/09/woman-8104307_1280.jpg",
+    imageAlt: "A woman showing signs of stress and worry in natural light",
     readTime: "6 minute read",
   },
   {
@@ -320,4 +321,3 @@ function ResourcesPage() {
     </main>
   );
 }
-
