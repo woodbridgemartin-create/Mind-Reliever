@@ -13,11 +13,12 @@ import {
 const publishedDate = "21 December 2026";
 
 const images = {
-  hero: "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1800&q=85",
+  hero:
+    "https://images.pexels.com/photos/6383160/pexels-photo-6383160.jpeg?cs=srgb&dl=pexels-liza-summer-6383160.jpg&fm=jpg",
   reflection:
-    "https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=1400&q=85",
+    "https://images.pexels.com/photos/29354036/pexels-photo-29354036.jpeg?cs=srgb&dl=pexels-yi-ren-57040649-29354036.jpg&fm=jpg",
   journaling:
-    "https://images.unsplash.com/photo-1455390582262-044cdead277a?auto=format&fit=crop&w=1400&q=85",
+    "https://images.pexels.com/photos/7255300/pexels-photo-7255300.jpeg?cs=srgb&dl=pexels-mart-production-7255300.jpg&fm=jpg",
 };
 
 const articleUrl =
@@ -29,7 +30,7 @@ const articleTitle =
 const articleDescription =
   "Understand everyday anxiety, recognise common symptoms and explore practical ways to feel calmer. Discover supportive techniques and when to seek help.";
 
-const downloadUrl = "https://mindreliever.com/resources#download";
+const downloadUrl = "https://mindreliever.com/#download";
 
 const articleSchema = {
   "@context": "https://schema.org",
@@ -177,7 +178,7 @@ function UnderstandingAnxietyPage() {
             href={downloadUrl}
             className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#294B32] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#203E31]"
           >
-            Download the app
+            Discover Mind Reliever
             <ArrowRight size={17} />
           </a>
         </div>
@@ -185,7 +186,7 @@ function UnderstandingAnxietyPage() {
         <div className="mb-12 overflow-hidden rounded-3xl">
           <img
             src={images.hero}
-            alt="A calm, light-filled everyday workspace"
+            alt="A thoughtful moment beside a window in a softly lit home"
             className="h-[260px] w-full object-cover sm:h-[420px]"
           />
         </div>
@@ -257,7 +258,7 @@ function UnderstandingAnxietyPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.reflection}
-              alt="A quiet moment to pause and reflect"
+              alt="A quiet moment of personal reflection beside a window"
               className="h-[240px] w-full object-cover sm:h-[350px]"
             />
           </div>
@@ -427,7 +428,7 @@ function UnderstandingAnxietyPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.journaling}
-              alt="Writing thoughts in a notebook"
+              alt="A person writing their thoughts in a notebook"
               className="h-[240px] w-full object-cover sm:h-[350px]"
             />
           </div>
@@ -537,7 +538,7 @@ function UnderstandingAnxietyPage() {
                 href={downloadUrl}
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#294B32] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#203E31]"
               >
-                Download the Mind Reliever app
+                Discover Mind Reliever
                 <ArrowRight size={17} />
               </a>
             </div>
@@ -592,7 +593,7 @@ function UnderstandingAnxietyPage() {
                   Make space for a more balanced you.
                 </h2>
                 <p className="mt-3 text-sm text-[#E0E8DC]">
-                  Discover and download the Mind Reliever app.
+                  Discover Mind Reliever.
                 </p>
               </div>
               <ArrowRight size={25} className="shrink-0" />
@@ -603,6 +604,5 @@ function UnderstandingAnxietyPage() {
     </main>
   );
 }
-
 
 
