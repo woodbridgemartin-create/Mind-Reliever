@@ -50,8 +50,8 @@ const topics = [
       "Discover simple breathing practices and relaxation techniques to help you pause and unwind.",
     href: "/resources/breathing-relaxation",
     image:
-      "https://images.unsplash.com/photo-1771924648531-94af2b79dc96?auto=format&fit=crop&w=1200&q=85",
-    imageAlt: "A comfortable living room with soft natural light and a calm atmosphere",
+      "https://images.pexels.com/photos/4909463/pexels-photo-4909463.jpeg?auto=compress&cs=tinysrgb&w=1200",
+    imageAlt: "A peaceful outdoor portrait in natural light",
     readTime: "6–8 minute read",
   },
   {
@@ -320,3 +320,4 @@ function ResourcesPage() {
     </main>
   );
 }
+
