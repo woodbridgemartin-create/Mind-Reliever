@@ -1,4 +1,5 @@
 
+
 import { createFileRoute } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -25,7 +26,7 @@ const downloadUrl = "https://mindreliever.com/#download";
 
 const images = {
   hero:
-    "https://images.pexels.com/photos/6962541/pexels-photo-6962541.jpeg?auto=compress&dpr=1&h=750&w=1260",
+    "https://images.pexels.com/photos/29171780/pexels-photo-29171780.jpeg?auto=compress&cs=tinysrgb&w=1800",
   breathing:
     "https://images.pexels.com/photos/17832444/pexels-photo-17832444/free-photo-of-side-view-of-young-woman-breathing-air.jpeg?auto=compress&dpr=1&h=750&w=1260",
   reflection:
@@ -137,7 +138,7 @@ function BreathingRelaxationPage() {
             <Leaf size={17} />
             Mind Reliever
             <span className="text-[#A5B19F]">·</span>
-            Breathing & relaxation
+            Wellbeing
           </div>
 
           <h1 className="max-w-4xl font-serif text-4xl font-medium leading-tight tracking-tight text-[#203E31] sm:text-5xl lg:text-6xl">
@@ -163,11 +164,32 @@ function BreathingRelaxationPage() {
           </div>
         </header>
 
+        {/* Introductory Mind Reliever panel */}
+        <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-[#DCE1D5] bg-[#EEF0E7] p-6 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="font-semibold text-[#294B32]">
+              Looking for practical ways to support your wellbeing?
+            </p>
+            <p className="mt-1 text-sm leading-6 text-[#657565]">
+              Explore the Mind Reliever app and discover tools to help
+              you make space for yourself.
+            </p>
+          </div>
+
+          <a
+            href={downloadUrl}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-[#294B32] px-6 py-3 text-sm font-semibold text-white transition hover:bg-[#203E31]"
+          >
+            Discover Mind Reliever
+            <ArrowRight size={17} />
+          </a>
+        </div>
+
         {/* Main article photograph */}
         <div className="mb-12 overflow-hidden rounded-3xl">
           <img
             src={images.hero}
-            alt="Two people taking a moment to practise gentle breathing outdoors in a green park."
+            alt="A close-up outdoor portrait capturing a quiet moment of fresh air and calm."
             className="h-[260px] w-full object-cover sm:h-[420px]"
             fetchPriority="high"
           />
@@ -200,7 +222,7 @@ function BreathingRelaxationPage() {
             </p>
           </section>
 
-          {/* Second article photograph */}
+          {/* Supporting article photograph */}
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.breathing}
@@ -329,7 +351,7 @@ function BreathingRelaxationPage() {
           <div className="my-12 overflow-hidden rounded-3xl">
             <img
               src={images.reflection}
-              alt="A woman enjoying the fresh sea air in a peaceful coastal setting."
+              alt="A peaceful outdoor scene offering a moment to pause and reflect."
               className="h-[240px] w-full object-cover sm:h-[350px]"
               loading="lazy"
             />
@@ -416,81 +438,199 @@ function BreathingRelaxationPage() {
             </p>
           </section>
 
+          {/* NHS further information */}
           <section className="mb-12">
             <h2 className="mb-5 font-serif text-3xl font-medium text-[#203E31]">
-              Find a little more space for yourself
+              Further support and trusted information
+            </h2>
+
+            <p className="mb-6 text-base leading-8 text-[#536653]">
+              If you would like to learn more about breathing
+              exercises, stress or relaxation, the NHS provides
+              helpful guidance and practical information.
+              These resources offer additional advice on using
+              breathing techniques safely and comfortably.
+            </p>
+
+            <div className="rounded-2xl border border-[#DCE1D5] bg-[#EEF0E7] p-6">
+              <h3 className="mb-4 text-lg font-semibold text-[#294B32]">
+                Helpful NHS resources
+              </h3>
+
+              <ul className="space-y-5 text-sm leading-6">
+                <li>
+                  <a
+                    href="https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#55745B] underline underline-offset-4 hover:text-[#203E31]"
+                  >
+                    NHS: Breathing exercises for stress
+                  </a>
+                  <p className="mt-1 text-[#657565]">
+                    A simple calming breathing technique that can
+                    be practised in a comfortable position and
+                    incorporated into your daily routine.
+                  </p>
+                </li>
+
+                <li>
+                  <a
+                    href="https://www.nhs.uk/mental-health/feelings-symptoms-behaviours/feelings-and-symptoms/stress/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#55745B] underline underline-offset-4 hover:text-[#203E31]"
+                  >
+                    NHS: Get help with stress
+                  </a>
+                  <p className="mt-1 text-[#657565]">
+                    Information about recognising stress and
+                    exploring practical ways to manage it.
+                  </p>
+                </li>
+
+                <li>
+                  <a
+                    href="https://www.berkshirehealthcare.nhs.uk/advice/how-breathing-can-reduce-stress-and-anxiety"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#55745B] underline underline-offset-4 hover:text-[#203E31]"
+                  >
+                    Berkshire Healthcare NHS: How breathing can
+                    reduce stress and anxiety
+                  </a>
+                  <p className="mt-1 text-[#657565]">
+                    Further information about breathing patterns
+                    and practical techniques for everyday use.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          {/* Mind Reliever information panel */}
+          <section className="mb-12">
+            <div className="rounded-3xl bg-[#E8EDE2] p-7 sm:p-9">
+              <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-[#D8E2D2] text-[#426449]">
+                <Wind size={25} />
+              </div>
+
+              <h2 className="mb-4 font-serif text-3xl font-medium text-[#203E31]">
+                Making space for a more balanced you
+              </h2>
+
+              <p className="mb-5 text-base leading-8 text-[#536653]">
+                At Mind Reliever, we believe that looking after
+                your wellbeing can start with small, achievable
+                steps. Our app brings together guided exercises,
+                breathing practices, relaxation tools and
+                personalised programmes to help you build
+                supportive habits at your own pace.
+              </p>
+
+              <p className="mb-6 text-base leading-8 text-[#536653]">
+                You can explore different tools and activities
+                and find approaches that feel helpful to you.
+                Take things one step at a time and make space
+                for your own wellbeing.
+              </p>
+
+              <a
+                href={downloadUrl}
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#294B32] px-7 py-3.5 text-sm font-semibold text-white transition hover:bg-[#203E31]"
+              >
+                Discover Mind Reliever
+                <ArrowRight size={17} />
+              </a>
+            </div>
+          </section>
+
+          {/* Final thought */}
+          <section className="mb-12 border-t border-[#DCE1D5] pt-8">
+            <h2 className="mb-4 font-serif text-2xl font-medium text-[#203E31]">
+              A final thought
             </h2>
 
             <p className="mb-5 text-base leading-8 text-[#536653]">
-              Looking after your everyday wellbeing does not
-              always require big changes. Sometimes it starts
-              with taking a few minutes to pause, breathe and
-              reconnect with the present.
+              Making time to pause and notice your breathing
+              can be a simple way to reconnect with the present.
+              You do not need to practise perfectly or make
+              significant changes all at once.
             </p>
 
             <p className="text-base leading-8 text-[#536653]">
-              Mind Reliever brings together guided exercises,
-              breathing practices, relaxation tools and
-              personalised programmes to help you make more
-              space for yourself, one small step at a time.
+              Be patient with yourself. Find an exercise that
+              feels comfortable, take things at your own pace
+              and remember that small moments of self-care matter.
             </p>
           </section>
-        </div>
 
-        {/* App call to action */}
-        <section className="my-16 overflow-hidden rounded-3xl bg-[#203E31] px-7 py-12 text-center text-white sm:px-12 sm:py-16">
-          <div className="mx-auto max-w-2xl">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-[#C2D1B4]">
-              <Wind size={27} strokeWidth={1.5} />
-            </div>
-
-            <p className="mt-6 text-[10px] font-semibold uppercase tracking-[2.5px] text-[#C2D1B4]">
-              Your everyday wellbeing space
-            </p>
-
-            <h2 className="mt-4 font-serif text-3xl font-medium leading-tight sm:text-4xl">
-              Make space for a more balanced you.
+          {/* Article information */}
+          <section className="mb-12 rounded-2xl border border-[#DCE1D5] bg-white/50 p-6">
+            <h2 className="mb-3 text-lg font-semibold text-[#294B32]">
+              About this article
             </h2>
 
-            <p className="mt-5 text-sm leading-7 text-white/75">
-              Discover guided breathing, relaxation exercises,
-              wellbeing tools and personalised programmes
-              with Mind Reliever.
+            <p className="mb-3 text-sm leading-7 text-[#657565]">
+              Written and published by Mind Reliever on {publishedDate}.
+              This article is intended for general wellbeing information
+              and has not been medically reviewed.
             </p>
 
+            <p className="text-sm leading-7 text-[#657565]">
+              The information is not a substitute for professional
+              medical advice, diagnosis or treatment. Always speak
+              to a qualified healthcare professional about concerns
+              relating to your health.
+            </p>
+          </section>
+
+          {/* Closing website call to action */}
+          <div className="border-t border-[#DCE1D5] pt-8">
             <a
               href={downloadUrl}
-              className="mt-8 inline-flex items-center justify-center gap-3 rounded-full bg-[#F5F3EA] px-8 py-4 text-sm font-semibold text-[#203E31] transition hover:bg-white"
+              className="flex items-center justify-between gap-4 rounded-2xl bg-[#294B32] p-6 text-white transition hover:bg-[#203E31] sm:p-8"
             >
-              Explore Mind Reliever
-              <ArrowRight size={17} />
+              <div>
+                <p className="mb-2 text-sm font-medium text-[#D5E1D1]">
+                  Take a moment for yourself
+                </p>
+                <h2 className="font-serif text-2xl font-medium sm:text-3xl">
+                  Make space for a more balanced you.
+                </h2>
+                <p className="mt-3 text-sm text-[#E0E8DC]">
+                  Discover Mind Reliever.
+                </p>
+              </div>
+              <ArrowRight size={25} className="shrink-0" />
             </a>
           </div>
-        </section>
 
-        <div className="flex flex-wrap items-center justify-between gap-5 border-t border-[#DCE1D5] pt-8">
-          <a
-            href="/resources/understanding-anxiety"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#55745B] transition hover:text-[#294B32]"
-          >
-            <ArrowLeft size={16} />
-            Previous article
-          </a>
+          {/* Article navigation */}
+          <div className="mt-10 flex flex-wrap items-center justify-between gap-5 border-t border-[#DCE1D5] pt-8">
+            <a
+              href="/resources/understanding-anxiety"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[#55745B] transition hover:text-[#294B32]"
+            >
+              <ArrowLeft size={16} />
+              Previous article
+            </a>
 
-          <a
-            href="/resources"
-            className="inline-flex items-center gap-2 text-sm font-medium text-[#55745B] transition hover:text-[#294B32]"
-          >
-            All resources
-            <ArrowRight size={16} />
-          </a>
+            <a
+              href="/resources"
+              className="inline-flex items-center gap-2 text-sm font-medium text-[#55745B] transition hover:text-[#294B32]"
+            >
+              All resources
+              <ArrowRight size={16} />
+            </a>
+          </div>
+
+          <p className="mt-10 text-center text-xs leading-6 text-[#82907F]">
+            Mind Reliever provides general wellbeing information.
+            It is not a medical service or a substitute for
+            professional support.
+          </p>
         </div>
-
-        <p className="mt-10 text-center text-xs leading-6 text-[#82907F]">
-          Mind Reliever provides general wellbeing information.
-          It is not a medical service or a substitute for
-          professional support.
-        </p>
       </article>
     </main>
   );
