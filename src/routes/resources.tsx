@@ -6,7 +6,6 @@ import {
   BookOpen,
   PlayCircle,
   Sparkles,
-  Smartphone,
 } from "lucide-react";
 
 export const Route = createFileRoute("/resources")({
@@ -40,8 +39,8 @@ const topics = [
       "Explore everyday anxiety, how it can affect us and practical ways to understand what we are feeling.",
     href: "/resources/understanding-anxiety",
     image:
-      "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=900&q=85",
-    imageAlt: "A peaceful moment of mindfulness and reflection",
+      "https://images.unsplash.com/photo-1778172884832-78a5de5ec3d2?auto=format&fit=crop&w=1200&q=85",
+    imageAlt: "A softly lit, quiet interior with natural light and warm neutral tones",
     readTime: "6 minute read",
   },
   {
@@ -51,8 +50,8 @@ const topics = [
       "Discover simple breathing practices and relaxation techniques to help you pause and unwind.",
     href: "/resources/breathing-relaxation",
     image:
-      "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=900&q=85",
-    imageAlt: "A person practising gentle movement and relaxation",
+      "https://images.unsplash.com/photo-1771924648531-94af2b79dc96?auto=format&fit=crop&w=1200&q=85",
+    imageAlt: "A comfortable living room with soft natural light and a calm atmosphere",
     readTime: "6–8 minute read",
   },
   {
@@ -207,65 +206,6 @@ function ResourcesPage() {
         </div>
       </section>
 
-      {/* App introduction */}
-      <section
-        id="download"
-        className="scroll-mt-8 bg-[#203e31] px-5 py-24 text-white sm:px-8 lg:px-14 lg:py-28"
-      >
-        <div className="mx-auto grid max-w-[1100px] items-center gap-12 md:grid-cols-[1.1fr_0.9fr]">
-          <div>
-            <div className="flex items-center gap-3">
-              <Smartphone size={21} className="text-[#c2d1b4]" />
-              <p className="text-[10px] font-semibold uppercase tracking-[2.2px] text-[#c2d1b4]">
-                Your everyday wellbeing space
-              </p>
-            </div>
-
-            <h2 className="mt-6 max-w-[600px] text-[38px] font-medium leading-tight tracking-[-1.8px] sm:text-[48px]">
-              Make space for a more balanced you.
-            </h2>
-
-            <p className="mt-6 max-w-[520px] text-[14px] leading-8 text-white/70">
-              Discover Mind Reliever, bringing together guided exercises,
-              breathing and relaxation practices, wellbeing tools and
-              personalised programmes to support your everyday wellbeing.
-            </p>
-
-            <a
-              href="https://mindreliever.com/#download"
-              className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#f7f6f0] px-7 py-4 text-[12px] font-semibold text-[#203e31] transition hover:bg-white"
-            >
-              Discover Mind Reliever
-              <ArrowRight size={15} />
-            </a>
-          </div>
-
-          <div className="relative">
-            <div className="overflow-hidden rounded-3xl border border-white/10 bg-white/[0.06] p-5 sm:p-8">
-              <img
-                src="/images/mind-reliever-logo.png"
-                alt="Mind Reliever"
-                className="mx-auto h-20 w-auto max-w-full object-contain"
-              />
-
-              <div className="mt-7 border-t border-white/10 pt-7">
-                <div className="flex items-center gap-3">
-                  <Sparkles size={19} className="text-[#c2d1b4]" />
-                  <p className="text-[13px] font-medium text-white">
-                    Small steps. Your own pace.
-                  </p>
-                </div>
-
-                <p className="mt-4 text-[12px] leading-7 text-white/60">
-                  Make a little time for yourself and explore ways to
-                  support your wellbeing, whenever you need it.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* Videos */}
       <section className="bg-[#e8ece3] px-5 py-24 sm:px-8 lg:px-14 lg:py-28">
         <div className="mx-auto max-w-[1200px]">
@@ -380,4 +320,3 @@ function ResourcesPage() {
     </main>
   );
 }
-
