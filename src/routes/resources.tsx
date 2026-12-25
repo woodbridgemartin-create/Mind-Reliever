@@ -7,8 +7,6 @@ import {
   PlayCircle,
   Sparkles,
   Smartphone,
-  Clock,
-  Download,
 } from "lucide-react";
 
 export const Route = createFileRoute("/resources")({
@@ -70,9 +68,6 @@ const topics = [
       "Practical thoughts and ideas to help make time for yourself and support your everyday wellbeing.",
   },
 ];
-
-const googlePlayUrl =
-  "https://play.google.com/store/search?q=Mind%20Reliever&c=apps";
 
 function ResourcesPage() {
   return (
@@ -176,8 +171,7 @@ function ResourcesPage() {
 
                     {topic.readTime && (
                       <span className="inline-flex items-center gap-1.5 text-[10px] text-[#879184]">
-                        <Clock size={12} />
-                        {topic.readTime}
+                        <span>{topic.readTime}</span>
                       </span>
                     )}
                   </div>
@@ -213,7 +207,7 @@ function ResourcesPage() {
         </div>
       </section>
 
-      {/* App download section */}
+      {/* App introduction */}
       <section
         id="download"
         className="scroll-mt-8 bg-[#203e31] px-5 py-24 text-white sm:px-8 lg:px-14 lg:py-28"
@@ -238,19 +232,12 @@ function ResourcesPage() {
             </p>
 
             <a
-              href={googlePlayUrl}
-              target="_blank"
-              rel="noopener noreferrer"
+              href="https://mindreliever.com/#download"
               className="mt-9 inline-flex items-center gap-3 rounded-full bg-[#f7f6f0] px-7 py-4 text-[12px] font-semibold text-[#203e31] transition hover:bg-white"
             >
-              <Download size={16} />
-              Find Mind Reliever on Google Play
+              Discover Mind Reliever
               <ArrowRight size={15} />
             </a>
-
-            <p className="mt-5 text-[11px] text-white/50">
-              iOS version coming soon.
-            </p>
           </div>
 
           <div className="relative">
@@ -341,7 +328,7 @@ function ResourcesPage() {
           </p>
 
           <a
-            href="#download"
+            href="https://mindreliever.com/#download"
             className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#203e31] px-7 py-4 text-[12px] font-semibold text-white transition hover:bg-[#365844]"
           >
             Discover Mind Reliever
